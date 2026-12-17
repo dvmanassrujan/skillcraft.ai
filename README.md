@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # SkillCraft AI — Enterprise EdTech Learning Management System (LMS)
 
 A production-ready, full-stack EdTech Learning Management System (LMS) built with **Django**, **PostgreSQL**, **Cloudflare R2**, **Razorpay**, and **Google Gemini AI**. Designed for technical training businesses to deliver high-definition video masterclasses, live mentorship, AI student assistance, and automated credential issuance.
@@ -171,3 +172,6 @@ Render will automatically run `./build.sh` on deployment:
 
 # SkillCraftAIHUB
 # SkillCraftAIHUB
+=======
+# skillcraft.ai
+>>>>>>> 126dc6958dca0823e8041afb4a61123b16980357
