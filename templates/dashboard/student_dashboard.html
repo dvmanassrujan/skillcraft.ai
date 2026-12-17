@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Student Dashboard | {{ PLATFORM_NAME }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Welcome Header -->
+    <div class="glass-card p-4 mb-4 border border-primary border-opacity-30 position-relative overflow-hidden"
+         style="background: linear-gradient(135deg, rgba(14, 22, 38, 0.9) 0%, rgba(30, 27, 75, 0.6) 100%);">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-40 mb-2">STUDENT LEARNING PORTAL</span>
+                <h2 class="text-white fw-extrabold mb-1">Welcome back, {{ user.first_name|default:user.username }}!</h2>
+                <p class="text-secondary small mb-3">
+                    {{ user.student_profile.headline|default:"Target Role: AI Engineer & Full-Stack Developer" }}
+                </p>
+                <div class="d-flex flex-wrap gap-4 text-white">
+                    <div>
+                        <span class="text-muted small d-block">ACTIVE COURSES</span>
+                        <span class="fw-bold fs-5 text-white">{{ enrolled_courses|length }}</span>
+                    </div>
+                    <div class="border-start border-secondary border-opacity-50 ps-4">
+                        <span class="text-muted small d-block">AVG PROGRESS</span>
+                        <span class="fw-bold fs-5 text-primary">{{ avg_completion }}%</span>
+                    </div>
+                    <div class="border-start border-secondary border-opacity-50 ps-4">
+                        <span class="text-muted small d-block">CERTIFICATES EARNED</span>
+                        <span class="fw-bold fs-5 text-warning">{{ certificates.count }}</span>
+                    </div>
+                    <div class="border-start border-secondary border-opacity-50 ps-4">
+                        <span class="text-muted small d-block">LEARNING STREAK</span>
+                        <span class="fw-bold fs-5 text-success">
+                            <i class="bi bi-fire me-1"></i>{{ learning_streak.current }} day{{ learning_streak.current|pluralize }}
+                        </span>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2 mt-3" aria-label="Learning activity over the last seven days">
+                    <span class="text-muted small me-1">LAST 7 DAYS</span>
+                    {% for day in learning_streak.weekly_activity %}
+                    <span class="d-inline-flex flex-column align-items-center" title="{{ day.date|date:'M d' }}">
+                        <span class="rounded-circle {% if day.active %}bg-success{% else %}bg-secondary bg-opacity-25{% endif %}"
+                              style="width: 10px; height: 10px;"></span>
+                        <span class="text-muted" style="font-size: 0.62rem;">{{ day.label }}</span>
+                    </span>
+                    {% endfor %}
+                    <span class="text-muted small ms-1">Longest: {{ learning_streak.longest }} day{{ learning_streak.longest|pluralize }}</span>
+                </div>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <a href="{% url 'chatbot:chat' %}" class="btn btn-outline-glow btn-sm me-2 mb-2">
+                    <i class="bi bi-robot me-1 text-info"></i> Ask AI Mentor
+                </a>
+                <a href="{% url 'interviews:hub' %}" class="btn btn-primary-glow btn-sm me-2 mb-2">
+                    <i class="bi bi-terminal me-1"></i> Practice Interview
+                </a>
+                <a href="{% url 'interviews:jobs' %}" class="btn btn-outline-glow btn-sm me-2 mb-2">
+                    <i class="bi bi-briefcase me-1 text-success"></i> Jobs &amp; Career Prep
+                </a>
+                <a href="{% url 'progress:planner' %}" class="btn btn-outline-glow btn-sm me-2 mb-2">
+                    <i class="bi bi-calendar2-week me-1 text-warning"></i> Learning Planner
+                </a>
+                {% if WHATSAPP_CLICK_TO_CHAT_ENABLED and WHATSAPP_TECH_SUPPORT_LINK %}
+                <a href="{{ WHATSAPP_TECH_SUPPORT_LINK }}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm mb-2 fw-semibold">
+                    <i class="bi bi-whatsapp me-1"></i> Contact Support on WhatsApp
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- My Learning Section: Premium Course Cards -->
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="text-white fw-bold mb-0">
+                <i class="bi bi-journal-bookmark text-primary me-2"></i> My Learning
+            </h4>
+            <a href="{% url 'courses:list' %}" class="text-primary small text-decoration-none">
+                Browse More Courses <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        {% if my_learning %}
+        <div class="row g-4">
+            {% for item in my_learning %}
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-card h-100 d-flex flex-column p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge-category">{{ item.course.category.name|truncatechars:24 }}</span>
+                        <span class="badge-difficulty">{{ item.course.get_difficulty_display }}</span>
+                    </div>
+
+                    <h5 class="text-white fw-bold mb-1">
+                        <a href="{% url 'courses:detail' slug=item.course.slug %}" class="text-white text-decoration-none hover-primary">
+                            {{ item.course.title }}
+                        </a>
+                    </h5>
+                    <div class="text-muted small mb-3">
+                        Trainer: {{ item.course.trainer.get_full_name|default:"Senior Instructor" }}
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between text-secondary small mb-1">
+                            <span>Progress</span>
+                            <span class="text-white fw-bold">{{ item.percentage }}%</span>
+                        </div>
+                        <div class="progress progress-dark">
+                            <div class="progress-bar progress-bar-glow" role="progressbar" style="width: {{ item.percentage }}%;" aria-valuenow="{{ item.percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        <div class="text-muted small mt-1" style="font-size: 0.75rem;">
+                            {{ item.completed_lessons }} of {{ item.total_lessons }} lessons completed
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-auto d-flex gap-2 pt-2 border-top border-secondary border-opacity-25">
+                        {% if item.continue_lesson %}
+                        <a href="{% url 'videos:player' course_slug=item.course.slug lesson_slug=item.continue_lesson.slug %}" class="btn btn-primary-glow btn-sm flex-grow-1">
+                            <i class="bi bi-play-fill me-1"></i> Continue
+                        </a>
+                        {% else %}
+                        <a href="{% url 'courses:detail' slug=item.course.slug %}" class="btn btn-outline-glow btn-sm flex-grow-1">
+                            Review
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'courses:detail' slug=item.course.slug %}" class="btn btn-outline-glow btn-sm">
+                            Curriculum
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="glass-card p-5 text-center">
+            <i class="bi bi-mortarboard text-secondary fs-1 mb-3"></i>
+            <h4 class="text-white fw-bold">You are not enrolled in any courses yet</h4>
+            <p class="text-secondary small mb-4">Choose an individual specialized track or grab all 13 courses in our Complete Combo Package.</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{% url 'courses:list' %}" class="btn btn-outline-glow">Explore Catalog</a>
+                <a href="{% url 'courses:combo_default' %}" class="btn btn-combo-glow">Complete Combo (Save ₹45K)</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- My Certificates -->
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="text-white fw-bold mb-0">
+                <i class="bi bi-award text-warning me-2"></i> My Certificates
+            </h4>
+            <a href="{% url 'certificates:list' %}" class="text-primary small text-decoration-none">
+                View All Certificates <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        {% if certificates %}
+        <div class="row g-3">
+            {% for certificate in certificates|slice:":3" %}
+            <div class="col-md-4">
+                <div class="glass-card p-3 h-100 border {% if certificate.is_active %}border-warning border-opacity-25{% else %}border-danger border-opacity-25{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                        <span class="text-muted font-monospace small">{{ certificate.certificate_code }}</span>
+                        {% if certificate.is_active %}
+                        <span class="badge bg-success bg-opacity-25 text-success">ACTIVE</span>
+                        {% else %}
+                        <span class="badge bg-danger bg-opacity-25 text-danger">REVOKED</span>
+                        {% endif %}
+                    </div>
+                    <div class="text-white fw-semibold small">{{ certificate.course.title }}</div>
+                    <div class="text-muted small mt-1">Issued {{ certificate.issue_date|date:"M d, Y" }}</div>
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="{% url 'certificates:download' code=certificate.certificate_code %}" class="btn btn-outline-glow btn-sm">
+                            <i class="bi bi-file-earmark-pdf-fill me-1"></i> PDF
+                        </a>
+                        <a href="{% url 'certificates:verify' code=certificate.verification_token %}" class="btn btn-outline-light btn-sm" target="_blank" rel="noopener">
+                            Verify
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="glass-card p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <span class="text-secondary small">Complete your configured course requirements to generate a certificate.</span>
+            <a href="{% url 'certificates:list' %}" class="btn btn-outline-glow btn-sm">Check Certificate Eligibility</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Two Column Dashboard Grid: Recent Activity & Live Classes -->
+    <div class="row g-4">
+        <!-- Upcoming Live Classes -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="text-white fw-bold mb-0">
+                        <i class="bi bi-broadcast text-danger me-2"></i> Upcoming Live Classes
+                    </h5>
+                    <div class="d-flex gap-3">
+                        <a href="{% url 'live_classes:attendance_report' %}" class="text-info small text-decoration-none">Attendance</a>
+                        <a href="{% url 'live_classes:list' %}" class="text-primary small text-decoration-none">View All</a>
+                    </div>
+                </div>
+
+                {% if upcoming_classes %}
+                <div class="d-flex flex-column gap-3">
+                    {% for cls in upcoming_classes %}
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-white fw-semibold small">{{ cls.title }}</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">
+                                {{ cls.course.title }} • {{ cls.scheduled_start_time|date:"M d, Y @ h:i A" }}
+                            </div>
+                        </div>
+                        <a href="{% url 'live_classes:join' class_id=cls.id %}" class="btn btn-outline-glow btn-sm" target="_blank">
+                            Join <i class="bi bi-box-arrow-up-right ms-1"></i>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted small mb-0">No live classes scheduled for your enrolled courses this week.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Pending Assignments & Quiz Results -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="text-white fw-bold mb-0">
+                        <i class="bi bi-clipboard-check text-success me-2"></i> Assessments & Quizzes
+                    </h5>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{% url 'assessments:coding_list' %}" class="text-warning small text-decoration-none">Coding Labs</a>
+                        <a href="{% url 'assessments:project_list' %}" class="text-info small text-decoration-none">Projects</a>
+                        <a href="{% url 'assessments:assignment_list' %}" class="text-success small text-decoration-none">Assignments</a>
+                        <a href="{% url 'assessments:quiz_list' %}" class="text-primary small text-decoration-none">View Quizzes</a>
+                    </div>
+                </div>
+
+                {% if recent_quiz_attempts %}
+                <div class="d-flex flex-column gap-2 mb-3">
+                    <span class="text-muted small fw-bold">RECENT QUIZ SCORES</span>
+                    {% for attempt in recent_quiz_attempts %}
+                    <div class="p-2 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25 d-flex justify-content-between align-items-center small">
+                        <div>
+                            <span class="text-white fw-semibold">{{ attempt.quiz.title }}</span>
+                            <span class="text-muted" style="font-size: 0.75rem;">({{ attempt.quiz.course.title }})</span>
+                        </div>
+                        <span class="badge {% if attempt.passed %}bg-success{% else %}bg-danger{% endif %}">
+                            {{ attempt.score }}/{{ attempt.total_marks }} ({{ attempt.percentage }}%)
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if pending_assignments %}
+                <div class="d-flex flex-column gap-2">
+                    <span class="text-muted small fw-bold">PENDING ASSIGNMENTS</span>
+                    {% for assignment in pending_assignments %}
+                    <div class="p-2 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25 d-flex justify-content-between align-items-center small">
+                        <span class="text-white">{{ assignment.title }}</span>
+                        <a href="{% url 'assessments:assignment_detail' assignment_id=assignment.id %}" class="btn btn-sm btn-outline-glow py-0 px-2">Submit</a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted small mb-0">You have no pending assignments waiting for submission.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

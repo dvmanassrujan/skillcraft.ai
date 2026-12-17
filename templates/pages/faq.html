@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Frequently Asked Questions | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 850px;">
+    <div class="text-center mb-5">
+        <span class="text-primary small fw-bold text-uppercase">SUPPORT CENTER</span>
+        <h1 class="display-6 fw-extrabold text-white mb-2">Frequently Asked Questions</h1>
+        <p class="text-secondary">Answers to common questions regarding our courses, payments, certificates, and live classes.</p>
+    </div>
+
+    <div class="accordion accordion-flush" id="faqAccordionPage">
+        {% for faq in faqs %}
+        <div class="accordion-item glass-card mb-3 border border-secondary border-opacity-25">
+            <h2 class="accordion-header" id="headingPg{{ faq.id }}">
+                <button class="accordion-button collapsed bg-transparent text-white fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePg{{ faq.id }}">
+                    {{ faq.question }}
+                </button>
+            </h2>
+            <div id="collapsePg{{ faq.id }}" class="accordion-collapse collapse" data-bs-parent="#faqAccordionPage">
+                <div class="accordion-body text-secondary small">
+                    {{ faq.answer }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

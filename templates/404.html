@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Page Not Found | SkillCraftAIHub{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center" style="max-width: 640px;">
+    <div class="glass-card p-5 border border-secondary border-opacity-25">
+        <span class="badge bg-warning bg-opacity-20 text-warning px-3 py-2 mb-3">HTTP 404</span>
+        <h1 class="display-5 fw-extrabold text-white mb-3">Page Not Found</h1>
+        <p class="text-secondary mb-4">
+            The requested page could not be found on SkillCraftAIHub. Explore our courses, trainer profile, or learning blog below.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="{% url 'core:home' %}" class="btn btn-primary-glow">Go to Homepage</a>
+            <a href="{% url 'courses:list' %}" class="btn btn-outline-glow">Explore Courses</a>
+            <a href="{% url 'core:about_trainer' %}" class="btn btn-outline-glow">Trainer &amp; CEO</a>
+            <a href="{% url 'core:blog_list' %}" class="btn btn-dark border-secondary">Read Blog</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

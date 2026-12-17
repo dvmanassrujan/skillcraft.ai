@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Offline | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center" style="max-width: 620px;">
+    <div class="glass-card p-5 border border-warning border-opacity-25">
+        <div class="mb-3 text-warning"><i class="bi bi-wifi-off fs-1"></i></div>
+        <h2 class="text-white fw-bold mb-2">You Are Currently Offline</h2>
+        <p class="text-secondary small mb-4">
+            SkillCraftAIHub requires an active internet connection for live classes, video lessons, AI tools, and assessments. Reconnect to continue seamlessly.
+        </p>
+        <a href="/" class="btn btn-primary-glow px-4">Retry Connection</a>
+    </div>
+</div>
+{% endblock %}

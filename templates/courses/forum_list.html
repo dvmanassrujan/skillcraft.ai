@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Discussion Forum: {{ course.title }} | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary mb-1">{{ course.title }}</span>
+            <h2 class="text-white fw-bold mb-0">Course Community &amp; Discussion Forum</h2>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'courses:detail' slug=course.slug %}" class="btn btn-outline-glow btn-sm">Back to Course</a>
+            {% if is_staff_role %}
+            <a href="{% url 'courses:moderate_forum' %}" class="btn btn-dark border-warning text-warning btn-sm">Moderation Queue</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Ask a Question or Share Project Discussion</h5>
+                <form method="post" enctype="multipart/form-data" class="row g-2 small">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_thread">
+                    <div class="col-12">
+                        <label class="form-label text-white-50">Discussion Title *</label>
+                        <input type="text" name="title" class="form-control bg-dark text-white border-secondary" required placeholder="e.g. Question on async generator error handling">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-white-50">Details *</label>
+                        <textarea name="body" rows="4" class="form-control bg-dark text-white border-secondary" required></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-white-50">Reference URL / GitHub Gist (Optional)</label>
+                        <input type="url" name="resource_url" class="form-control bg-dark text-white border-secondary" placeholder="https://...">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-white-50">Attachment (Optional)</label>
+                        <input type="file" name="attachment" class="form-control bg-dark text-white border-secondary">
+                    </div>
+                    {% if is_staff_role %}
+                    <div class="col-12 d-flex gap-3 mt-1">
+                        <label class="text-warning"><input type="checkbox" name="is_announcement"> Official Announcement (Notifies Cohort)</label>
+                        <label class="text-info"><input type="checkbox" name="is_pinned"> Pin Thread</label>
+                    </div>
+                    {% endif %}
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-primary-glow px-4">Post Discussion</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Discussions ({{ threads.count }})</h5>
+                <div class="d-flex flex-column gap-3 small">
+                    {% for t in threads %}
+                    <a href="{% url 'courses:forum_thread' slug=course.slug thread_id=t.id %}" class="text-decoration-none p-3 rounded bg-dark border {% if t.is_announcement %}border-warning border-opacity-50{% else %}border-secondary border-opacity-25{% endif %} d-block">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <div>
+                                {% if t.is_announcement %}<span class="badge bg-warning text-dark me-1">Announcement</span>{% endif %}
+                                {% if t.is_pinned %}<span class="badge bg-info text-dark me-1">Pinned</span>{% endif %}
+                                {% if t.is_hidden %}<span class="badge bg-danger me-1">Hidden by Moderator</span>{% endif %}
+                            </div>
+                            <span class="text-muted">{{ t.replies.count }} Replies</span>
+                        </div>
+                        <div class="text-white fw-bold">{{ t.title }}</div>
+                        <div class="text-secondary mt-1">{{ t.body|truncatewords:22 }}</div>
+                        <div class="text-muted mt-1">By {{ t.author.get_full_name|default:t.author.username }} • {{ t.created_at|date:"M d, Y" }}</div>
+                    </a>
+                    {% empty %}
+                    <p class="text-muted mb-0">No discussions started in this course yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

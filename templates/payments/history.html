@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Payment History | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary mb-1">FINANCIAL RECORDS</span>
+            <h2 class="text-white fw-bold mb-0">Order & Payment History</h2>
+        </div>
+        <a href="{% url 'accounts:student_dashboard' %}" class="btn btn-outline-glow btn-sm">Dashboard</a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %} alert-dismissible fade show mb-4" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="glass-card p-4">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle mb-0">
+                <thead>
+                    <tr class="text-muted small">
+                        <th>ORDER ID</th>
+                        <th>ITEM PURCHASED</th>
+                        <th>AMOUNT</th>
+                        <th>STATUS</th>
+                        <th>EMAIL RECEIPT</th>
+                        <th>DATE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td class="text-white fw-semibold small">{{ order.order_number }}</td>
+                        <td class="small text-white">
+                            {% if order.item_type == 'COURSE' %}
+                                {{ order.course.title }}
+                            {% else %}
+                                <span class="text-warning fw-semibold">Complete Combo Package</span>
+                            {% endif %}
+                        </td>
+                        <td class="small text-white fw-bold">₹{{ order.total_amount|intcomma }}</td>
+                        <td>
+                            {% if order.status == 'COMPLETED' %}
+                            <span class="badge bg-success bg-opacity-25 text-success">Completed</span>
+                            {% elif order.status == 'PENDING' %}
+                            <span class="badge bg-warning bg-opacity-25 text-warning">Pending</span>
+                            {% else %}
+                            <span class="badge bg-danger bg-opacity-25 text-danger">{{ order.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="small">
+                            {% if order.status == 'COMPLETED' and order.latest_payment %}
+                                <div class="d-flex flex-wrap gap-1 align-items-center">
+                                    {% if order.latest_payment.receipt_sent %}
+                                        <span class="badge bg-info bg-opacity-25 text-info" title="Gmail Message ID: {{ order.latest_payment.receipt_message_id }}">
+                                            <i class="bi bi-envelope-check-fill me-1"></i> Sent
+                                        </span>
+                                    {% else %}
+                                        <form method="post" action="{% url 'payments:resend_receipt' order.id %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-primary py-0 px-2">
+                                                <i class="bi bi-send-fill me-1"></i> Send Receipt
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                    <a href="{% url 'payments:download_receipt' order.id %}" class="btn btn-sm btn-outline-light border-secondary py-0 px-2" title="Download PDF Receipt">
+                                        <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i> PDF
+                                    </a>
+                                </div>
+                            {% else %}
+                                <span class="text-muted">--</span>
+                            {% endif %}
+                        </td>
+                        <td class="small text-muted">{{ order.created_at|date:"M d, Y h:i A" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">No payment transactions found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block title %}AI Technical Interview Preparation | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Hub Header -->
+    <div class="glass-card p-4 p-lg-5 mb-5 border-primary border-opacity-30 position-relative overflow-hidden"
+         style="background: linear-gradient(135deg, rgba(14, 22, 38, 0.95) 0%, rgba(30, 27, 75, 0.6) 100%);">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-40 mb-2">SIMULATOR ACTIVE</span>
+                <h1 class="display-5 fw-extrabold text-white mb-2">AI Technical Interview Simulator</h1>
+                <p class="text-secondary lead mb-3">
+                    Practice realistic technical and behavioral interviews with real-time AI scoring, architectural feedback, and ideal answers.
+                </p>
+                <div class="d-flex gap-4 text-white">
+                    <div>
+                        <span class="text-muted small d-block">MOCK SESSIONS</span>
+                        <span class="fw-bold fs-4">{{ past_sessions.count }}</span>
+                    </div>
+                    <div class="border-start border-secondary border-opacity-50 ps-4">
+                        <span class="text-muted small d-block">AVERAGE SCORE</span>
+                        <span class="fw-bold fs-4 text-success">{{ avg_score }}%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                <div class="p-3 rounded-3 bg-dark border border-secondary border-opacity-50 text-start mb-3">
+                    <span class="text-white-50 small d-block mb-1">JOB READINESS STATUS</span>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge {% if readiness.status == 'ELIGIBLE' %}bg-success{% elif readiness.status == 'PENDING_REVIEW' %}bg-info{% elif readiness.status == 'NOT_ELIGIBLE' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                            {{ readiness.get_status_display }}
+                        </span>
+                        <span class="text-muted small">Pass &ge; {{ eval_config.passing_score }}%</span>
+                    </div>
+                    <div class="text-secondary small mt-2" style="font-size: 0.78rem;">
+                        Max Retakes: {% if eval_config.max_retakes == 0 %}Unlimited{% else %}{{ eval_config.max_retakes }}{% endif %} • Cooldown: {{ eval_config.retake_cooldown_hours }}h
+                    </div>
+                </div>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'interviews:jobs' %}" class="btn btn-outline-glow w-100">
+                        <i class="bi bi-briefcase-fill me-2 text-success"></i> Job Opportunities &amp; Tracker
+                        {% if unread_notifications %}<span class="badge bg-danger ms-1">{{ unread_notifications }}</span>{% endif %}
+                    </a>
+                    <a href="{% url 'interviews:career_prep' %}" class="btn btn-dark border-secondary text-white w-100 btn-sm">
+                        <i class="bi bi-file-earmark-person me-1 text-info"></i> AI Resume, JD &amp; Career Prep
+                    </a>
+                    {% if user.is_trainer or user.is_administrator %}
+                    <a href="{% url 'interviews:manage_readiness' %}" class="btn btn-dark border-primary text-primary w-100 btn-sm">
+                        <i class="bi bi-sliders me-1"></i> Configure Criteria &amp; Review Readiness
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Start New Interview Form -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-5">
+            <div class="glass-card p-4 h-100">
+                <h4 class="text-white fw-bold mb-3"><i class="bi bi-play-circle text-primary me-2"></i> Configure New Mock Session</h4>
+                <form method="post" action="{% url 'interviews:start' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">Technical Domain</label>
+                        <select name="subject" class="form-select bg-dark text-white border-secondary" required>
+                            {% for code, label in subjects %}
+                            <option value="{{ code }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">Target Difficulty</label>
+                        <select name="difficulty" class="form-select bg-dark text-white border-secondary" required>
+                            {% for code, label in difficulties %}
+                            <option value="{{ code }}" {% if code == 'INTERMEDIATE' %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-white-50 small">Interview Round Type</label>
+                        <select name="mode" class="form-select bg-dark text-white border-secondary" required>
+                            {% for code, label in modes %}
+                            <option value="{{ code }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-glow w-100 py-3">
+                        <i class="bi bi-terminal-fill me-2"></i> Start Interactive Interview
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Past Sessions Performance History -->
+        <div class="col-lg-7">
+            <div class="glass-card p-4 h-100">
+                <h4 class="text-white fw-bold mb-3"><i class="bi bi-clock-history text-info me-2"></i> Recent Interview Performance</h4>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle mb-0">
+                        <thead>
+                            <tr class="text-muted small">
+                                <th>SUBJECT</th>
+                                <th>DIFFICULTY</th>
+                                <th>SCORE</th>
+                                <th>STATUS</th>
+                                <th>DATE</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in past_sessions %}
+                            <tr>
+                                <td class="text-white fw-semibold small">{{ s.get_subject_display }}</td>
+                                <td class="small text-secondary">{{ s.get_difficulty_display }}</td>
+                                <td class="small fw-bold {% if s.overall_score >= 75 %}text-success{% elif s.overall_score >= 50 %}text-warning{% else %}text-danger{% endif %}">
+                                    {{ s.overall_score }}%
+                                </td>
+                                <td>
+                                    {% if s.status == 'COMPLETED' %}
+                                    <span class="badge bg-success bg-opacity-25 text-success">Finished</span>
+                                    {% else %}
+                                    <span class="badge bg-warning bg-opacity-25 text-warning">In Progress</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-muted">{{ s.created_at|date:"M d" }}</td>
+                                <td>
+                                    <a href="{% url 'interviews:result' session_id=s.id %}" class="btn btn-sm btn-outline-glow py-0 px-2" style="font-size: 0.75rem;">
+                                        Review
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">No mock sessions completed yet. Select a topic on the left to start!</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

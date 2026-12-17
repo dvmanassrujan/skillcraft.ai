@@ -1,0 +1,20 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "TEAMID.com.SkillCraft-AI.appname",
+        "paths": [
+          "/__/auth/links*",
+          "/finish-signup*",
+          "/finish-signup/*"
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": [
+      "TEAMID.com.SkillCraft-AI.appname"
+    ]
+  }
+}

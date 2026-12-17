@@ -1,0 +1,313 @@
+{% extends 'base.html' %}
+{% block title %}Upload Video Lesson | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .nav-pills .nav-link.active {
+        background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+        color: #FFFFFF !important;
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.35);
+    }
+    .nav-pills .nav-link {
+        color: #94A3B8;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        transition: all 0.2s ease;
+    }
+    .nav-pills .nav-link:hover {
+        color: #F8FAFC;
+        border-color: rgba(239, 68, 68, 0.4);
+    }
+    .youtube-preview-frame {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 860px;">
+    <div class="glass-card p-4 p-lg-5">
+        <!-- Header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 border-bottom border-secondary border-opacity-25 pb-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="p-3 rounded-3 bg-danger bg-opacity-25 border border-danger border-opacity-50 text-danger">
+                    <i class="bi bi-youtube fs-3"></i>
+                </div>
+                <div>
+                    <h3 class="text-white fw-bold mb-1">Trainer Video Masterclass Upload</h3>
+                    <p class="text-secondary small mb-0">Embed and stream course masterclasses.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Method Tabs -->
+        <ul class="nav nav-pills nav-fill mb-4 p-1 bg-dark bg-opacity-50 rounded-3 border border-secondary border-opacity-25" id="uploadTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active py-2 fw-semibold" id="youtube-tab" data-bs-toggle="pill" data-bs-target="#youtubeTabPane" type="button" role="tab">
+                    <i class="bi bi-youtube me-2"></i> YouTube Masterclass (Recommended)
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="uploadTabContent">
+            <!-- TAB 1: YOUTUBE MASTERCLASS (PRIMARY) -->
+            <div class="tab-pane fade show active" id="youtubeTabPane" role="tabpanel">
+                <form id="youtubeUploadForm">
+                    {% csrf_token %}
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">1. Select Course <span class="text-danger">*</span></label>
+                            <select id="ytCourseSelect" class="form-select bg-dark text-white border-secondary" required>
+                                <option value="">-- Choose Assigned Course --</option>
+                                {% for course in courses %}
+                                <option value="{{ course.id }}">{{ course.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">2. Select Course Module <span class="text-danger">*</span></label>
+                            <select id="ytModuleSelect" class="form-select bg-dark text-white border-secondary" required disabled>
+                                <option value="">-- Choose Module (Select Course First) --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- YouTube URL Input -->
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">3. YouTube Video Link or Video ID <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark text-danger border-secondary"><i class="bi bi-youtube"></i></span>
+                            <input 
+                                type="text" 
+                                id="youtubeUrlInput" 
+                                class="form-control bg-dark text-white border-secondary" 
+                                placeholder="e.g. https://www.youtube.com/watch?v=dQw4w9WgXcQ or https://youtu.be/dQw4w9WgXcQ"
+                                required
+                            >
+                            <button type="button" class="btn btn-danger px-3" id="fetchYtDetailsBtn">
+                                <span id="fetchYtBtnText"><i class="bi bi-magic me-1"></i> Auto-Fetch Details</span>
+                                <span id="fetchYtSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                            </button>
+                        </div>
+                        <div class="text-muted small mt-1" style="font-size: 0.75rem;">
+                            Supports full links, shorts, embed URLs, or 11-character video IDs.
+                        </div>
+                    </div>
+
+                    <!-- Live Preview Card (Hidden until URL entered/fetched) -->
+                    <div id="ytPreviewContainer" class="d-none mb-4 p-3 rounded-3 bg-dark bg-opacity-75 border border-danger border-opacity-50">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-danger small fw-bold"><i class="bi bi-play-circle-fill me-1"></i> Live YouTube Video Preview</span>
+                            <span id="ytDurationBadge" class="badge bg-secondary">--:--</span>
+                        </div>
+                        <div class="ratio ratio-16x9 youtube-preview-frame mb-3">
+                            <iframe id="ytPreviewIframe" src="" title="YouTube preview" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"></iframe>
+                        </div>
+                        <div class="small text-secondary" id="ytChannelInfo">Channel: <span class="text-white" id="ytChannelName">--</span></div>
+                    </div>
+
+                    <!-- Lesson Title -->
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">4. Lesson Title <span class="text-danger">*</span></label>
+                        <input type="text" id="ytLessonTitle" class="form-control bg-dark text-white border-secondary" placeholder="e.g. Masterclass 03: Building Autonomous Agent Swarms" required>
+                    </div>
+
+                    <!-- Lesson Description -->
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">5. Lesson Description & Objectives</label>
+                        <textarea id="ytLessonDesc" class="form-control bg-dark text-white border-secondary" rows="3" placeholder="Summary of architecture, code walkthrough, and concepts covered in this masterclass."></textarea>
+                    </div>
+
+                    <div class="form-check form-switch mb-4">
+                        <input class="form-check-input" type="checkbox" id="ytPublishToggle" checked>
+                        <label class="form-check-label text-white small" for="ytPublishToggle">Publish masterclass immediately to students</label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" id="btnSubmitYtLesson" class="btn btn-danger px-4 py-2 fw-semibold">
+                            <span id="btnSubmitYtText"><i class="bi bi-youtube me-2"></i> Attach YouTube Masterclass to Curriculum</span>
+                            <span id="btnSubmitYtSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                        </button>
+                        <a href="{% url 'accounts:trainer_dashboard' %}" class="btn btn-dark border-secondary px-3 py-2">Cancel</a>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Helper: populate modules
+    async function loadModules(courseId, selectElem) {
+        selectElem.innerHTML = '<option value="">-- Loading modules... --</option>';
+        selectElem.disabled = true;
+        try {
+            const resp = await fetch(`/videos/api/course-modules/${courseId}/`);
+            const data = await resp.json();
+            selectElem.innerHTML = '<option value="">-- Choose Module --</option>';
+            data.modules.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.id;
+                opt.textContent = `Module ${m.order}: ${m.title}`;
+                selectElem.appendChild(opt);
+            });
+            selectElem.disabled = false;
+        } catch (e) {
+            selectElem.innerHTML = '<option value="">-- Failed to load modules --</option>';
+        }
+    }
+
+    // ==========================================
+    // 1. YouTube Masterclass Upload Workflow
+    // ==========================================
+    const ytCourseSelect = document.getElementById('ytCourseSelect');
+    const ytModuleSelect = document.getElementById('ytModuleSelect');
+    const youtubeUrlInput = document.getElementById('youtubeUrlInput');
+    const fetchYtDetailsBtn = document.getElementById('fetchYtDetailsBtn');
+    const fetchYtBtnText = document.getElementById('fetchYtBtnText');
+    const fetchYtSpinner = document.getElementById('fetchYtSpinner');
+    const ytPreviewContainer = document.getElementById('ytPreviewContainer');
+    const ytPreviewIframe = document.getElementById('ytPreviewIframe');
+    const ytDurationBadge = document.getElementById('ytDurationBadge');
+    const ytChannelName = document.getElementById('ytChannelName');
+    const ytLessonTitle = document.getElementById('ytLessonTitle');
+    const ytLessonDesc = document.getElementById('ytLessonDesc');
+    const ytPublishToggle = document.getElementById('ytPublishToggle');
+    const youtubeUploadForm = document.getElementById('youtubeUploadForm');
+    const btnSubmitYtLesson = document.getElementById('btnSubmitYtLesson');
+    const btnSubmitYtText = document.getElementById('btnSubmitYtText');
+    const btnSubmitYtSpinner = document.getElementById('btnSubmitYtSpinner');
+
+    let currentDurationSeconds = 1800;
+
+    ytCourseSelect.addEventListener('change', () => {
+        if (ytCourseSelect.value) {
+            loadModules(ytCourseSelect.value, ytModuleSelect);
+        } else {
+            ytModuleSelect.innerHTML = '<option value="">-- Choose Module (Select Course First) --</option>';
+            ytModuleSelect.disabled = true;
+        }
+    });
+
+    // Auto-fetch YouTube details via API
+    fetchYtDetailsBtn.addEventListener('click', async () => {
+        const rawUrl = youtubeUrlInput.value.trim();
+        if (!rawUrl) {
+            alert('Please enter a YouTube video URL or ID.');
+            youtubeUrlInput.focus();
+            return;
+        }
+
+        fetchYtBtnText.classList.add('d-none');
+        fetchYtSpinner.classList.remove('d-none');
+        fetchYtDetailsBtn.disabled = true;
+
+        try {
+            const resp = await fetch(`/videos/api/youtube-preview/?url=${encodeURIComponent(rawUrl)}`);
+            const data = await resp.json();
+
+            if (data.status === 'success' && data.video_id) {
+                // Populate embed preview
+                let previewEmbedUrl = data.embed_url;
+                try {
+                    const u = new URL(previewEmbedUrl);
+                    u.searchParams.set('origin', window.location.origin);
+                    u.searchParams.set('enablejsapi', '1');
+                    u.searchParams.set('widget_referrer', window.location.href);
+                    previewEmbedUrl = u.toString();
+                } catch(e) {}
+                ytPreviewIframe.src = previewEmbedUrl;
+                ytPreviewContainer.classList.remove('d-none');
+
+                // Populate title & description if currently empty or user clicked auto-fetch
+                ytLessonTitle.value = data.title || ytLessonTitle.value;
+                if (data.description && !ytLessonDesc.value) {
+                    ytLessonDesc.value = data.description.slice(0, 500);
+                }
+
+                if (data.channel_title) {
+                    ytChannelName.textContent = data.channel_title;
+                }
+
+                currentDurationSeconds = data.duration_seconds || 1800;
+                const mins = Math.floor(currentDurationSeconds / 60);
+                const secs = currentDurationSeconds % 60;
+                ytDurationBadge.textContent = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            } else {
+                alert(data.message || 'Could not fetch video details from YouTube.');
+            }
+        } catch (err) {
+            alert('Error contacting YouTube API service: ' + err.message);
+        } finally {
+            fetchYtBtnText.classList.remove('d-none');
+            fetchYtSpinner.classList.add('d-none');
+            fetchYtDetailsBtn.disabled = false;
+        }
+    });
+
+    // Submit YouTube Masterclass Form
+    youtubeUploadForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const courseId = ytCourseSelect.value;
+        const moduleId = ytModuleSelect.value;
+        const youtubeUrl = youtubeUrlInput.value.trim();
+        const lessonTitle = ytLessonTitle.value.trim();
+        const description = ytLessonDesc.value.trim();
+        const publishImmediately = ytPublishToggle.checked;
+
+        if (!courseId || !moduleId || !youtubeUrl || !lessonTitle) {
+            alert('Please complete all required fields.');
+            return;
+        }
+
+        btnSubmitYtLesson.disabled = true;
+        btnSubmitYtText.classList.add('d-none');
+        btnSubmitYtSpinner.classList.remove('d-none');
+
+        try {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            const resp = await fetch('/videos/api/attach-youtube/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({
+                    course_id: courseId,
+                    module_id: moduleId,
+                    youtube_url: youtubeUrl,
+                    lesson_title: lessonTitle,
+                    description: description,
+                    duration_seconds: currentDurationSeconds,
+                    publish_immediately: publishImmediately
+                })
+            });
+
+            const result = await resp.json();
+            if (result.status === 'success') {
+                alert(result.message || 'YouTube Masterclass attached successfully!');
+                window.location.href = result.lesson_url;
+            } else {
+                alert(result.message || 'Failed to attach YouTube video.');
+                btnSubmitYtLesson.disabled = false;
+                btnSubmitYtText.classList.remove('d-none');
+                btnSubmitYtSpinner.classList.add('d-none');
+            }
+        } catch (err) {
+            alert('Network error submitting YouTube masterclass: ' + err.message);
+            btnSubmitYtLesson.disabled = false;
+            btnSubmitYtText.classList.remove('d-none');
+            btnSubmitYtSpinner.classList.add('d-none');
+        }
+    });
+
+});
+</script>
+{% endblock %}

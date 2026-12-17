@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Platform Analytics | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="badge bg-danger bg-opacity-25 text-danger mb-1">EXECUTIVE TELEMETRY</span>
+            <h2 class="text-white fw-bold mb-0">Platform Revenue, Business &amp; Student Telemetry</h2>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <form method="get" class="d-flex flex-wrap gap-2 small">
+                <input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm bg-dark text-white border-secondary">
+                <input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm bg-dark text-white border-secondary">
+                <select name="course" class="form-select form-select-sm bg-dark text-white border-secondary">
+                    <option value="">All Courses</option>
+                    {% for c in all_courses %}<option value="{{ c.id }}" {% if selected_course_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.title }}</option>{% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary-glow btn-sm">Apply Filters</button>
+            </form>
+            <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-glow btn-sm">Admin Dashboard</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">GROSS VERIFIED REVENUE</div>
+                <div class="text-white fs-3 fw-extrabold">₹{{ total_revenue|intcomma }}</div>
+                <div class="text-muted small">Indiv: ₹{{ individual_revenue|intcomma }} • Combo: ₹{{ combo_revenue|intcomma }}</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">PAYMENTS &amp; REFUNDS</div>
+                <div class="text-success fs-4 fw-bold">{{ verified_payments_count }} Paid</div>
+                <div class="text-warning small">{{ pending_payments_count }} Pending • ₹{{ refunds_amount|intcomma }} Refunded</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">REGISTRATIONS / ENROLLMENTS</div>
+                <div class="text-primary fs-3 fw-extrabold">{{ total_registrations }} <span class="text-info fs-6">/ {{ total_enrollments }}</span></div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">DEMOS, ENQUIRIES &amp; CERTS</div>
+                <div class="text-info fs-5 fw-bold">{{ demo_bookings_total }} Demos • {{ certificates_generated_count }} Certs</div>
+                <div class="text-muted small">{{ enquiry_count }} Enquiries ({{ enquiry_conversion_pct }}% conv.)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">MOCK INTERVIEWS (COMPLETED / TOTAL)</div>
+                <div class="text-info fs-3 fw-extrabold">{{ completed_mock_interviews }} <span class="text-muted fs-6">/ {{ total_mock_interviews }}</span></div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">AVERAGE INTERVIEW SCORE</div>
+                <div class="text-success fs-3 fw-extrabold">{{ avg_interview_score }}%</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="glass-card p-3">
+                <div class="text-muted small">STUDENTS CLEARED MOCK TEST</div>
+                <div class="text-white fs-3 fw-bold">{{ cleared_students_count }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card p-3">
+                <div class="text-muted small">READINESS: PENDING REVIEW / ELIGIBLE</div>
+                <div class="text-warning fs-3 fw-bold">{{ readiness_counts.pending_review }} <span class="text-success">/ {{ readiness_counts.eligible }} Eligible</span></div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card p-3">
+                <div class="text-muted small">JOB OPENINGS (ACTIVE / TOTAL)</div>
+                <div class="text-info fs-3 fw-bold">{{ published_jobs_count }} <span class="text-muted fs-6">/ {{ total_jobs_count }}</span></div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card p-3">
+                <div class="text-muted small">JOB APPLICATIONS SUBMITTED</div>
+                <div class="text-white fs-3 fw-bold">{{ total_applications_count }}</div>
+                <a href="{% url 'interviews:manage_readiness' %}" class="small text-info">Review Readiness &rarr;</a>
+            </div>
+        </div>
+    </div>
+
+    {% if app_status_breakdown %}
+    <div class="glass-card p-4 mb-4">
+        <h5 class="text-white fw-bold mb-3">Job Application Status Breakdown</h5>
+        <div class="d-flex flex-wrap gap-3">
+            {% for row in app_status_breakdown %}
+            <div class="p-3 rounded bg-dark border border-secondary border-opacity-25">
+                <div class="text-muted small">{{ row.status }}</div>
+                <div class="text-white fs-4 fw-bold">{{ row.count }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="glass-card p-4">
+        <h5 class="text-white fw-bold mb-3">Enrollments by Subject Category</h5>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle mb-0">
+                <thead>
+                    <tr class="text-muted small">
+                        <th>CATEGORY</th>
+                        <th>COURSES COUNT</th>
+                        <th>TOTAL ENROLLMENTS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat in category_data %}
+                    <tr>
+                        <td class="text-white fw-semibold small">{{ cat.category__name }}</td>
+                        <td class="small text-white">{{ cat.total_courses }}</td>
+                        <td class="small text-info fw-bold">{{ cat.total_enrollments }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Course-Wise & Student-Wise Reporting -->
+    <div class="glass-card p-4 mt-4">
+        <h5 class="text-white fw-bold mb-3">Course-Wise Revenue, Completion &amp; Certification Report</h5>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle small mb-0">
+                <thead><tr class="text-muted"><th>COURSE</th><th>ENROLLMENTS</th><th>INDIVIDUAL REVENUE</th><th>AVG COMPLETION</th><th>CERTIFICATES</th></tr></thead>
+                <tbody>
+                    {% for cr in course_report_rows %}
+                    <tr>
+                        <td class="text-white fw-semibold">{{ cr.course.title }}</td>
+                        <td>{{ cr.enrollments }}</td>
+                        <td class="text-success">₹{{ cr.revenue|intcomma }}</td>
+                        <td>{{ cr.avg_completion }}%</td>
+                        <td class="text-info">{{ cr.certificates }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="glass-card p-4 mt-4">
+        <h5 class="text-white fw-bold mb-3">Student-Wise Progress &amp; Readiness Summary</h5>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle small mb-0">
+                <thead><tr class="text-muted"><th>STUDENT</th><th>ENROLLED COURSES</th><th>AVG PROGRESS</th><th>BEST MOCK SCORE</th><th>READINESS STATUS</th></tr></thead>
+                <tbody>
+                    {% for sr in student_report_rows %}
+                    <tr>
+                        <td class="text-white">{{ sr.student.email }}</td>
+                        <td>{{ sr.enrollments }}</td>
+                        <td>{{ sr.avg_completion }}%</td>
+                        <td class="text-info">{{ sr.best_mock }}%</td>
+                        <td><span class="badge bg-primary">{{ sr.readiness }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Timed Coding Assessments | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary mb-1">ISOLATED CODING LABS</span>
+            <h2 class="text-white fw-bold mb-0">Timed Coding &amp; SQL Assessments</h2>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'assessments:project_list' %}" class="btn btn-outline-glow btn-sm">Practical Projects</a>
+            {% if is_trainer %}
+            <a href="{% url 'assessments:create_coding_assessment' %}" class="btn btn-primary-glow btn-sm">+ Create Coding Assessment</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        {% for a in assessments %}
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary bg-opacity-25 text-primary">{{ a.course.title }}</span>
+                        <span class="badge bg-warning text-dark">{{ a.time_limit_minutes }} mins • Pass {{ a.pass_percentage }}%</span>
+                    </div>
+                    <h5 class="text-white fw-bold mb-2">{{ a.title }}</h5>
+                    <p class="text-secondary small mb-3">{{ a.description|default:"Hands-on timed assessment covering Python, SQL, debugging, and problem solving." }}</p>
+                </div>
+                <div class="d-flex justify-content-between align-items-center border-top border-secondary border-opacity-25 pt-2">
+                    <span class="text-muted small">{{ a.problems.count }} Problem(s) • Randomized: {% if a.randomize_questions %}Yes{% else %}No{% endif %}</span>
+                    <div class="d-flex gap-2">
+                        {% if is_trainer %}
+                        <a href="{% url 'assessments:manage_coding_assessment' assessment_id=a.id %}" class="btn btn-dark border-secondary text-white btn-sm">Manage Problems</a>
+                        {% endif %}
+                        <a href="{% url 'assessments:take_coding_assessment' assessment_id=a.id %}" class="btn btn-primary-glow btn-sm">Start Timed Test</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="glass-card p-5 text-center text-muted">No coding assessments published for your enrolled courses yet.</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if my_attempts %}
+    <div class="glass-card p-4">
+        <h5 class="text-white fw-bold mb-3">My Coding Assessment History</h5>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle small mb-0">
+                <thead>
+                    <tr class="text-muted">
+                        <th>ASSESSMENT</th>
+                        <th>SCORE</th>
+                        <th>PERCENTAGE</th>
+                        <th>STATUS</th>
+                        <th>DATE</th>
+                        <th>REPORT</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for att in my_attempts %}
+                    <tr>
+                        <td class="text-white fw-semibold">{{ att.assessment.title }}</td>
+                        <td>{{ att.score }} / {{ att.total_marks }}</td>
+                        <td class="text-info fw-bold">{{ att.percentage }}%</td>
+                        <td>
+                            <span class="badge {% if att.passed %}bg-success{% else %}bg-danger{% endif %}">{% if att.passed %}Passed{% else %}Needs Review{% endif %}</span>
+                            {% if att.auto_submitted %}<span class="badge bg-warning text-dark">Timed Out</span>{% endif %}
+                        </td>
+                        <td class="text-muted">{{ att.started_at|date:"M d, Y h:i A" }}</td>
+                        <td><a href="{% url 'assessments:coding_result' attempt_id=att.id %}" class="btn btn-sm btn-outline-glow py-0 px-2">View</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

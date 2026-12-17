@@ -1,0 +1,11 @@
+{
+  "name": "skillcraft-ai",
+  "version": "1.0.0",
+  "description": "SkillCraft-AI LMS Platform & Firebase Verification Service",
+  "scripts": {
+    "deploy": "./deploy.sh",
+    "deploy:check": "./deploy.sh --check-only",
+    "deploy:hosting": "firebase deploy --only hosting",
+    "build": "./deploy.sh --check-only"
+  }
+}

@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}{{ assignment.title }} | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 800px;">
+    <div class="glass-card p-4 p-lg-5 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge bg-primary bg-opacity-20 text-primary">{{ assignment.course.title }}</span>
+            <span class="badge bg-secondary">Max Marks: {{ assignment.max_marks }}</span>
+        </div>
+        <h2 class="text-white fw-bold mb-3">{{ assignment.title }}</h2>
+        <div class="text-muted small mb-3">
+            Due: <strong class="text-white">{{ assignment.due_date|default:"Self-Paced" }}</strong> •
+            Resubmissions: <strong class="text-info">{% if assignment.allow_resubmission %}Allowed{% else %}Restricted{% endif %}</strong>
+        </div>
+
+        <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 text-secondary small leading-relaxed mb-3">
+            <h6 class="text-white fw-semibold mb-2">Instructions &amp; Requirements:</h6>
+            {{ assignment.instructions|linebreaks }}
+            {% if assignment.reference_file %}
+            <a href="{{ assignment.reference_file.url }}" class="btn btn-sm btn-outline-glow mt-2" download>Download Reference Material</a>
+            {% endif %}
+        </div>
+
+        {% if assignment.evaluation_criteria %}
+        <div class="p-3 rounded-3 bg-dark border border-info border-opacity-25 text-secondary small mb-4">
+            <h6 class="text-info fw-semibold mb-1">Evaluation Criteria:</h6>
+            {{ assignment.evaluation_criteria|linebreaks }}
+        </div>
+        {% endif %}
+
+        {% if submission %}
+        <div class="p-4 rounded-3 bg-dark border border-secondary border-opacity-50 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="text-white fw-bold mb-0">Your Submission (Attempt #{{ submission.submission_count }})</h6>
+                {% if submission.resubmission_requested %}
+                <span class="badge bg-warning text-dark">Resubmission Requested by Trainer</span>
+                {% elif submission.is_graded %}
+                <span class="badge bg-success">Graded: {{ submission.marks_obtained }} / {{ assignment.max_marks }}</span>
+                {% else %}
+                <span class="badge bg-warning text-dark">Pending Evaluation</span>
+                {% endif %}
+            </div>
+            <p class="text-secondary small mb-2">{{ submission.submission_text|default:"File / GitHub link attached." }}</p>
+            {% if submission.github_url %}
+            <div class="small mb-2">GitHub Repository: <a href="{{ submission.github_url }}" target="_blank" rel="noopener" class="text-info">{{ submission.github_url }}</a></div>
+            {% endif %}
+            {% if submission.trainer_feedback %}
+            <div class="p-2 rounded bg-dark border border-info border-opacity-50 text-info small mt-2">
+                <strong>Trainer Feedback:</strong> {{ submission.trainer_feedback }}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if can_submit %}
+        <h5 class="text-white fw-bold mb-3">{% if submission %}Resubmit Assignment{% else %}Submit Solution{% endif %}</h5>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label text-white-50 small">GitHub Repository Link (Optional)</label>
+                {{ form.github_url }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-white-50 small">Source Code / Solution Explanation</label>
+                {{ form.submission_text }}
+            </div>
+            <div class="mb-4">
+                <label class="form-label text-white-50 small">Upload Document / Archive (ZIP / PDF / PY / SQL)</label>
+                {{ form.submitted_file }}
+            </div>
+            <button type="submit" class="btn btn-primary-glow px-4 py-2">Submit Assignment</button>
+            <a href="{% url 'assessments:assignment_list' %}" class="btn btn-dark border-secondary ms-2">Back to List</a>
+        </form>
+        {% else %}
+        <div class="alert alert-info small mb-3">This assignment is graded and finalized.</div>
+        <a href="{% url 'assessments:assignment_list' %}" class="btn btn-dark border-secondary">Back to List</a>
+        {% endif %}
+
+        {% if is_trainer and trainer_submissions %}
+        <hr class="border-secondary border-opacity-25 my-4">
+        <h5 class="text-white fw-bold mb-3">Student Submissions ({{ trainer_submissions.count }})</h5>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle small mb-0">
+                <thead>
+                    <tr class="text-muted">
+                        <th>STUDENT</th>
+                        <th>ATTEMPTS</th>
+                        <th>MARKS</th>
+                        <th>STATUS</th>
+                        <th class="text-end">REVIEW</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in trainer_submissions %}
+                    <tr>
+                        <td class="text-white">{{ sub.student.email }}</td>
+                        <td>{{ sub.submission_count }}</td>
+                        <td>{% if sub.marks_obtained != None %}{{ sub.marks_obtained }} / {{ assignment.max_marks }}{% else %}—{% endif %}</td>
+                        <td>
+                            {% if sub.resubmission_requested %}<span class="badge bg-warning text-dark">Resubmit</span>
+                            {% elif sub.is_graded %}<span class="badge bg-success">Graded</span>
+                            {% else %}<span class="badge bg-info text-dark">Pending</span>{% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'assessments:grade_submission' submission_id=sub.id %}" class="btn btn-sm btn-outline-glow py-0 px-2">Evaluate</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

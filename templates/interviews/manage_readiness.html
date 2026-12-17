@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% block title %}Configure Readiness &amp; Review Students | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary mb-1">ADMIN &amp; TRAINER GOVERNANCE</span>
+            <h2 class="text-white fw-bold mb-0">Job Readiness Criteria, Rubric &amp; Student Review</h2>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'interviews:jobs' %}" class="btn btn-outline-glow btn-sm">Job Dashboard</a>
+            <a href="{% url 'analytics:admin_analytics' %}" class="btn btn-dark border-secondary text-white btn-sm">Analytics</a>
+        </div>
+    </div>
+
+    <!-- Configurable Rules Form -->
+    <div class="glass-card p-4 mb-4">
+        <h5 class="text-white fw-bold mb-3">Configurable Eligibility &amp; Interview Evaluation Rules</h5>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="form_type" value="criteria">
+            <div class="row g-3 small">
+                <div class="col-md-3">
+                    <label class="form-label text-white-50">Min Course Completion (%)</label>
+                    <input type="number" step="0.01" name="min_course_completion_pct" value="{{ criteria.min_course_completion_pct }}" class="form-control bg-dark text-white border-secondary">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-white-50">Min Mock Interview Score (%)</label>
+                    <input type="number" step="0.01" name="min_mock_interview_score" value="{{ criteria.min_mock_interview_score }}" class="form-control bg-dark text-white border-secondary">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-white-50">Min Quiz Performance (%)</label>
+                    <input type="number" step="0.01" name="min_quiz_score_pct" value="{{ criteria.min_quiz_score_pct }}" class="form-control bg-dark text-white border-secondary">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-white-50">Min Assignments Completed</label>
+                    <input type="number" name="min_assignments_completed" value="{{ criteria.min_assignments_completed }}" class="form-control bg-dark text-white border-secondary">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label text-white-50">Interview Pass Threshold (%)</label>
+                    <input type="number" step="0.01" name="passing_score" value="{{ eval_cfg.passing_score }}" class="form-control bg-dark text-white border-secondary">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-white-50">Max Retakes (0 = Unlimited)</label>
+                    <input type="number" name="max_retakes" value="{{ eval_cfg.max_retakes }}" class="form-control bg-dark text-white border-secondary">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-white-50">Retake Cooldown (Hours)</label>
+                    <input type="number" name="retake_cooldown_hours" value="{{ eval_cfg.retake_cooldown_hours }}" class="form-control bg-dark text-white border-secondary">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-white-50">Min Soft Skills Score (%)</label>
+                    <input type="number" step="0.01" name="min_soft_skills_score" value="{{ criteria.min_soft_skills_score }}" class="form-control bg-dark text-white border-secondary">
+                </div>
+
+                <div class="col-12 mt-2"><strong class="text-info">Rubric Weights (%)</strong></div>
+                <div class="col-md-2">
+                    <label class="form-label text-white-50">Technical</label>
+                    <input type="number" name="technical_weight" value="{{ eval_cfg.technical_weight }}" class="form-control bg-dark text-white border-secondary">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-white-50">Problem Solving</label>
+                    <input type="number" name="problem_solving_weight" value="{{ eval_cfg.problem_solving_weight }}" class="form-control bg-dark text-white border-secondary">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-white-50">Coding Ability</label>
+                    <input type="number" name="coding_weight" value="{{ eval_cfg.coding_weight }}" class="form-control bg-dark text-white border-secondary">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-white-50">Communication</label>
+                    <input type="number" name="communication_weight" value="{{ eval_cfg.communication_weight }}" class="form-control bg-dark text-white border-secondary">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-white-50">Explanation</label>
+                    <input type="number" name="explanation_weight" value="{{ eval_cfg.explanation_weight }}" class="form-control bg-dark text-white border-secondary">
+                </div>
+
+                <div class="col-12 d-flex flex-wrap gap-4 mt-2">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="require_resume" id="reqRes" {% if criteria.require_resume %}checked{% endif %}>
+                        <label class="form-check-label text-white-50" for="reqRes">Require Resume / Profile</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="require_soft_skills_assessment" id="reqSoft" {% if criteria.require_soft_skills_assessment %}checked{% endif %}>
+                        <label class="form-check-label text-white-50" for="reqSoft">Require Soft-Skills Assessment</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="require_technical_clearance" id="reqTech" {% if criteria.require_technical_clearance %}checked{% endif %}>
+                        <label class="form-check-label text-white-50" for="reqTech">Require Technical Interview Clearance</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="auto_mark_pending_review" id="reqPend" {% if criteria.auto_mark_pending_review %}checked{% endif %}>
+                        <label class="form-check-label text-white-50" for="reqPend">Require Manual Approval (Pending Review)</label>
+                    </div>
+                </div>
+
+                <div class="col-12 mt-3">
+                    <button type="submit" class="btn btn-primary-glow btn-sm px-4">Save Configuration &amp; Re-evaluate All Students</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Student Readiness Table -->
+    <div class="glass-card p-4 mb-4">
+        <h5 class="text-white fw-bold mb-3">Student Readiness Evaluation &amp; Manual Review</h5>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle small mb-0">
+                <thead>
+                    <tr class="text-muted">
+                        <th>STUDENT</th>
+                        <th>COURSE %</th>
+                        <th>BEST INTERVIEW %</th>
+                        <th>STATUS</th>
+                        <th>MODE</th>
+                        <th>REVIEW ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sr in student_rows %}
+                    <tr>
+                        <td class="text-white fw-semibold">{{ sr.student.email }}</td>
+                        <td>{{ sr.evaluation_snapshot.course_completion_pct|default:0 }}%</td>
+                        <td>{{ sr.evaluation_snapshot.best_interview_score|default:0 }}%</td>
+                        <td>
+                            <span class="badge {% if sr.status == 'ELIGIBLE' %}bg-success{% elif sr.status == 'PENDING_REVIEW' %}bg-info{% elif sr.status == 'NOT_ELIGIBLE' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                {{ sr.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{% if sr.is_manual_override %}<span class="badge bg-warning text-dark">Manual Override</span>{% else %}<span class="badge bg-secondary">Auto</span>{% endif %}</td>
+                        <td>
+                            <form method="post" class="d-flex flex-wrap gap-1 align-items-center">
+                                {% csrf_token %}
+                                <input type="hidden" name="form_type" value="review_student">
+                                <input type="hidden" name="student_id" value="{{ sr.student.id }}">
+                                <input type="text" name="review_notes" placeholder="Review note" value="{{ sr.review_notes }}" class="form-control form-control-sm bg-dark text-white border-secondary" style="max-width: 150px;">
+                                <button name="review_action" value="APPROVE" class="btn btn-sm btn-success py-0 px-2">Approve</button>
+                                <button name="review_action" value="REJECT" class="btn btn-sm btn-danger py-0 px-2">Mark Ineligible</button>
+                                <button name="review_action" value="RESET_AUTO" class="btn btn-sm btn-outline-light py-0 px-2">Auto</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-3">No students found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Applications Oversight -->
+    {% if applications %}
+    <div class="glass-card p-4">
+        <h5 class="text-white fw-bold mb-3">Student Job Application Oversight</h5>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle small mb-0">
+                <thead>
+                    <tr class="text-muted">
+                        <th>STUDENT</th>
+                        <th>JOB</th>
+                        <th>MATCH</th>
+                        <th>STATUS</th>
+                        <th>VERIFY OUTCOME</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td class="text-white">{{ app.student.email }}</td>
+                        <td>{{ app.job.title }} ({{ app.job.company_name }})</td>
+                        <td>{{ app.match_score }}%</td>
+                        <td><span class="badge bg-primary">{{ app.get_status_display }}</span></td>
+                        <td>
+                            <form method="post" action="{% url 'interviews:update_application_status' application_id=app.id %}" class="d-flex gap-2 align-items-center">
+                                {% csrf_token %}
+                                <select name="status" class="form-select form-select-sm bg-dark text-white border-secondary">
+                                    {% for code, label in application_statuses %}
+                                    <option value="{{ code }}" {% if app.status == code %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <label class="text-white-50 text-nowrap">
+                                    <input type="checkbox" name="employer_decision_verified" {% if app.employer_decision_verified %}checked{% endif %}> Verified
+                                </label>
+                                <button type="submit" class="btn btn-sm btn-outline-glow py-0 px-2">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

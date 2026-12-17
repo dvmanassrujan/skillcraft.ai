@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Trainer Analytics | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary mb-1">FACULTY INTELLIGENCE</span>
+            <h2 class="text-white fw-bold mb-0">Trainer Analytics &amp; Student Engagement</h2>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <form method="get" class="d-flex flex-wrap gap-2 small">
+                <input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm bg-dark text-white border-secondary">
+                <input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm bg-dark text-white border-secondary">
+                <select name="course" class="form-select form-select-sm bg-dark text-white border-secondary">
+                    <option value="">All Courses</option>
+                    {% for c in all_courses %}<option value="{{ c.id }}" {% if selected_course_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.title }}</option>{% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary-glow btn-sm">Filter</button>
+            </form>
+            <a href="{% url 'accounts:trainer_dashboard' %}" class="btn btn-outline-glow btn-sm">Dashboard</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">STUDENTS (ACTIVE / TOTAL)</div>
+                <div class="text-white fs-3 fw-bold">{{ active_students }} <span class="text-muted fs-6">/ {{ total_students }}</span></div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">ATTENDANCE RATE</div>
+                <div class="text-info fs-3 fw-bold">{{ attendance_rate }}%</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">ASSIGNMENT AVG ({{ assignment_submissions_count }} SUBS)</div>
+                <div class="text-success fs-3 fw-bold">{{ avg_assignment_pct }}%</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">QUIZ / MOCK AVG</div>
+                <div class="text-warning fs-3 fw-bold">{{ avg_quiz_score }}% <span class="text-info fs-6">/ {{ avg_mock_score }}%</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6"><div class="glass-card p-3"><div class="text-muted small">QUIZ ATTEMPTS</div><div class="text-white fs-4 fw-bold">{{ total_attempts }}</div></div></div>
+        <div class="col-md-3 col-6"><div class="glass-card p-3"><div class="text-muted small">ELIGIBLE FOR JOBS</div><div class="text-success fs-4 fw-bold">{{ readiness_stats.eligible }}</div></div></div>
+        <div class="col-md-3 col-6"><div class="glass-card p-3"><div class="text-muted small">PENDING REVIEW</div><div class="text-info fs-4 fw-bold">{{ readiness_stats.pending_review }}</div></div></div>
+        <div class="col-md-3 col-6"><div class="glass-card p-3"><div class="text-muted small">SUPPORT ADVISORY COUNT</div><div class="text-danger fs-4 fw-bold">{{ students_needing_support }}</div></div></div>
+    </div>
+
+    <!-- Course Completion Breakdown -->
+    <div class="glass-card p-4 mb-4">
+        <h5 class="text-white fw-bold mb-3">Course Engagement, Attendance &amp; Completion Telemetry</h5>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle mb-0">
+                <thead>
+                    <tr class="text-muted small">
+                        <th>PROGRAM TITLE</th>
+                        <th>ENROLLED STUDENTS</th>
+                        <th>ATTENDANCE RATE</th>
+                        <th>AVG PROGRESS</th>
+                        <th>COMPLETED ALUMNI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in course_stats %}
+                    <tr>
+                        <td class="text-white fw-semibold small">{{ stat.course.title }}</td>
+                        <td class="small text-white">{{ stat.enrollments }}</td>
+                        <td class="small text-info">{{ stat.attendance_pct }}%</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress progress-dark flex-grow-1" style="height: 6px;">
+                                    <div class="progress-bar progress-bar-glow" style="width: {{ stat.avg_completion }}%;"></div>
+                                </div>
+                                <span class="small text-white" style="font-size: 0.75rem;">{{ stat.avg_completion }}%</span>
+                            </div>
+                        </td>
+                        <td class="small text-success fw-bold">{{ stat.completed_students }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">No course data available yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Student-wise Advisory Performance Report -->
+    <div class="glass-card p-4">
+        <h5 class="text-white fw-bold mb-1">Student-Wise Progress &amp; Advisory Support Indicators</h5>
+        <p class="text-muted small mb-3">Support indicators are strictly advisory to help faculty prioritize mentoring and never auto-reject students.</p>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle small mb-0">
+                <thead>
+                    <tr class="text-muted"><th>STUDENT</th><th>COMPLETION</th><th>QUIZ AVG</th><th>BEST MOCK</th><th>ATTENDANCE</th><th>READINESS</th><th>ADVISORY STATUS</th></tr>
+                </thead>
+                <tbody>
+                    {% for row in student_rows %}
+                    <tr>
+                        <td class="text-white">{{ row.student.email }}</td>
+                        <td>{{ row.course_pct }}%</td>
+                        <td>{{ row.quiz_pct }}%</td>
+                        <td class="text-info">{{ row.best_mock }}%</td>
+                        <td>{% if row.attendance_pct != None %}{{ row.attendance_pct }}%{% else %}—{% endif %}</td>
+                        <td><span class="badge bg-primary">{{ row.readiness_status }}</span></td>
+                        <td>{% if row.needs_support %}<span class="badge bg-warning text-dark">Needs Additional Support</span>{% else %}<span class="badge bg-success">On Track</span>{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-3">No enrolled student records matching current filter.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

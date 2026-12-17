@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}{% if editing %}Edit{% else %}Publish{% endif %} Job Opportunity | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="glass-card p-4 p-lg-5">
+                <h3 class="text-white fw-bold mb-3">
+                    <i class="bi bi-briefcase-fill text-success me-2"></i>
+                    {% if editing %}Edit Job Opportunity{% else %}Publish Verified Job Opportunity{% endif %}
+                </h3>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">Job Title *</label>
+                            <input type="text" name="title" value="{{ job.title|default:'' }}" class="form-control bg-dark text-white border-secondary" required placeholder="e.g. Junior Python & AI Developer">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">Company Name *</label>
+                            <input type="text" name="company_name" value="{{ job.company_name|default:'' }}" class="form-control bg-dark text-white border-secondary" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50 small">Location</label>
+                            <input type="text" name="location" value="{{ job.location|default:'Bengaluru / Remote' }}" class="form-control bg-dark text-white border-secondary">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50 small">Experience Required</label>
+                            <input type="text" name="experience_required" value="{{ job.experience_required|default:'0–2 Years / Fresher' }}" class="form-control bg-dark text-white border-secondary">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50 small">Verified Salary Info (Optional)</label>
+                            <input type="text" name="salary_info" value="{{ job.salary_info|default:'' }}" class="form-control bg-dark text-white border-secondary" placeholder="e.g. 5-8 LPA">
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label text-white-50 small">Required Technical Skills *</label>
+                            <input type="text" name="required_skills" value="{{ job.required_skills|default:'' }}" class="form-control bg-dark text-white border-secondary" placeholder="Python, Django, MySQL, RAG, Agentic AI">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50 small">Min Mock Score (%)</label>
+                            <input type="number" name="min_interview_score" value="{{ job.min_interview_score|default:'60' }}" class="form-control bg-dark text-white border-secondary" min="0" max="100">
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label text-white-50 small">Educational Qualifications</label>
+                            <input type="text" name="educational_qualifications" value="{{ job.educational_qualifications|default:'Any Graduate / B.Tech / MCA / B.Sc CS' }}" class="form-control bg-dark text-white border-secondary">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50 small">Application Deadline</label>
+                            <input type="date" name="application_deadline" value="{{ job.application_deadline|date:'Y-m-d'|default:'' }}" class="form-control bg-dark text-white border-secondary">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">Official Application URL *</label>
+                            <input type="url" name="apply_url" value="{{ job.apply_url|default:'' }}" class="form-control bg-dark text-white border-secondary" required placeholder="https://company.com/careers/...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">Company Website</label>
+                            <input type="url" name="company_website" value="{{ job.company_website|default:'' }}" class="form-control bg-dark text-white border-secondary" placeholder="https://company.com">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-white-50 small">Job Description *</label>
+                            <textarea name="description" rows="4" class="form-control bg-dark text-white border-secondary" required>{{ job.description|default:'' }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-white-50 small">Role Eligibility Criteria</label>
+                            <textarea name="eligibility_criteria" rows="2" class="form-control bg-dark text-white border-secondary" placeholder="e.g. Cleared Python + GenAI mock interview and active course certificate">{{ job.eligibility_criteria|default:'' }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="isActiveCheck" {% if not editing or job.is_active %}checked{% endif %}>
+                                <label class="form-check-label text-white-50 small" for="isActiveCheck">
+                                    Publish immediately &amp; notify eligible students
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-12 mt-3 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary-glow px-4">{% if editing %}Save Changes{% else %}Publish Opportunity{% endif %}</button>
+                            <a href="{% url 'interviews:jobs' %}" class="btn btn-outline-glow">Cancel</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

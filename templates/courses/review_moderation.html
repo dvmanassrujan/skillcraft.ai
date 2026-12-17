@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}Course Review Moderation &amp; Quality Feedback | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary mb-1">QUALITY ASSURANCE</span>
+            <h2 class="text-white fw-bold mb-0">Course Review Moderation &amp; Quality Signals</h2>
+        </div>
+        <a href="{% url 'courses:trainer_courses' %}" class="btn btn-outline-glow btn-sm">Back to Courses</a>
+    </div>
+
+    {% if issue_breakdown %}
+    <div class="glass-card p-3 mb-4">
+        <div class="text-muted small mb-2">RECURRING STUDENT FEEDBACK THEMES</div>
+        <div class="d-flex flex-wrap gap-2">
+            {% for row in issue_breakdown %}
+            <span class="badge bg-warning text-dark">{{ row.issue_category }}: {{ row.total }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="glass-card p-4 mb-4">
+        <h5 class="text-white fw-bold mb-3">Course Reviews</h5>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 small mb-0">
+                <thead><tr class="text-muted"><th>COURSE</th><th>STUDENT</th><th>RATING</th><th>COMMENT</th><th>STATUS</th><th class="text-end">MODERATE</th></tr></thead>
+                <tbody>
+                    {% for rev in reviews %}
+                    <tr>
+                        <td class="text-white">{{ rev.course.title|truncatechars:24 }}</td>
+                        <td>{{ rev.user.email }} {% if rev.is_verified_enrollment %}<span class="badge bg-success bg-opacity-25 text-success">Verified</span>{% endif %}</td>
+                        <td class="text-warning">{{ rev.rating }}★</td>
+                        <td>
+                            {% if rev.issue_category %}<span class="badge bg-info text-dark me-1">{{ rev.get_issue_category_display }}</span>{% endif %}
+                            {{ rev.comment|truncatewords:16 }}
+                        </td>
+                        <td>
+                            {% if rev.is_flagged %}<span class="badge bg-danger">Flagged</span>{% endif %}
+                            {% if rev.is_approved %}<span class="badge bg-success">Visible</span>{% else %}<span class="badge bg-secondary">Hidden</span>{% endif %}
+                        </td>
+                        <td class="text-end">
+                            <form method="post" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="review_id" value="{{ rev.id }}">
+                                {% if rev.is_approved %}
+                                <button type="submit" name="action" value="hide" class="btn btn-xs btn-outline-danger py-0 px-2">Hide</button>
+                                {% else %}
+                                <button type="submit" name="action" value="approve" class="btn btn-xs btn-outline-success py-0 px-2">Approve</button>
+                                {% endif %}
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-3">No reviews submitted yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Reported Reviews</h5>
+                {% for rep in reports %}
+                <div class="p-2 border-bottom border-secondary border-opacity-25 small d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong class="text-white">{{ rep.review.course.title }}</strong> — "{{ rep.reason }}" <span class="badge bg-secondary">{{ rep.status }}</span>
+                    </div>
+                    {% if rep.status == 'OPEN' %}
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="resolve_report">
+                        <input type="hidden" name="report_id" value="{{ rep.id }}">
+                        <button type="submit" name="status" value="RESOLVED" class="btn btn-xs btn-outline-success py-0 px-2">Resolve</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p class="text-muted small mb-0">No review reports filed.</p>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Moderation Audit History</h5>
+                {% for log in mod_logs %}
+                <div class="border-bottom border-secondary border-opacity-25 py-2 small d-flex justify-content-between">
+                    <span><strong class="text-info">{{ log.action }}</strong> on Review #{{ log.review_id }} by {{ log.moderator.email|default:"System" }}</span>
+                    <span class="text-muted">{{ log.created_at|date:"M d H:i" }}</span>
+                </div>
+                {% empty %}
+                <p class="text-muted small mb-0">No moderation actions yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

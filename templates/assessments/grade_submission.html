@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Grade Submission | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 700px;">
+    <div class="glass-card p-4 p-lg-5">
+        <h2 class="text-white fw-bold mb-2">Grade Assignment Submission</h2>
+        <div class="text-muted small mb-4">
+            Student: <span class="text-white fw-semibold">{{ submission.student.email }}</span> • Assignment: <span class="text-info">{{ submission.assignment.title }}</span>
+        </div>
+
+        <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 text-secondary small mb-4">
+            <h6 class="text-white fw-semibold mb-1">Student Solution:</h6>
+            <p class="mb-2">{{ submission.submission_text|default:"(No text submitted)" }}</p>
+            {% if submission.github_url %}
+            <div class="mb-2">GitHub Repository: <a href="{{ submission.github_url }}" target="_blank" rel="noopener" class="text-info">{{ submission.github_url }}</a></div>
+            {% endif %}
+            {% if submission.submitted_file %}
+            <a href="{{ submission.submitted_file.url }}" class="btn btn-sm btn-outline-glow" download>
+                <i class="bi bi-download me-1"></i> Download Student File
+            </a>
+            {% endif %}
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label text-white-50 small">Marks Obtained (Out of {{ submission.assignment.max_marks }})</label>
+                {{ form.marks_obtained }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-white-50 small">Trainer Feedback &amp; Constructive Notes</label>
+                {{ form.trainer_feedback }}
+            </div>
+            <div class="form-check mb-4">
+                {{ form.resubmission_requested }}
+                <label class="form-check-label text-warning small" for="{{ form.resubmission_requested.id_for_label }}">
+                    Request Resubmission (ask student to revise &amp; resubmit)
+                </label>
+            </div>
+            <button type="submit" class="btn btn-primary-glow px-4 py-2">Save Evaluation</button>
+            <a href="{% url 'assessments:assignment_detail' assignment_id=submission.assignment_id %}" class="btn btn-dark border-secondary ms-2">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

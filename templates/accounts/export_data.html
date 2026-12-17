@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Download My Learning Data | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 860px;">
+    <div class="glass-card p-4 p-lg-5 mb-4">
+        <span class="badge bg-info bg-opacity-25 text-info mb-1">YOUR LEARNING RECORDS</span>
+        <h2 class="text-white fw-bold mb-2">Download My Learning Data</h2>
+        <p class="text-secondary small mb-4">Download a copy of your profile, courses, lesson progress, assignment and quiz scores, attendance, certificates, and portfolio. Your password and private account keys are never included.</p>
+
+        <form method="post" class="d-flex flex-wrap gap-2 align-items-end">
+            {% csrf_token %}
+            <div>
+                <label class="form-label text-white-50 small">Select Export Format</label>
+                <select name="export_format" class="form-select bg-dark text-white border-secondary">
+                    {% for val, label in formats %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary-glow px-4">
+                <i class="bi bi-download me-1"></i> Generate &amp; Download Export
+            </button>
+        </form>
+    </div>
+
+    <div class="glass-card p-4">
+        <h5 class="text-white fw-bold mb-3">Recent Downloads (Links expire after 15 minutes for security)</h5>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 small mb-0">
+                <thead><tr class="text-muted"><th>FORMAT</th><th>REQUESTED</th><th>EXPIRES</th><th>DOWNLOADS</th><th>ACTION</th></tr></thead>
+                <tbody>
+                    {% for ex in recent_exports %}
+                    <tr>
+                        <td><span class="badge bg-primary">{{ ex.export_format }}</span></td>
+                        <td>{{ ex.created_at|date:"M d, Y H:i" }}</td>
+                        <td>{{ ex.expires_at|date:"M d, Y H:i" }}</td>
+                        <td>{{ ex.download_count }}</td>
+                        <td>
+                            {% if ex.is_expired %}
+                            <span class="badge bg-secondary">Expired</span>
+                            {% else %}
+                            <a href="{% url 'accounts:download_learning_data' token=ex.download_token %}" class="btn btn-xs btn-outline-info py-0 px-2">Download</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-3">No exports generated yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

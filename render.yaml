@@ -1,0 +1,102 @@
+services:
+  # SkillCraft AI Django Web Service
+  - type: web
+    name: skillcraft-ai-lms
+    runtime: python
+    region: oregon
+    plan: starter
+    buildCommand: "./build.sh"
+    preDeployCommand: "python manage.py migrate --noinput"
+    startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120 --access-logfile - --error-logfile -"
+    healthCheckPath: "/health/"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com,localhost,127.0.0.1"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com"
+      - key: SITE_URL
+        sync: false
+      - key: DB_ENGINE
+        value: "postgresql"
+      - key: DATABASE_URL
+        sync: false
+      - key: CLOUDFLARE_R2_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_R2_ACCESS_KEY_ID
+        sync: false
+      - key: CLOUDFLARE_R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: CLOUDFLARE_R2_BUCKET_NAME
+        value: "edtech-videos"
+      - key: CLOUDFLARE_R2_ENDPOINT_URL
+        sync: false
+      - key: YOUTUBE_API_KEY
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      # WhatsApp Business App - Click-to-Chat Integration (Option C)
+      - key: WHATSAPP_ENABLED
+        value: "True"
+      - key: WHATSAPP_INTEGRATION_TYPE
+        value: "click_to_chat"
+      - key: WHATSAPP_PHONE_NUMBER
+        sync: false
+      - key: WHATSAPP_DEFAULT_COUNTRY_CODE
+        value: "91"
+      - key: WHATSAPP_BASE_URL
+        value: "https://wa.me"
+      - key: WHATSAPP_DEFAULT_LANGUAGE
+        value: "en"
+      - key: WHATSAPP_CLOUD_API_ENABLED
+        value: "False"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: AI_MODEL_NAME
+        value: "gemini-2.5-flash"
+      - key: GOOGLE_GENAI_USE_VERTEXAI
+        value: "False"
+      # Firebase Admin Authentication
+      - key: FIREBASE_PROJECT_ID
+        value: "skillcraft-ai-61060"
+      - key: FIREBASE_WEB_API_KEY
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      # Production Email Dispatch (Gmail OAuth 2.0 JSON or SMTP)
+      - key: EMAIL_BACKEND
+        value: "django.core.mail.backends.smtp.EmailBackend"
+      - key: EMAIL_HOST
+        value: "smtp.gmail.com"
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
+        value: "True"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        value: "SkillCraft.AI <SkillCraftAIHub@gmail.com>"
+      - key: GMAIL_SENDER_EMAIL
+        value: "SkillCraftAIHub@gmail.com"
+      - key: GMAIL_CREDENTIALS_JSON
+        sync: false
+      - key: GMAIL_TOKEN_JSON
+        sync: false
+      # n8n Automation & Webhooks
+      - key: N8N_ENABLED
+        value: "False"
+      - key: N8N_WEBHOOK_URL
+        sync: false
+      - key: N8N_WEBHOOK_SECRET
+        sync: false

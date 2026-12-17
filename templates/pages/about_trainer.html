@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}C. Vishnu Nandan – Trainer &amp; CEO of SkillCraftAIHub{% endblock %}
+{% block og_title %}C. Vishnu Nandan – Trainer &amp; CEO of SkillCraftAIHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-info text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item active text-secondary" aria-current="page">C. Vishnu Nandan – Trainer &amp; CEO</li>
+        </ol>
+    </nav>
+
+    <!-- Hero Profile Card -->
+    <div class="glass-card p-4 p-lg-5 mb-5 border border-primary border-opacity-30"
+         style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 27, 75, 0.78) 100%);">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-4 text-center">
+                <div class="position-relative d-inline-block">
+                    <img src="{% static 'images/trainer_vishnu.jpg' %}"
+                         alt="C. Vishnu Nandan – Trainer and CEO of SkillCraftAIHub"
+                         width="360"
+                         height="360"
+                         loading="eager"
+                         class="img-fluid rounded-4 shadow-lg border border-primary border-opacity-50"
+                         style="max-height: 360px; object-fit: cover; object-position: top center;">
+                </div>
+                <div class="d-flex align-items-center justify-content-center gap-2 mt-3">
+                    <img src="{% static 'images/icon-192.png' %}" alt="SkillCraftAIHub Logo" width="28" height="28" loading="lazy" class="rounded">
+                    <span class="text-white-50 small fw-semibold">SkillCraftAIHub • Learn. Build. Grow.</span>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <span class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-40 mb-2 px-3 py-1">
+                    <i class="bi bi-person-badge me-1"></i> TRAINER &amp; CEO • SKILLCRAFTAIHUB
+                </span>
+                <h1 class="display-5 fw-extrabold text-white mb-2">C. Vishnu Nandan | Trainer and CEO</h1>
+                <p class="text-info fs-5 fw-semibold mb-3">{{ site_config.trainer_name }} • {{ site_config.trainer_title }} at SkillCraftAIHub</p>
+                <p class="text-secondary leading-relaxed mb-4">{{ site_config.trainer_summary }}</p>
+
+                <!-- Verified Contact Badges & Buttons -->
+                <div class="d-flex flex-wrap gap-3 mb-4 text-small">
+                    <span class="badge bg-dark border border-secondary border-opacity-50 px-3 py-2 text-white">
+                        <i class="bi bi-telephone-fill text-primary me-2"></i>{{ site_config.phone_number }}
+                    </span>
+                    <span class="badge bg-dark border border-secondary border-opacity-50 px-3 py-2 text-white">
+                        <i class="bi bi-envelope-fill text-info me-2"></i>{{ site_config.official_email }}
+                    </span>
+                    <span class="badge bg-dark border border-secondary border-opacity-50 px-3 py-2 text-white">
+                        <i class="bi bi-geo-alt-fill text-warning me-2"></i>{{ site_config.trainer_location }}
+                    </span>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="tel:{{ site_config.phone_number }}" class="btn btn-primary-glow">
+                        <i class="bi bi-telephone-outbound me-2"></i>Call Trainer
+                    </a>
+                    <a href="mailto:{{ site_config.official_email }}" class="btn btn-outline-glow">
+                        <i class="bi bi-envelope me-2"></i>Email Trainer
+                    </a>
+                    {% if WHATSAPP_CLICK_TO_CHAT_ENABLED and WHATSAPP_GENERAL_LINK %}
+                    <a href="{{ WHATSAPP_GENERAL_LINK }}" target="_blank" rel="noopener noreferrer" class="btn btn-success fw-semibold px-3">
+                        <i class="bi bi-whatsapp me-2"></i>WhatsApp Enquiry
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'core:contact' %}" class="btn btn-dark border-secondary px-3">
+                        <i class="bi bi-chat-square-text me-2"></i>Contact Form
+                    </a>
+                    <a href="{% url 'core:about' %}" class="btn btn-dark border-secondary px-3">About SkillCraftAIHub</a>
+                    <a href="{% url 'courses:list' %}" class="btn btn-dark border-secondary px-3">All 13 Courses</a>
+                    {% if site_config.trainer_linkedin_url %}
+                    <a href="{{ site_config.trainer_linkedin_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-info px-3">
+                        <i class="bi bi-linkedin me-2"></i>LinkedIn
+                    </a>
+                    {% endif %}
+                    {% if site_config.youtube_url %}
+                    <a href="{{ site_config.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-danger px-3">
+                        <i class="bi bi-youtube me-2"></i>YouTube
+                    </a>
+                    {% endif %}
+                    {% if site_config.trainer_github_url %}
+                    <a href="{{ site_config.trainer_github_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light px-3">
+                        <i class="bi bi-github me-2"></i>GitHub
+                    </a>
+                    {% endif %}
+                    {% if site_config.instagram_url %}
+                    <a href="{{ site_config.instagram_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-warning px-3">
+                        <i class="bi bi-instagram me-2"></i>Instagram
+                    </a>
+                    {% endif %}
+                    {% if user.is_authenticated and user.is_administrator %}
+                    <a href="{% url 'core:manage_site_config' %}" class="btn btn-outline-warning btn-sm align-self-center ms-auto">
+                        <i class="bi bi-pencil-square me-1"></i> Edit Profile in Admin
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Experience & Education -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-7">
+            <div class="glass-card p-4 h-100">
+                <h3 class="text-white fw-bold mb-4">
+                    <i class="bi bi-briefcase-fill text-primary me-2"></i> Professional Experience
+                </h3>
+                {% for exp in site_config.trainer_experience %}
+                <div class="p-3 rounded-3 bg-dark bg-opacity-60 border border-secondary border-opacity-25 mb-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <h5 class="text-white fw-bold mb-0">{{ exp.company }}</h5>
+                            <div class="text-info small fw-semibold">{{ exp.role }}</div>
+                        </div>
+                        <span class="badge bg-primary bg-opacity-20 text-primary border border-primary border-opacity-30">{{ exp.period }}</span>
+                    </div>
+                    <ul class="text-secondary small mb-0 ps-3">
+                        {% for item in exp.highlights %}
+                        <li class="mb-1">{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endfor %}
+
+                {% if site_config.trainer_mentoring_experience %}
+                <div class="p-3 rounded-3 bg-primary bg-opacity-10 border border-primary border-opacity-25 mt-3">
+                    <div class="text-primary fw-bold small mb-1"><i class="bi bi-people-fill me-1"></i> TRAINING &amp; MENTORING EXPERIENCE</div>
+                    <p class="text-secondary small mb-0">{{ site_config.trainer_mentoring_experience }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="glass-card p-4 h-100">
+                <h3 class="text-white fw-bold mb-4">
+                    <i class="bi bi-mortarboard-fill text-warning me-2"></i> Education &amp; Coursework
+                </h3>
+                {% with edu=site_config.trainer_education %}
+                <div class="p-3 rounded-3 bg-dark bg-opacity-60 border border-secondary border-opacity-25 mb-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h5 class="text-white fw-bold mb-0">{{ edu.institution }}</h5>
+                        <span class="badge bg-warning bg-opacity-20 text-warning">{{ edu.period }}</span>
+                    </div>
+                    <div class="text-info fw-semibold small mb-1">{{ edu.degree }}</div>
+                    <div class="text-success small fw-bold mb-3">CGPA: {{ edu.cgpa }}</div>
+                    <div class="text-muted small fw-semibold mb-1">RELEVANT COURSEWORK</div>
+                    <p class="text-secondary small mb-0">{{ edu.coursework }}</p>
+                </div>
+                {% endwith %}
+
+                <!-- Optional Verified Fields (Only shown when entered by Admin) -->
+                {% if site_config.trainer_certifications %}
+                <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 mb-2">
+                    <div class="text-white fw-bold small mb-1">Certifications</div>
+                    <div class="text-secondary small">{{ site_config.trainer_certifications|linebreaksbr }}</div>
+                </div>
+                {% endif %}
+                {% if site_config.trainer_internships %}
+                <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 mb-2">
+                    <div class="text-white fw-bold small mb-1">Internships</div>
+                    <div class="text-secondary small">{{ site_config.trainer_internships|linebreaksbr }}</div>
+                </div>
+                {% endif %}
+                {% if site_config.trainer_hackathons %}
+                <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 mb-2">
+                    <div class="text-white fw-bold small mb-1">Hackathons</div>
+                    <div class="text-secondary small">{{ site_config.trainer_hackathons|linebreaksbr }}</div>
+                </div>
+                {% endif %}
+                {% if site_config.trainer_achievements %}
+                <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 mb-2">
+                    <div class="text-white fw-bold small mb-1">Achievements</div>
+                    <div class="text-secondary small">{{ site_config.trainer_achievements|linebreaksbr }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Technical Skills Matrix -->
+    <div class="glass-card p-4 mb-5">
+        <h3 class="text-white fw-bold mb-4">
+            <i class="bi bi-cpu-fill text-info me-2"></i> Technical Expertise &amp; Stack
+        </h3>
+        <div class="row g-3">
+            {% for skill in site_config.trainer_skills %}
+            <div class="col-md-6">
+                <div class="p-3 rounded-3 bg-dark bg-opacity-60 border border-secondary border-opacity-25 h-100">
+                    <div class="text-primary small fw-bold text-uppercase mb-1">{{ skill.category }}</div>
+                    <div class="text-white small">{{ skill.items }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Verified Projects Built -->
+    <div class="glass-card p-4 mb-5">
+        <h3 class="text-white fw-bold mb-4">
+            <i class="bi bi-kanban-fill text-success me-2"></i> Real-World Engineering &amp; AI Projects
+        </h3>
+        <div class="row g-4">
+            {% for proj in site_config.trainer_projects %}
+            <div class="col-md-6">
+                <div class="p-4 rounded-3 bg-dark bg-opacity-60 border border-secondary border-opacity-25 h-100">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h5 class="text-white fw-bold mb-0">{{ proj.title }}</h5>
+                        <span class="badge bg-info bg-opacity-20 text-info text-nowrap">{{ proj.period }}</span>
+                    </div>
+                    <div class="text-primary small fw-semibold mb-2">{{ proj.stack }}</div>
+                    <ul class="text-secondary small mb-0 ps-3">
+                        {% for bullet in proj.bullets %}
+                        <li class="mb-1">{{ bullet }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Teaching Expertise / Courses Taught -->
+    <div class="glass-card p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="text-white fw-bold mb-1">
+                    <i class="bi bi-journal-code text-warning me-2"></i> Subjects Taught at {{ site_config.institute_name }}
+                </h3>
+                <p class="text-secondary small mb-0">Explore individual syllabuses or enroll in the complete 5-month Combo track.</p>
+            </div>
+            <a href="{% url 'courses:combo_default' %}" class="btn btn-combo-glow btn-sm">View Combo Package</a>
+        </div>
+        <div class="row g-3">
+            {% for course in courses %}
+            <div class="col-lg-4 col-md-6">
+                <a href="{% url 'courses:detail' slug=course.slug %}" class="text-decoration-none d-block p-3 rounded-3 bg-dark bg-opacity-60 border border-secondary border-opacity-25 hover-lift h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-white fw-bold small">{{ course.title }}</span>
+                        <span class="badge bg-primary bg-opacity-25 text-primary">₹{{ course.price|floatformat:0 }}</span>
+                    </div>
+                    <div class="text-muted small">{{ course.category.name }} • 1 Month</div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

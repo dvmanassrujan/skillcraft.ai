@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Manage Coupons &amp; Discounts | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-white fw-bold mb-0">Coupon &amp; Promo Code Management</h2>
+        <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-glow btn-sm">Admin Dashboard</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Create Discount Coupon</h5>
+                <form method="post" class="row g-2 small">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create">
+                    <div class="col-md-6"><label class="form-label text-white-50">Code *</label><input type="text" name="code" class="form-control bg-dark text-white border-secondary text-uppercase" required placeholder="AI20"></div>
+                    <div class="col-md-6"><label class="form-label text-white-50">Discount Type</label><select name="discount_type" class="form-select bg-dark text-white border-secondary">{% for c, l in discount_types %}<option value="{{ c }}">{{ l }}</option>{% endfor %}</select></div>
+                    <div class="col-md-6"><label class="form-label text-white-50">Value (% or ₹)</label><input type="number" step="0.01" name="discount_value" value="15" class="form-control bg-dark text-white border-secondary" required></div>
+                    <div class="col-md-6"><label class="form-label text-white-50">Usage Limit (0=Unlimited)</label><input type="number" name="max_uses" value="100" class="form-control bg-dark text-white border-secondary"></div>
+                    <div class="col-md-6"><label class="form-label text-white-50">Scope</label><select name="scope" class="form-select bg-dark text-white border-secondary">{% for c, l in scopes %}<option value="{{ c }}">{{ l }}</option>{% endfor %}</select></div>
+                    <div class="col-md-6"><label class="form-label text-white-50">Course (If Specific Course)</label><select name="applicable_course_id" class="form-select bg-dark text-white border-secondary"><option value="">—</option>{% for c in courses %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}</select></div>
+                    <div class="col-12"><label class="form-label text-white-50">Expiry Date/Time (Optional)</label><input type="datetime-local" name="expires_at" class="form-control bg-dark text-white border-secondary"></div>
+                    <div class="col-12 mt-3"><button type="submit" class="btn btn-primary-glow btn-sm px-4">Create Coupon</button></div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Active &amp; Archived Coupons</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle small mb-0">
+                        <thead><tr class="text-muted"><th>CODE</th><th>DISCOUNT</th><th>SCOPE</th><th>USES</th><th>STATUS</th><th>TOGGLE</th></tr></thead>
+                        <tbody>
+                            {% for cp in coupons %}
+                            <tr>
+                                <td class="text-info font-monospace fw-bold">{{ cp.code }}</td>
+                                <td>{% if cp.discount_type == 'PERCENTAGE' %}{{ cp.discount_value }}%{% else %}₹{{ cp.discount_value|intcomma }}{% endif %}</td>
+                                <td>{{ cp.get_scope_display }}{% if cp.applicable_course %} ({{ cp.applicable_course.title }}){% endif %}</td>
+                                <td>{{ cp.used_count }} / {% if cp.max_uses == 0 %}&infin;{% else %}{{ cp.max_uses }}{% endif %}</td>
+                                <td>{% if cp.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</td>
+                                <td>
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="toggle">
+                                        <input type="hidden" name="coupon_id" value="{{ cp.id }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning py-0 px-2">{% if cp.is_active %}Disable{% else %}Enable{% endif %}</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center text-muted py-3">No coupons configured yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

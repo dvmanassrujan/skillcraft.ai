@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}Capacity, Waitlists &amp; Prerequisite Overrides | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="badge bg-danger bg-opacity-25 text-danger mb-1">ADMINISTRATION</span>
+            <h2 class="text-white fw-bold mb-0">Course Capacity, Waitlists &amp; Prerequisite Overrides</h2>
+        </div>
+        <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-glow btn-sm">Admin Dashboard</a>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100">
+                <h5 class="text-white fw-bold mb-3">Allocate Seat Manually</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="allocate_seat">
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">Student Email</label>
+                        <input type="email" name="student_email" class="form-control bg-dark text-white border-secondary" list="studentEmailsList" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">Course</label>
+                        <select name="course_id" class="form-select bg-dark text-white border-secondary" required>
+                            {% for c in courses %}<option value="{{ c.id }}">{{ c.title }}{% if c.max_capacity %} (Cap {{ c.max_capacity }}){% endif %}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input type="checkbox" name="bypass_capacity" value="1" class="form-check-input" id="bypassCapCheck">
+                        <label class="form-check-label text-white small" for="bypassCapCheck">Bypass seat capacity cap (Admin override)</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary-glow btn-sm">Allocate Seat</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100">
+                <h5 class="text-white fw-bold mb-3">Grant Prerequisite Override</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="grant_prereq_override">
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">Student Email</label>
+                        <input type="email" name="student_email" class="form-control bg-dark text-white border-secondary" list="studentEmailsList" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">Target Course</label>
+                        <select name="course_id" class="form-select bg-dark text-white border-secondary" required>
+                            {% for c in courses %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">Reason / Prior Equivalent Experience</label>
+                        <input type="text" name="reason" class="form-control bg-dark text-white border-secondary" placeholder="Verified industry experience">
+                    </div>
+                    <button type="submit" class="btn btn-outline-info btn-sm">Approve Override</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <datalist id="studentEmailsList">
+        {% for s in students %}<option value="{{ s.email }}">{% endfor %}
+    </datalist>
+
+    <div class="glass-card p-4 mb-4">
+        <h5 class="text-white fw-bold mb-3">Course Capacity &amp; Waitlist Summary</h5>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 small mb-0">
+                <thead><tr class="text-muted"><th>COURSE</th><th>ACTIVE</th><th>OFFERED</th><th>WAITING</th><th>CAPACITY</th><th class="text-end">ACTIONS</th></tr></thead>
+                <tbody>
+                    {% for item in course_capacities %}
+                    <tr>
+                        <td class="text-white fw-semibold">{{ item.course.title }}</td>
+                        <td>{{ item.snap.active_enrollments }}</td>
+                        <td class="text-info">{{ item.snap.active_offers }}</td>
+                        <td class="text-warning">{{ item.snap.waiting_count }}</td>
+                        <td>{% if item.snap.max_capacity %}{{ item.snap.seats_remaining }} / {{ item.snap.max_capacity }} left{% else %}Unlimited{% endif %}</td>
+                        <td class="text-end">
+                            <form method="post" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="refresh_promotions">
+                                <input type="hidden" name="course_id" value="{{ item.course.id }}">
+                                <button type="submit" class="btn btn-xs btn-outline-info py-0 px-2">Process Offers</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Waitlist History</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover border-secondary border-opacity-25 small mb-0">
+                        <thead><tr class="text-muted"><th>STUDENT</th><th>COURSE</th><th>STATUS</th><th>EXPIRES</th></tr></thead>
+                        <tbody>
+                            {% for w in waitlist_entries %}
+                            <tr>
+                                <td class="text-white">{{ w.user.email }}</td>
+                                <td>{{ w.course.title|truncatechars:24 }}</td>
+                                <td><span class="badge bg-secondary">{{ w.get_status_display }}</span></td>
+                                <td>{% if w.offer_expires_at %}{{ w.offer_expires_at|date:"M d H:i" }}{% else %}—{% endif %}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">No waitlist entries yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Enrollment &amp; Waitlist Audit Log</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover border-secondary border-opacity-25 small mb-0">
+                        <thead><tr class="text-muted"><th>ACTION</th><th>STUDENT</th><th>COURSE</th><th>TIME</th></tr></thead>
+                        <tbody>
+                            {% for log in audit_logs %}
+                            <tr>
+                                <td><span class="badge bg-info bg-opacity-25 text-info">{{ log.get_action_display }}</span></td>
+                                <td class="text-white">{{ log.user.email }}</td>
+                                <td>{{ log.course.title|truncatechars:22 }}</td>
+                                <td class="text-muted">{{ log.created_at|date:"M d H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">No audit events yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

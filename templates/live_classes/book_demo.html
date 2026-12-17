@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}Book a Free Demo Class | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="glass-card p-4 p-lg-5 mb-4 border border-primary border-opacity-30">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge bg-success bg-opacity-25 text-success mb-2">LIVE ORIENTATION &amp; FREE DEMO</span>
+                <h1 class="text-white fw-extrabold mb-2">Book Your Free Demo Class</h1>
+                <p class="text-secondary mb-0">Experience SkillCraft.AI's teaching methodology in Python, MySQL, AI/ML, Deep Learning, Generative AI &amp; Agentic AI directly with trainer {{ SITE_CONFIG.trainer_name }}.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="{% url 'courses:list' %}" class="btn btn-outline-glow btn-sm">Explore Courses</a>
+                {% if user.is_trainer or user.is_administrator %}
+                <a href="{% url 'live_classes:manage_demos' %}" class="btn btn-primary-glow btn-sm ms-2">Manage Demo Slots</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if confirmed_booking %}
+    <div class="glass-card p-4 mb-4 border border-success border-opacity-50">
+        <h4 class="text-success fw-bold mb-2"><i class="bi bi-check-circle-fill me-2"></i>Demo Request Confirmed!</h4>
+        <p class="text-white small mb-1">
+            Booking Reference: <strong class="text-info">{{ confirmed_booking.booking_code }}</strong> •
+            Course: <strong>{{ confirmed_booking.course.title }}</strong> •
+            Scheduled: <strong>{{ confirmed_booking.preferred_date }} at {{ confirmed_booking.preferred_time }}</strong>
+        </p>
+        <p class="text-secondary small mb-0">
+            Confirmation sent to <strong>{{ confirmed_booking.visitor_email }}</strong>. Status: <span class="badge bg-warning text-dark">{{ confirmed_booking.get_status_display }}</span>.
+        </p>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Request a Demo Slot</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    {% if demo_sessions %}
+                    <div class="mb-4">
+                        <label class="form-label text-info small fw-bold">Option 1: Choose an Upcoming Open Demo Session</label>
+                        <div class="d-flex flex-column gap-2">
+                            <label class="p-2 rounded bg-dark border border-secondary border-opacity-25 small text-white-50">
+                                <input type="radio" name="demo_session_id" value="" checked class="form-check-input me-2"> Custom Date &amp; Time Request Below
+                            </label>
+                            {% for ds in demo_sessions %}
+                            <label class="p-3 rounded bg-dark border border-primary border-opacity-30 small">
+                                <input type="radio" name="demo_session_id" value="{{ ds.id }}" class="form-check-input me-2" {% if ds.seats_remaining == 0 %}disabled{% endif %}>
+                                <strong class="text-white">{{ ds.course.title }} — {{ ds.title }}</strong>
+                                <div class="text-muted ms-4">{{ ds.session_date }} at {{ ds.start_time }} • {{ ds.seats_remaining }} seat(s) left</div>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="row g-3 small">
+                        <div class="col-md-12">
+                            <label class="form-label text-white-50">Select Course (for custom slot) *</label>
+                            <select name="course_id" class="form-select bg-dark text-white border-secondary">
+                                <option value="">-- Choose Training Program --</option>
+                                {% for c in courses %}
+                                <option value="{{ c.id }}" {% if preselected_course and preselected_course.id == c.id %}selected{% endif %}>{{ c.title }} (₹{{ c.price|floatformat:0 }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50">Preferred Date</label>
+                            <input type="date" name="preferred_date" class="form-control bg-dark text-white border-secondary">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50">Preferred Time</label>
+                            <input type="time" name="preferred_time" value="18:00" class="form-control bg-dark text-white border-secondary">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50">Your Full Name *</label>
+                            <input type="text" name="visitor_name" value="{{ user.get_full_name|default:'' }}" class="form-control bg-dark text-white border-secondary" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50">Email Address *</label>
+                            <input type="email" name="visitor_email" value="{{ user.email|default:'' }}" class="form-control bg-dark text-white border-secondary" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50">Phone / WhatsApp *</label>
+                            <input type="text" name="visitor_phone" class="form-control bg-dark text-white border-secondary" required placeholder="+91 ...">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-white-50">Learning Goals / Questions (Optional)</label>
+                            <textarea name="notes" rows="2" class="form-control bg-dark text-white border-secondary"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary-glow px-4 py-2">Confirm Free Demo Booking</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">What Happens in a Free Demo?</h5>
+                <ul class="text-secondary small d-flex flex-column gap-2 ps-3 mb-4">
+                    <li>Live walkthrough of course syllabus, hands-on projects &amp; coding assessments.</li>
+                    <li>Career roadmap guidance across Python, MySQL, ML, Deep Learning, GenAI &amp; Agentic AI.</li>
+                    <li>Overview of ₹5,000 individual courses vs. ₹20,000 Complete 5-Month Combo Package.</li>
+                    <li>Live Q&amp;A directly with trainer {{ SITE_CONFIG.trainer_name }}.</li>
+                </ul>
+                <div class="p-3 rounded bg-dark border border-secondary border-opacity-25 small text-muted">
+                    <strong class="text-white d-block mb-1">Institute Address</strong>
+                    {{ SITE_CONFIG.institute_address|linebreaksbr }}<br>
+                    Phone: {{ SITE_CONFIG.phone_number }} • Email: {{ SITE_CONFIG.official_email }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

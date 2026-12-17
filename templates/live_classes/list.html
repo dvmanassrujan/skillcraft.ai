@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}Live Classes & Masterclasses | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="badge bg-danger bg-opacity-25 text-danger mb-1">REAL-TIME MENTORSHIP</span>
+            <h2 class="text-white fw-bold mb-0">Live Masterclasses, Schedules &amp; Attendance</h2>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <form method="get" class="d-flex gap-2">
+                <select name="course" class="form-select form-select-sm bg-dark text-white border-secondary" onchange="this.form.submit()">
+                    <option value="">All Courses</option>
+                    {% for c in courses %}
+                    <option value="{{ c.id }}" {% if selected_course_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.title }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+            <a href="{% url 'live_classes:attendance_report' %}" class="btn btn-outline-glow btn-sm">
+                <i class="bi bi-clipboard2-check me-1"></i> Attendance Reports
+            </a>
+            {% if is_trainer %}
+            <a href="{% url 'live_classes:schedule' %}" class="btn btn-primary-glow btn-sm">
+                <i class="bi bi-calendar-plus me-1"></i> Schedule Live Class
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if attendance_summary %}
+    <div class="glass-card p-3 mb-4 border border-info border-opacity-25">
+        <div class="row text-center g-2 small">
+            <div class="col-6 col-md-3">
+                <div class="text-muted">ATTENDANCE RATE</div>
+                <div class="fs-4 fw-bold text-info">{{ attendance_summary.attendance_pct }}%</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="text-muted">SESSIONS ATTENDED</div>
+                <div class="fs-4 fw-bold text-success">{{ attendance_summary.attended_count }}</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="text-muted">MISSED SESSIONS</div>
+                <div class="fs-4 fw-bold text-warning">{{ attendance_summary.missed_count }}</div>
+            </div>
+            <div class="col-6 col-md-3 d-flex align-items-center justify-content-center">
+                <a href="{% url 'live_classes:attendance_report' %}" class="btn btn-sm btn-outline-glow">View Full History</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Upcoming Classes -->
+    <div class="mb-5">
+        <h4 class="text-white fw-bold mb-3"><i class="bi bi-broadcast text-danger me-2"></i> Upcoming Scheduled Sessions</h4>
+        <div class="row g-4">
+            {% for cls in upcoming_classes %}
+            <div class="col-lg-6">
+                <div class="glass-card p-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary bg-opacity-20 text-primary">{{ cls.course.title }}</span>
+                        {% if cls.is_joinable %}
+                        <span class="badge bg-danger animate-pulse"><i class="bi bi-record-circle me-1"></i> LIVE NOW</span>
+                        {% else %}
+                        <span class="badge bg-secondary">{{ cls.scheduled_start_time|timeuntil }} left</span>
+                        {% endif %}
+                    </div>
+                    <h5 class="text-white fw-bold mb-2">{{ cls.title }}</h5>
+                    <p class="text-secondary small mb-3 flex-grow-1">{{ cls.description|default:"Interactive live masterclass and code review." }}</p>
+                    <div class="d-flex justify-content-between align-items-center text-muted small mb-3 border-top border-secondary border-opacity-25 pt-2">
+                        <span><i class="bi bi-calendar3 me-1 text-info"></i> {{ cls.scheduled_start_time|date:"M d, Y" }}</span>
+                        <span><i class="bi bi-clock me-1 text-warning"></i> {{ cls.scheduled_start_time|date:"h:i A" }} ({{ cls.duration_minutes }} min)</span>
+                        <span><i class="bi bi-person me-1 text-primary"></i> {{ cls.trainer.get_full_name|default:"Instructor" }}</span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% if cls.status == 'CANCELLED' %}
+                            <span class="btn btn-secondary w-100 disabled">Session Cancelled</span>
+                        {% else %}
+                            <a href="{% url 'live_classes:join' class_id=cls.id %}" class="btn btn-primary-glow flex-grow-1" target="_blank">
+                                <i class="bi bi-box-arrow-up-right me-1"></i> Join Live Session
+                            </a>
+                            {% if is_trainer %}
+                            <a href="{% url 'live_classes:mark_attendance' class_id=cls.id %}" class="btn btn-outline-glow btn-sm">Attendance</a>
+                            <form method="post" action="{% url 'live_classes:remind' class_id=cls.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-info btn-sm">Remind</button>
+                            </form>
+                            <form method="post" action="{% url 'live_classes:cancel' class_id=cls.id %}" onsubmit="return confirm('Cancel this live session?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                            </form>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="glass-card p-4 text-center text-muted">
+                    No upcoming live classes currently scheduled. New sessions are announced weekly!
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Past Classes & Recordings -->
+    {% if past_classes %}
+    <div>
+        <h4 class="text-white fw-bold mb-3"><i class="bi bi-clock-history text-secondary me-2"></i> Previous Sessions</h4>
+        <div class="glass-card p-4">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle mb-0">
+                    <thead>
+                        <tr class="text-muted small">
+                            <th>TOPIC</th>
+                            <th>COURSE</th>
+                            <th>DATE</th>
+                            <th>RECORDING</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cls in past_classes %}
+                        <tr>
+                            <td class="text-white fw-semibold small">{{ cls.title }}</td>
+                            <td class="small text-secondary">{{ cls.course.title }}</td>
+                            <td class="small text-muted">{{ cls.scheduled_start_time|date:"M d, Y" }}</td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2 align-items-center">
+                                    {% if cls.recording_url %}
+                                    <a href="{{ cls.recording_url }}" class="btn btn-sm btn-outline-glow py-0 px-2" target="_blank">Watch Recording</a>
+                                    {% endif %}
+                                    {% if is_trainer %}
+                                    <a href="{% url 'live_classes:mark_attendance' class_id=cls.id %}" class="btn btn-sm btn-dark border-secondary text-white py-0 px-2">Attendance</a>
+                                    <form method="post" action="{% url 'live_classes:update_recording' class_id=cls.id %}" class="d-flex gap-1">
+                                        {% csrf_token %}
+                                        <input type="url" name="recording_url" value="{{ cls.recording_url }}" placeholder="Recording URL" class="form-control form-control-sm bg-dark text-white border-secondary" style="max-width: 170px;">
+                                        <button type="submit" class="btn btn-sm btn-outline-info py-0 px-2">Save</button>
+                                    </form>
+                                    {% elif not cls.recording_url %}
+                                    <span class="text-muted small">Processing</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

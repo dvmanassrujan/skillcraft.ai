@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+{% block title %}System Health &amp; Observability | SkillCraft.AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="badge {% if snapshot.overall_status == 'healthy' %}bg-success{% else %}bg-warning text-dark{% endif %} mb-2 text-uppercase">
+                Status: {{ snapshot.overall_status }}
+            </span>
+            <h1 class="h3 text-white mb-1">System Health &amp; Error Logs</h1>
+            <p class="text-secondary small mb-0">
+                Database status, private-info-safe error and slow-page logs, missing media alerts, and retry actions for emails and receipts.
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'analytics:public_health' %}" target="_blank" class="btn btn-outline-info btn-sm">
+                <i class="bi bi-heart-pulse me-1"></i> JSON Probe (/health/)
+            </a>
+            <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Back to Admin
+            </a>
+        </div>
+    </div>
+
+    <!-- Database & Integration Status Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card bg-dark border-secondary h-100">
+                <div class="card-body">
+                    <div class="text-secondary small text-uppercase mb-1">Database Connectivity</div>
+                    <div class="d-flex align-items-center justify-content-between">
+                        <span class="h5 mb-0 {% if snapshot.db.ok %}text-success{% else %}text-danger{% endif %}">
+                            {% if snapshot.db.ok %}Connected ({{ snapshot.db.engine }}){% else %}Error{% endif %}
+                        </span>
+                        {% if snapshot.db.latency_ms != None %}
+                        <span class="badge bg-secondary">{{ snapshot.db.latency_ms }} ms</span>
+                        {% endif %}
+                    </div>
+                    {% if snapshot.db.error %}
+                    <div class="text-danger small mt-2">{{ snapshot.db.error }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-dark border-secondary h-100">
+                <div class="card-body">
+                    <div class="text-secondary small text-uppercase mb-1">Core Integrations (Redacted)</div>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <span class="badge {% if snapshot.integrations.r2_storage_configured %}bg-success{% else %}bg-secondary{% endif %}">
+                            R2 Storage: {% if snapshot.integrations.r2_storage_configured %}Configured{% else %}Local Fallback{% endif %}
+                        </span>
+                        <span class="badge {% if snapshot.integrations.razorpay_live_configured %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                            Razorpay: {% if snapshot.integrations.razorpay_live_configured %}Live/Active{% else %}Sandbox/Placeholder{% endif %}
+                        </span>
+                        <span class="badge {% if snapshot.integrations.ai_provider_configured %}bg-success{% else %}bg-secondary{% endif %}">
+                            AI Provider: {% if snapshot.integrations.ai_provider_configured %}Configured{% else %}Mock/Fallback{% endif %}
+                        </span>
+                        <span class="badge {% if snapshot.integrations.youtube_api_configured %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                            YouTube API: {% if snapshot.integrations.youtube_api_configured %}Set{% else %}Unset{% endif %}
+                        </span>
+                        <span class="badge bg-dark border border-secondary text-light">
+                            Email: {{ snapshot.integrations.email_backend_name }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-dark border-secondary h-100">
+                <div class="card-body">
+                    <div class="text-secondary small text-uppercase mb-1">Queue &amp; Failure Summary</div>
+                    <div class="row text-center mt-2">
+                        <div class="col-4">
+                            <div class="h4 text-white mb-0">{{ snapshot.unresolved_errors|length }}</div>
+                            <div class="small text-secondary">Open Logs</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="h4 text-warning mb-0">{{ snapshot.failed_receipts|length }}</div>
+                            <div class="small text-secondary">Receipts</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="h4 text-danger mb-0">{{ snapshot.broken_media|length }}</div>
+                            <div class="small text-secondary">Broken Media</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Threshold Config -->
+    <div class="card bg-dark border-secondary mb-4">
+        <div class="card-header border-secondary d-flex justify-content-between align-items-center">
+            <span class="text-white fw-semibold"><i class="bi bi-sliders me-2 text-info"></i>Monitoring Thresholds</span>
+            <span class="small text-secondary">Last updated {{ snapshot.cfg.updated_at|date:"M d, H:i" }}</span>
+        </div>
+        <div class="card-body">
+            <form method="post" class="row g-3 align-items-end">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_alert_config">
+                <div class="col-md-3">
+                    <label class="form-label text-secondary small">Slow Request Threshold (ms)</label>
+                    <input type="number" name="slow_request_threshold_ms" min="100" class="form-control form-control-sm bg-black text-white border-secondary" value="{{ snapshot.cfg.slow_request_threshold_ms }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-secondary small">Error Burst Alert Count</label>
+                    <input type="number" name="error_burst_threshold" min="1" class="form-control form-control-sm bg-black text-white border-secondary" value="{{ snapshot.cfg.error_burst_threshold }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-secondary small">Alert Email</label>
+                    <input type="email" name="alert_email" class="form-control form-control-sm bg-black text-white border-secondary" value="{{ snapshot.cfg.alert_email }}" placeholder="ops@example.com">
+                </div>
+                <div class="col-md-3 d-flex align-items-center justify-content-between gap-2">
+                    <div class="form-check mb-0">
+                        <input class="form-check-input" type="checkbox" name="enable_exception_capture" id="capChk" {% if snapshot.cfg.enable_exception_capture %}checked{% endif %}>
+                        <label class="form-check-label text-light small" for="capChk">Capture Errors</label>
+                    </div>
+                    <button type="submit" class="btn btn-info btn-sm">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Unresolved Application Logs -->
+    <div class="card bg-dark border-secondary mb-4">
+        <div class="card-header border-secondary d-flex justify-content-between align-items-center">
+            <span class="text-white fw-semibold"><i class="bi bi-bug me-2 text-danger"></i>Active Slow Requests, Exceptions &amp; Webhook Failures (Redacted)</span>
+            {% if snapshot.unresolved_errors %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="resolve_all_errors">
+                <button type="submit" class="btn btn-outline-success btn-sm">Resolve All</button>
+            </form>
+            {% endif %}
+        </div>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0 small">
+                <thead>
+                    <tr class="text-secondary">
+                        <th>Level</th>
+                        <th>Source &amp; Path</th>
+                        <th>Message (Sanitized)</th>
+                        <th>Count / Latency</th>
+                        <th>Last Seen</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for err in snapshot.unresolved_errors %}
+                    <tr>
+                        <td>
+                            <span class="badge {% if err.level == 'SLOW_REQUEST' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                {{ err.level }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="text-white">{{ err.source }}</div>
+                            {% if err.path %}<div class="text-secondary">{{ err.path }}</div>{% endif %}
+                        </td>
+                        <td class="text-light">{{ err.message|truncatechars:180 }}</td>
+                        <td>
+                            <span class="badge bg-secondary">{{ err.occurrence_count }}x</span>
+                            {% if err.duration_ms %}<span class="text-warning ms-1">{{ err.duration_ms }} ms</span>{% endif %}
+                        </td>
+                        <td class="text-secondary">{{ err.last_seen_at|date:"M d, H:i" }}</td>
+                        <td class="text-end">
+                            <form method="post" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="resolve_error">
+                                <input type="hidden" name="error_id" value="{{ err.id }}">
+                                <button type="submit" class="btn btn-outline-success btn-sm">Resolve</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-success py-4">No active unresolved exceptions, webhook failures, or slow requests.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Failed Payment Receipts & Failed Email Notifications Retry Queue -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card bg-dark border-secondary h-100">
+                <div class="card-header border-secondary text-white fw-semibold">
+                    <i class="bi bi-receipt me-2 text-warning"></i>Failed Payment Receipts ({{ snapshot.failed_receipts|length }})
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-dark table-sm mb-0 small align-middle">
+                        <thead>
+                            <tr class="text-secondary">
+                                <th>Order</th>
+                                <th>User</th>
+                                <th>Error</th>
+                                <th class="text-end">Retry</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pmt in snapshot.failed_receipts %}
+                            <tr>
+                                <td class="text-white">{{ pmt.order.order_number }}</td>
+                                <td class="text-secondary">{{ pmt.user.email }}</td>
+                                <td class="text-danger">{{ pmt.receipt_error|truncatechars:70 }}</td>
+                                <td class="text-end">
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="retry_receipt">
+                                        <input type="hidden" name="payment_id" value="{{ pmt.id }}">
+                                        <button type="submit" class="btn btn-outline-warning btn-sm">Retry</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-secondary py-3">No failed payment receipts pending.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card bg-dark border-secondary h-100">
+                <div class="card-header border-secondary text-white fw-semibold">
+                    <i class="bi bi-envelope-exclamation me-2 text-warning"></i>Failed Notification Emails ({{ snapshot.failed_notifications|length }})
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-dark table-sm mb-0 small align-middle">
+                        <thead>
+                            <tr class="text-secondary">
+                                <th>Title</th>
+                                <th>Recipient</th>
+                                <th>Error</th>
+                                <th class="text-end">Retry</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for notif in snapshot.failed_notifications %}
+                            <tr>
+                                <td class="text-white">{{ notif.title|truncatechars:35 }}</td>
+                                <td class="text-secondary">{{ notif.user.email }}</td>
+                                <td class="text-danger">{{ notif.email_error|truncatechars:60 }}</td>
+                                <td class="text-end">
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="retry_notification">
+                                        <input type="hidden" name="notif_id" value="{{ notif.id }}">
+                                        <button type="submit" class="btn btn-outline-info btn-sm">Retry</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-secondary py-3">No failed email notifications pending.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Broken Media Assets -->
+    <div class="card bg-dark border-secondary">
+        <div class="card-header border-secondary text-white fw-semibold">
+            <i class="bi bi-film me-2 text-danger"></i>Broken Video &amp; SCORM Media Assets ({{ snapshot.broken_media|length }})
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-dark table-sm mb-0 small">
+                <thead>
+                    <tr class="text-secondary">
+                        <th>Issue</th>
+                        <th>Asset Title</th>
+                        <th>Course</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in snapshot.broken_media %}
+                    <tr>
+                        <td><span class="badge bg-danger">{{ item.type }}</span></td>
+                        <td class="text-white">{{ item.title }}</td>
+                        <td class="text-secondary">{{ item.course }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="text-center text-success py-3">All scanned video and SCORM packages verified OK.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

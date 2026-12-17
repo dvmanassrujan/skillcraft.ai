@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Configure Combo Package | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 800px;">
+    <div class="glass-card p-4 p-lg-5">
+        <h2 class="text-white fw-bold mb-2">Configure Combo Package</h2>
+        <p class="text-secondary small mb-4">Set pricing, add/remove courses, and update promotional taglines.</p>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Package Title</label>
+                    {{ form.title }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Promotional Tagline</label>
+                    {{ form.tagline }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-white-50 small">Combo Price (INR)</label>
+                    {{ form.price }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Included Courses (Hold Ctrl / Cmd to multi-select)</label>
+                    {{ form.courses }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Description</label>
+                    {{ form.description }}
+                </div>
+                <div class="col-12">
+                    <div class="form-check form-switch mt-2">
+                        {{ form.is_active }}
+                        <label class="form-check-label text-white small">Active on Website</label>
+                    </div>
+                </div>
+                <div class="col-12 mt-4">
+                    <button type="submit" class="btn btn-combo-glow px-4 py-2">Update Combo Package</button>
+                    <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-dark border-secondary ms-2">Return</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

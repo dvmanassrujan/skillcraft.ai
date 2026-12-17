@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Student Leaderboard &amp; Badges | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="glass-card p-4 p-lg-5 mb-4 border border-warning border-opacity-30">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge bg-warning bg-opacity-25 text-warning mb-2">GAMIFICATION &amp; ENGAGEMENT</span>
+                <h2 class="text-white fw-extrabold mb-1">Learning Points, Badges &amp; Leaderboard</h2>
+                <p class="text-secondary small mb-0">
+                    Your Points: <strong class="text-warning fs-5">{{ total_points }} pts</strong>
+                    {% if my_rank %} • Current Rank: <strong class="text-info">#{{ my_rank }}</strong>{% endif %}
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'payments:referrals' %}" class="btn btn-outline-glow btn-sm">Referrals</a>
+                {% if user.is_administrator %}
+                <a href="{% url 'progress:manage_gamification' %}" class="btn btn-primary-glow btn-sm">Configure Rewards</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="glass-card p-4 mb-4">
+                <h5 class="text-white fw-bold mb-3">Achievement Badges</h5>
+                <div class="row g-2 small">
+                    {% for b in all_badges %}
+                    <div class="col-md-6">
+                        <div class="p-3 rounded bg-dark border {% if b.id in earned_ids %}border-success border-opacity-50{% else %}border-secondary border-opacity-25 opacity-60{% endif %} h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="text-white fw-semibold"><i class="bi {{ b.icon_class }} text-warning me-1"></i>{{ b.name }}</span>
+                                <span class="badge {% if b.id in earned_ids %}bg-success{% else %}bg-secondary{% endif %}">{% if b.id in earned_ids %}Unlocked{% else %}+{{ b.points_bonus }}{% endif %}</span>
+                            </div>
+                            <div class="text-muted">{{ b.description }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Recent Points Activity</h5>
+                <div class="d-flex flex-column gap-2 small">
+                    {% for tx in transactions %}
+                    <div class="p-2 rounded bg-dark border border-secondary border-opacity-25 d-flex justify-content-between">
+                        <span class="text-secondary">{{ tx.reason }}</span>
+                        <span class="text-success fw-bold">+{{ tx.points }} pts</span>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted mb-0">Complete lessons, assignments, quizzes, and mock interviews to earn points!</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Student Leaderboard</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle small mb-0">
+                        <thead>
+                            <tr class="text-muted"><th>RANK</th><th>STUDENT</th><th>BADGES</th><th class="text-end">POINTS</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for row in leaderboard %}
+                            <tr {% if row.student.id == user.id %}class="table-active"{% endif %}>
+                                <td class="text-warning fw-bold">#{{ row.rank }}</td>
+                                <td class="text-white">{{ row.student.get_full_name|default:row.student.username }}</td>
+                                <td class="text-info">{{ row.badge_count }}</td>
+                                <td class="text-end text-success fw-bold">{{ row.total_points }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">No leaderboard entries yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

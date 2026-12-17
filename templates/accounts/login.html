@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% block title %}Student Sign In | {{ PLATFORM_NAME }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-input-group .input-group-text,
+    .auth-input-group .btn-outline-secondary {
+        background: rgba(14, 22, 38, 0.95);
+        border: 1px solid rgba(59, 130, 246, 0.25);
+        color: #94A3B8;
+        transition: all 0.2s ease;
+    }
+    .auth-input-group .btn-outline-secondary:hover {
+        background: rgba(59, 130, 246, 0.2);
+        color: #60A5FA;
+        border-color: #3B82F6;
+    }
+    .auth-input-group input {
+        background: rgba(7, 11, 20, 0.85) !important;
+        border: 1px solid rgba(59, 130, 246, 0.25) !important;
+        color: #F8FAFC !important;
+    }
+    .auth-input-group input:focus {
+        background: rgba(7, 11, 20, 0.95) !important;
+        border-color: #3B82F6 !important;
+        box-shadow: 0 0 15px rgba(59, 130, 246, 0.3) !important;
+        color: #FFFFFF !important;
+    }
+    .badge-student-role {
+        display: inline-block;
+        padding: 5px 14px;
+        border-radius: 50px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: rgba(59, 130, 246, 0.15);
+        color: #93C5FD;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        margin-bottom: 0.75rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-7">
+            <div class="glass-card p-4 p-lg-5">
+                <div class="text-center mb-4">
+                    <div class="badge-student-role">
+                        <i class="bi bi-mortarboard-fill me-1"></i> Student Portal
+                    </div>
+                    <div class="p-2 rounded-3 bg-primary bg-opacity-25 border border-primary border-opacity-50 text-primary d-inline-block mb-2">
+                        <i class="bi bi-box-arrow-in-right fs-4"></i>
+                    </div>
+                    <h2 class="text-white fw-bold">Student Sign In</h2>
+                    <p class="text-secondary small">Access your enrolled courses, recorded masterclasses, and AI tools.</p>
+                </div>
+
+                <!-- Django Messages Display with Context Actions -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'warning' %}alert-warning{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %} alert-dismissible fade show mb-4" role="alert">
+                            <div class="d-flex align-items-start">
+                                <i class="bi {% if message.tags == 'error' %}bi-exclamation-triangle-fill{% elif message.tags == 'warning' %}bi-exclamation-circle-fill{% elif message.tags == 'success' %}bi-check-circle-fill{% else %}bi-info-circle-fill{% endif %} me-2 mt-1 fs-5"></i>
+                                <div>
+                                    <span>{{ message }}</span>
+                                    {% if is_trainer_account %}
+                                        <div class="mt-2 pt-1">
+                                            <a href="{% url 'accounts:trainer_login' %}" class="btn btn-sm btn-info text-dark fw-bold">
+                                                <i class="bi bi-arrow-right-circle-fill me-1"></i> Open Trainer Portal Login
+                                            </a>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Auth Mode Switcher -->
+                <ul class="nav nav-pills nav-fill mb-4 p-1 rounded-3 bg-dark bg-opacity-75 border border-secondary border-opacity-25" id="loginModeTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-semibold small" id="tabPasswordLogin" data-bs-toggle="pill" data-bs-target="#panePasswordLogin" type="button" role="tab">
+                            <i class="bi bi-lock-fill me-1"></i> Password Sign In
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-semibold small" id="tabOtpLogin" data-bs-toggle="pill" data-bs-target="#paneOtpLogin" type="button" role="tab">
+                            <i class="bi bi-envelope-check-fill me-1"></i> Email OTP Sign In
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="panePasswordLogin" role="tabpanel">
+                        <form method="post" id="studentLoginForm" novalidate autocomplete="on">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="studentEmail" class="form-label text-white-50 small">Email Address</label>
+                                <div class="input-group auth-input-group">
+                                    <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                                    {{ form.email }}
+                                </div>
+                                {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <label for="studentPassword" class="form-label text-white-50 small">Password</label>
+                                    <a href="{% url 'accounts:password_reset' %}" class="text-info small text-decoration-none">Forgot password?</a>
+                                </div>
+                                <div class="input-group auth-input-group">
+                                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                                    {{ form.password }}
+                                    <button class="btn btn-outline-secondary" type="button" id="togglePasswordBtn" title="Toggle password visibility" aria-label="Toggle password visibility">
+                                        <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                                    </button>
+                                </div>
+                                {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>{% endif %}
+                            </div>
+
+                            <button type="submit" id="btnSubmitLogin" class="btn btn-primary-glow w-100 py-3 fw-bold">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Dashboard
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="tab-pane fade" id="paneOtpLogin" role="tabpanel">
+                        <div id="otpStatusAlert" class="alert d-none small mb-3" role="alert"></div>
+                        <div class="mb-3">
+                            <label for="otpEmailInput" class="form-label text-white-50 small">Registered Email Address</label>
+                            <div class="input-group auth-input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                                <input type="email" id="otpEmailInput" class="form-control" placeholder="Enter your registered email">
+                            </div>
+                        </div>
+                        <button type="button" id="btnSendLoginOtp" class="btn btn-outline-primary w-100 py-2 fw-semibold mb-3">
+                            <i class="bi bi-send-fill me-1"></i> Send 6-Digit OTP to Email
+                        </button>
+
+                        <div id="otpVerifySection" class="d-none">
+                            <div class="mb-3">
+                                <label for="otpCodeInput" class="form-label text-white-50 small">6-Digit OTP Code</label>
+                                <div class="input-group auth-input-group">
+                                    <span class="input-group-text"><i class="bi bi-shield-lock-fill"></i></span>
+                                    <input type="text" id="otpCodeInput" maxlength="6" class="form-control text-center fw-bold tracking-widest" placeholder="123456">
+                                </div>
+                            </div>
+                            <button type="button" id="btnVerifyLoginOtp" class="btn btn-primary-glow w-100 py-3 fw-bold">
+                                <i class="bi bi-check-circle-fill me-2"></i>Verify OTP &amp; Sign In
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-top border-secondary border-opacity-25 mt-4 pt-3 text-center text-secondary small">
+                    Don't have an account yet? <a href="{% url 'accounts:register' %}" class="text-primary text-decoration-none fw-semibold">Register as Student</a>
+                    <div class="mt-2">
+                        Are you an instructor? <a href="{% url 'accounts:trainer_login' %}" class="text-info text-decoration-none fw-medium">Trainer Portal Login</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleBtn = document.getElementById('togglePasswordBtn');
+        const passInput = document.getElementById('studentPassword');
+        const icon = document.getElementById('togglePasswordIcon');
+
+        if (toggleBtn && passInput && icon) {
+            toggleBtn.addEventListener('click', function() {
+                if (passInput.type === 'password') {
+                    passInput.type = 'text';
+                    icon.classList.remove('bi-eye');
+                    icon.classList.add('bi-eye-slash');
+                } else {
+                    passInput.type = 'password';
+                    icon.classList.remove('bi-eye-slash');
+                    icon.classList.add('bi-eye');
+                }
+            });
+        }
+
+        const otpAlert = document.getElementById('otpStatusAlert');
+        const otpEmailInput = document.getElementById('otpEmailInput');
+        const otpCodeInput = document.getElementById('otpCodeInput');
+        const btnSendOtp = document.getElementById('btnSendLoginOtp');
+        const btnVerifyOtp = document.getElementById('btnVerifyLoginOtp');
+        const otpVerifySection = document.getElementById('otpVerifySection');
+
+        function showOtpAlert(msg, isError = false) {
+            otpAlert.className = `alert small mb-3 ${isError ? 'alert-danger' : 'alert-success'}`;
+            otpAlert.textContent = msg;
+            otpAlert.classList.remove('d-none');
+        }
+
+        if (btnSendOtp) {
+            btnSendOtp.addEventListener('click', async () => {
+                const email = (otpEmailInput.value || '').trim();
+                if (!email) {
+                    showOtpAlert('Please enter your registered email address.', true);
+                    return;
+                }
+                btnSendOtp.disabled = true;
+                btnSendOtp.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Sending OTP via Gmail API...';
+                try {
+                    const resp = await fetch("{% url 'accounts:api_send_login_otp' %}", {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email })
+                    });
+                    const data = await resp.json();
+                    if (resp.ok && data.status === 'success') {
+                        showOtpAlert(data.message, false);
+                        otpVerifySection.classList.remove('d-none');
+                    } else {
+                        showOtpAlert(data.message || 'Failed to send OTP.', true);
+                    }
+                } catch (err) {
+                    showOtpAlert('Network error while sending OTP.', true);
+                } finally {
+                    btnSendOtp.disabled = false;
+                    btnSendOtp.innerHTML = '<i class="bi bi-send-fill me-1"></i> Send 6-Digit OTP to Email';
+                }
+            });
+        }
+
+        if (btnVerifyOtp) {
+            btnVerifyOtp.addEventListener('click', async () => {
+                const email = (otpEmailInput.value || '').trim();
+                const otp_code = (otpCodeInput.value || '').trim();
+                if (!otp_code) {
+                    showOtpAlert('Please enter the 6-digit OTP code from your email.', true);
+                    return;
+                }
+                btnVerifyOtp.disabled = true;
+                try {
+                    const resp = await fetch("{% url 'accounts:api_verify_login_otp' %}", {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email, otp_code })
+                    });
+                    const data = await resp.json();
+                    if (resp.ok && data.status === 'success') {
+                        showOtpAlert(data.message, false);
+                        window.location.href = data.redirectUrl || '/dashboard/';
+                    } else {
+                        showOtpAlert(data.message || 'Invalid OTP code.', true);
+                    }
+                } catch (err) {
+                    showOtpAlert('Network error while verifying OTP.', true);
+                } finally {
+                    btnVerifyOtp.disabled = false;
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

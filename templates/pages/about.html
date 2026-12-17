@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}About SkillCraftAIHub | Technical Training Institute in Ballari{% endblock %}
+{% block og_title %}About SkillCraftAIHub | Technical Training Institute in Ballari{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-info text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item active text-secondary" aria-current="page">About SkillCraftAIHub</li>
+        </ol>
+    </nav>
+
+    <div class="text-center mb-5" style="max-width: 820px; margin: 0 auto;">
+        <span class="text-primary small fw-bold text-uppercase">TECHNICAL TRAINING INSTITUTE • BALLARI, KARNATAKA</span>
+        <h1 class="display-5 fw-extrabold text-white mb-3">About SkillCraftAIHub – Learn. Build. Grow.</h1>
+        <p class="text-secondary lead">
+            SkillCraftAIHub is a technical training institution and online learning platform in Ballari, Karnataka, India, founded and led by <strong>C. Vishnu Nandan (Trainer and CEO)</strong>. We prepare engineering students and developers through practical, project-based training across Python, databases, Artificial Intelligence, Generative AI, and career readiness.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+            <a href="{% url 'core:about_trainer' %}" class="btn btn-primary-glow">Meet C. Vishnu Nandan (Trainer &amp; CEO)</a>
+            <a href="{% url 'courses:list' %}" class="btn btn-outline-glow">Explore {{ total_courses }} Courses</a>
+            <a href="{% url 'core:blog_list' %}" class="btn btn-dark border-secondary">Read Learning Blog</a>
+        </div>
+    </div>
+
+    <!-- Vision, Mission, Purpose -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="glass-card p-4 h-100">
+                <i class="bi bi-eye text-primary fs-2 mb-3"></i>
+                <h2 class="h5 text-white fw-bold">Our Vision</h2>
+                <p class="text-secondary small mb-0">
+                    To make industry-grade software engineering and Artificial Intelligence education accessible to learners in Ballari, Karnataka and across India through clear, hands-on mentorship.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card p-4 h-100">
+                <i class="bi bi-compass text-info fs-2 mb-3"></i>
+                <h2 class="h5 text-white fw-bold">Our Mission</h2>
+                <p class="text-secondary small mb-0">
+                    To combine live online instruction, recorded classes, coding labs, and practical project building so students gain real engineering skills rather than rote theory.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card p-4 h-100">
+                <i class="bi bi-bullseye text-warning fs-2 mb-3"></i>
+                <h2 class="h5 text-white fw-bold">Our Purpose</h2>
+                <p class="text-secondary small mb-0">
+                    Bridging the gap between college coursework and technical industry expectations through ATS-ready resumes, soft skills, mock interviews, and verified project portfolios.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Online Platform vs Upcoming Physical Centre -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100 border border-success border-opacity-25">
+                <span class="badge bg-success bg-opacity-20 text-success mb-2">AVAILABLE NOW • ONLINE LMS</span>
+                <h2 class="h4 text-white fw-bold mb-2">Online Learning Platform &amp; Project-Based Training</h2>
+                <p class="text-secondary small mb-3">
+                    Students everywhere—including our Ballari student community—can enroll online today for structured modules, recorded classes, live sessions, assignments, quizzes, AI Academic Mentor, AI Mock Interviews, and verified PDF certificates.
+                </p>
+                <a href="{% url 'courses:list' %}" class="btn btn-outline-glow btn-sm">Browse Online Courses</a>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100 border border-warning border-opacity-25">
+                <span class="badge bg-warning bg-opacity-20 text-warning mb-2">UPCOMING IN BALLARI</span>
+                <h2 class="h4 text-white fw-bold mb-2">Physical Classroom Training Centre (Upcoming)</h2>
+                <p class="text-secondary small mb-3">
+                    Our dedicated physical classroom training centre in <strong>Ballari, Karnataka, India</strong> is currently <strong>upcoming</strong>. Until in-person classrooms open, all training, mentoring, and admissions support run online through SkillCraftAIHub.
+                </p>
+                <a href="{% url 'core:contact' %}" class="btn btn-dark border-secondary btn-sm">Enquire for Ballari Updates</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 13 Core Training Subjects -->
+    {% if courses %}
+    <div class="glass-card p-4 mb-5">
+        <h2 class="h4 text-white fw-bold mb-3">Technical Training Subjects at SkillCraftAIHub</h2>
+        <div class="row g-2">
+            {% for course in courses %}
+            <div class="col-lg-4 col-md-6">
+                <a href="{% url 'courses:detail' slug=course.slug %}" class="d-block p-2 rounded bg-dark bg-opacity-60 border border-secondary border-opacity-25 text-white text-decoration-none small">
+                    <i class="bi bi-check2-circle text-primary me-2"></i>{{ course.title }}
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="glass-card p-4 p-lg-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <h2 class="h4 text-white fw-bold mb-2"><i class="bi bi-geo-alt-fill text-primary me-2"></i>SkillCraftAIHub • Ballari, Karnataka</h2>
+                <p class="text-secondary small mb-2">
+                    <strong>Online Learning Platform:</strong> Active worldwide • <strong>Physical Classroom Centre:</strong> Upcoming in Ballari, Karnataka, India
+                </p>
+                <p class="text-white small mb-2">
+                    Phone: <strong>{{ site_config.phone_number }}</strong> &nbsp;|&nbsp; Email: <strong>{{ site_config.official_email }}</strong>
+                </p>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    {% if LINKEDIN_URL %}<a href="{{ LINKEDIN_URL }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-info">LinkedIn</a>{% endif %}
+                    {% if YOUTUBE_CHANNEL_URL %}<a href="{{ YOUTUBE_CHANNEL_URL }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger">YouTube</a>{% endif %}
+                    {% if INSTAGRAM_URL %}<a href="{{ INSTAGRAM_URL }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-warning">Instagram</a>{% endif %}
+                    {% if FACEBOOK_URL %}<a href="{{ FACEBOOK_URL }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">Facebook</a>{% endif %}
+                </div>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="{% url 'core:contact' %}" class="btn btn-outline-glow">Contact &amp; Admissions</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

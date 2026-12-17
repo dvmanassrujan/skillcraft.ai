@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- iOS Associated Domains for Universal Links & Firebase Deep Linking -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:skillcraft-ai-61060.firebaseapp.com</string>
+		<string>applinks:skillcraft-ai-61060.web.app</string>
+	</array>
+</dict>
+</plist>

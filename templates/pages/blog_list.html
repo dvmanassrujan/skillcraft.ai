@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Engineering &amp; AI Learning Blog | SkillCraftAIHub{% endblock %}
+{% block og_title %}Engineering &amp; AI Learning Blog | SkillCraftAIHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-info text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item active text-secondary" aria-current="page">Educational Blog</li>
+        </ol>
+    </nav>
+
+    <div class="text-center mb-5" style="max-width: 780px; margin: 0 auto;">
+        <span class="text-primary small fw-bold text-uppercase">SKILLCRAFTAIHUB KNOWLEDGE SERIES • LEARN. BUILD. GROW.</span>
+        <h1 class="display-5 fw-extrabold text-white mb-3">Python, AI &amp; Career Engineering Articles</h1>
+        <p class="text-secondary">
+            Practical guides on Python programming, Artificial Intelligence, Machine Learning, Generative AI, LLMs, Agentic AI, ATS resumes, technical interviews, and technical education in Ballari.
+        </p>
+    </div>
+
+    {% if categories %}
+    <div class="d-flex flex-wrap gap-2 justify-content-center mb-5">
+        <a href="{% url 'core:blog_list' %}" class="btn btn-sm {% if not selected_category %}btn-primary{% else %}btn-dark border-secondary text-secondary{% endif %} rounded-pill px-3">
+            All Articles
+        </a>
+        {% for cat in categories %}
+        <a href="{% url 'core:blog_list' %}?category={{ cat|urlencode }}" class="btn btn-sm {% if selected_category|lower == cat|lower %}btn-primary{% else %}btn-dark border-secondary text-secondary{% endif %} rounded-pill px-3">
+            {{ cat }}
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        {% for post in posts %}
+        <div class="col-lg-4 col-md-6">
+            <article class="glass-card h-100 d-flex flex-column p-4 border border-secondary border-opacity-25">
+                <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                    <span class="badge bg-primary bg-opacity-20 text-primary">{{ post.category }}</span>
+                    {% if post.published_at %}
+                    <time class="text-muted small" datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:"M d, Y" }}</time>
+                    {% endif %}
+                </div>
+                <h2 class="h5 text-white fw-bold mb-2">
+                    <a href="{% url 'core:blog_detail' slug=post.slug %}" class="text-white text-decoration-none">
+                        {{ post.title }}
+                    </a>
+                </h2>
+                <p class="text-secondary small flex-grow-1 mb-3">{{ post.summary }}</p>
+                <div class="border-top border-secondary border-opacity-25 pt-3 d-flex justify-content-between align-items-center">
+                    <span class="text-muted small">{{ post.display_author }}</span>
+                    <a href="{% url 'core:blog_detail' slug=post.slug %}" class="btn btn-outline-glow btn-sm">
+                        Read Article <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </article>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <p class="text-muted">No published articles available yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}{{ combo.title }} | SkillCraftAIHub{% endblock %}
+{% block og_title %}{{ combo.title }} | SkillCraftAIHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-info text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'courses:list' %}" class="text-info text-decoration-none">Courses</a></li>
+            <li class="breadcrumb-item active text-secondary" aria-current="page">{{ combo.title }}</li>
+        </ol>
+    </nav>
+    <!-- Combo Hero Banner -->
+    <div class="glass-card p-4 p-lg-5 mb-5 position-relative overflow-hidden"
+         style="background: linear-gradient(135deg, rgba(30, 27, 75, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%); border: 1px solid rgba(139, 92, 246, 0.4);">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-warning bg-opacity-15 border border-warning border-opacity-30 mb-3 text-warning small fw-bold">
+                    <i class="bi bi-fire"></i> COMPLETE 5-MONTH CAREER TRACK • {{ courses.count }} COURSES
+                </div>
+                <h1 class="display-5 fw-extrabold text-white mb-2">{{ combo.title }}</h1>
+                <p class="text-secondary lead mb-4">{{ combo.tagline }}</p>
+
+                <div class="d-flex flex-wrap gap-4 text-white border-top border-secondary border-opacity-25 pt-3">
+                    <div>
+                        <span class="text-muted small d-block">TOTAL VALUE ({{ courses.count }} COURSES)</span>
+                        <span class="text-decoration-line-through text-secondary fs-4 fw-bold">₹{{ combo.total_individual_price|floatformat:0|intcomma }}</span>
+                    </div>
+                    <div class="border-start border-secondary border-opacity-50 ps-4">
+                        <span class="text-info small d-block">COMBO PACKAGE FEE</span>
+                        <span class="text-white fs-3 fw-extrabold">₹{{ combo.price|floatformat:0|intcomma }}</span>
+                    </div>
+                    {% if combo.total_savings %}
+                    <div class="border-start border-secondary border-opacity-50 ps-4">
+                        <span class="text-success small d-block">CALCULATED SAVINGS</span>
+                        <span class="text-gradient-purple fs-3 fw-extrabold">₹{{ combo.total_savings|floatformat:0|intcomma }} ({{ combo.savings_percentage }}% OFF)</span>
+                    </div>
+                    {% endif %}
+                    <div class="border-start border-secondary border-opacity-50 ps-4">
+                        <span class="text-warning small d-block">DURATION</span>
+                        <span class="text-white fs-4 fw-bold">5 Months</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 text-lg-end">
+                <div class="p-4 rounded-3 bg-dark bg-opacity-75 border border-secondary border-opacity-50 text-start">
+                    {% if is_fully_enrolled %}
+                    <div class="alert alert-success border-0 small py-2 mb-3">
+                        <i class="bi bi-check-circle-fill me-1"></i> You own the Complete Combo Package!
+                    </div>
+                    <a href="{% url 'accounts:student_dashboard' %}" class="btn btn-primary-glow w-100 py-3">
+                        Go to My Dashboard
+                    </a>
+                    {% else %}
+                    <a href="{% url 'payments:checkout_combo' %}" class="btn btn-combo-glow w-100 py-3 mb-2 fs-5">
+                        <i class="bi bi-lightning-charge-fill me-2"></i> Enroll in Combo (₹{{ combo.price|floatformat:0|intcomma }})
+                    </a>
+                    <a href="{% url 'core:contact' %}?subject=Combo%20Package%20Enquiry" class="btn btn-outline-glow w-100 py-2 btn-sm mb-2">
+                        <i class="bi bi-chat-dots me-1"></i> Enquire Before Enrolling
+                    </a>
+                    <div class="text-muted small text-center">Instant Razorpay Activation • PDF Receipt Sent</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5-Month Roadmap + Comparison Table -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-7">
+            <div class="glass-card p-4 h-100">
+                <h4 class="text-white fw-bold mb-3">
+                    <i class="bi bi-calendar2-week text-info me-2"></i> Five-Month Learning Schedule
+                </h4>
+                <div class="d-flex flex-column gap-3 small">
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-60 border border-secondary border-opacity-25">
+                        <div class="text-primary fw-bold">Month 1: Core Foundations</div>
+                        <div class="text-secondary">Python Programming &amp; MySQL Database Architecture + hands-on SQL/Python labs.</div>
+                    </div>
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-60 border border-secondary border-opacity-25">
+                        <div class="text-info fw-bold">Month 2: Machine Learning &amp; Artificial Intelligence</div>
+                        <div class="text-secondary">Supervised/Unsupervised ML, state-space AI, feature engineering, and model evaluation.</div>
+                    </div>
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-60 border border-secondary border-opacity-25">
+                        <div class="text-warning fw-bold">Month 3: Deep Learning &amp; Prompt Engineering</div>
+                        <div class="text-secondary">Neural networks, CNNs/RNNs, PyTorch/TensorFlow workflows, and structured prompting.</div>
+                    </div>
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-60 border border-secondary border-opacity-25">
+                        <div class="text-purple fw-bold" style="color:#C084FC;">Month 4: Generative AI &amp; Agentic AI</div>
+                        <div class="text-secondary">LLMs, RAG pipelines, LangChain/LangGraph, tool calling, and multi-agent capstone projects.</div>
+                    </div>
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-60 border border-secondary border-opacity-25">
+                        <div class="text-success fw-bold">Month 5: Career Mastery &amp; Interview Readiness</div>
+                        <div class="text-secondary">ATS Resume Building, Soft Skills, Technical Mock Interviews, Certificates &amp; Job Assistance.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="glass-card p-4 h-100">
+                <h4 class="text-white fw-bold mb-3">
+                    <i class="bi bi-columns-gap text-warning me-2"></i> Individual vs Combo Comparison
+                </h4>
+                <div class="table-responsive">
+                    <table class="table table-dark table-sm border-secondary border-opacity-25 small mb-0">
+                        <thead>
+                            <tr class="text-muted">
+                                <th>Feature</th>
+                                <th>Individual</th>
+                                <th class="text-warning">Combo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Courses Included</td>
+                                <td>1 Subject</td>
+                                <td class="text-white fw-bold">{{ courses.count }} Courses</td>
+                            </tr>
+                            <tr>
+                                <td>Program Duration</td>
+                                <td>1 Month</td>
+                                <td class="text-white fw-bold">5 Months</td>
+                            </tr>
+                            <tr>
+                                <td>Tuition Fee</td>
+                                <td>₹5,000</td>
+                                <td class="text-success fw-bold">₹{{ combo.price|floatformat:0|intcomma }}</td>
+                            </tr>
+                            <tr>
+                                <td>Live &amp; Recorded Classes</td>
+                                <td><i class="bi bi-check-lg text-success"></i></td>
+                                <td><i class="bi bi-check-lg text-success"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Projects, Quizzes &amp; Assignments</td>
+                                <td><i class="bi bi-check-lg text-success"></i></td>
+                                <td><i class="bi bi-check-lg text-success"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Resume, Soft Skills &amp; Mock Interviews</td>
+                                <td>Optional</td>
+                                <td class="text-success fw-bold">Included</td>
+                            </tr>
+                            <tr>
+                                <td>Verified PDF Certificates</td>
+                                <td>1 Certificate</td>
+                                <td class="text-white fw-bold">All {{ courses.count }}</td>
+                            </tr>
+                            <tr>
+                                <td>Career &amp; Job Assistance</td>
+                                <td>Upon Mock Pass</td>
+                                <td class="text-success fw-bold">Full Track</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Included Courses Breakdown -->
+    <div class="mb-5">
+        <h3 class="text-white fw-bold mb-2">
+            <i class="bi bi-collection-fill text-warning me-2"></i> All {{ courses.count }} Included Programs &amp; Course-Wise Modules
+        </h3>
+        <p class="text-secondary small mb-4">Every course below is unlocked immediately upon enrolling in the Combo Package.</p>
+
+        <div class="row g-4">
+            {% for course in courses %}
+            <div class="col-lg-4 col-md-6">
+                <div class="glass-card h-100 d-flex flex-column p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge-category">{{ course.category.name|truncatechars:24 }}</span>
+                        <span class="text-success small fw-semibold"><i class="bi bi-check-circle"></i> Included</span>
+                    </div>
+                    <h5 class="text-white fw-bold mb-2">
+                        <a href="{% url 'courses:detail' slug=course.slug %}" class="text-white text-decoration-none hover-primary">
+                            {{ course.title }}
+                        </a>
+                    </h5>
+                    <p class="text-secondary small mb-3 flex-grow-1">
+                        {{ course.tagline|default:course.description|truncatewords:18 }}
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center border-top border-secondary border-opacity-25 pt-2 text-muted small">
+                        <span>Individual: ₹{{ course.price|floatformat:0|intcomma }} • {{ course.modules.count }} Modules</span>
+                        <a href="{% url 'courses:detail' slug=course.slug %}" class="text-primary text-decoration-none">View Syllabus</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Create Timed Exam / Quiz | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 760px;">
+    <div class="glass-card p-4 p-lg-5 border border-primary border-opacity-25">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <span class="badge bg-primary bg-opacity-25 text-primary mb-1">ONLINE EXAMINATION SYSTEM</span>
+                <h2 class="text-white fw-bold mb-0">Create Timed Exam / Quiz</h2>
+            </div>
+            <a href="{% url 'assessments:quiz_list' %}" class="btn btn-outline-glow btn-sm">Back to Exams</a>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label text-white-50 small">Course *</label>
+                    {{ form.course }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-white-50 small">Module (Optional)</label>
+                    {{ form.module }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Exam / Quiz Title *</label>
+                    {{ form.title }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Description &amp; Instructions</label>
+                    {{ form.description }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-white-50 small">Time Limit (Minutes)</label>
+                    {{ form.time_limit_minutes }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-white-50 small">Pass Percentage (%)</label>
+                    {{ form.pass_percentage }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-white-50 small">Unlock Days After Enrollment</label>
+                    {{ form.release_days_after_enrollment }}
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        {{ form.is_diagnostic }}
+                        <label class="form-check-label text-info small" for="{{ form.is_diagnostic.id_for_label }}">
+                            Pre-enrollment Diagnostic Readiness Quiz (open before purchase)
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            {% if form.errors %}
+            <div class="alert alert-danger small mt-3 mb-0">{{ form.errors }}</div>
+            {% endif %}
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary-glow px-4">Create Exam &amp; Add Questions</button>
+                <a href="{% url 'assessments:quiz_list' %}" class="btn btn-dark border-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

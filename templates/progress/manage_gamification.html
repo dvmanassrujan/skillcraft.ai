@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Configure Gamification Rewards | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-white fw-bold mb-0">Configure Gamification Points &amp; Badges</h2>
+        <a href="{% url 'progress:leaderboard' %}" class="btn btn-outline-glow btn-sm">View Leaderboard</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Point Reward Values</h5>
+                <form method="post" class="row g-2 small">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_config">
+                    <div class="col-md-6"><label class="form-label text-white-50">Lesson Completed</label><input type="number" name="lesson_completed_points" value="{{ cfg.lesson_completed_points }}" class="form-control bg-dark text-white border-secondary"></div>
+                    <div class="col-md-6"><label class="form-label text-white-50">Assignment Submitted</label><input type="number" name="assignment_submitted_points" value="{{ cfg.assignment_submitted_points }}" class="form-control bg-dark text-white border-secondary"></div>
+                    <div class="col-md-6"><label class="form-label text-white-50">Quiz Passed</label><input type="number" name="quiz_passed_points" value="{{ cfg.quiz_passed_points }}" class="form-control bg-dark text-white border-secondary"></div>
+                    <div class="col-md-6"><label class="form-label text-white-50">Project Approved</label><input type="number" name="project_approved_points" value="{{ cfg.project_approved_points }}" class="form-control bg-dark text-white border-secondary"></div>
+                    <div class="col-md-6"><label class="form-label text-white-50">Mock Interview Cleared</label><input type="number" name="mock_interview_cleared_points" value="{{ cfg.mock_interview_cleared_points }}" class="form-control bg-dark text-white border-secondary"></div>
+                    <div class="col-md-6"><label class="form-label text-white-50">Course Completed</label><input type="number" name="course_completed_points" value="{{ cfg.course_completed_points }}" class="form-control bg-dark text-white border-secondary"></div>
+                    <div class="col-md-6"><label class="form-label text-white-50">Referral Bonus</label><input type="number" name="referral_bonus_points" value="{{ cfg.referral_bonus_points }}" class="form-control bg-dark text-white border-secondary"></div>
+                    <div class="col-12 mt-3"><button type="submit" class="btn btn-primary-glow btn-sm px-4">Save Point Rules</button></div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Create Custom Achievement Badge</h5>
+                <form method="post" class="row g-2 small">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_badge">
+                    <div class="col-md-8"><label class="form-label text-white-50">Badge Name *</label><input type="text" name="name" class="form-control bg-dark text-white border-secondary" required></div>
+                    <div class="col-md-4"><label class="form-label text-white-50">Bonus Points</label><input type="number" name="points_bonus" value="50" class="form-control bg-dark text-white border-secondary"></div>
+                    <div class="col-12"><label class="form-label text-white-50">Category</label><select name="category" class="form-select bg-dark text-white border-secondary">{% for c, l in categories %}<option value="{{ c }}">{{ l }}</option>{% endfor %}</select></div>
+                    <div class="col-12"><label class="form-label text-white-50">Description *</label><textarea name="description" rows="2" class="form-control bg-dark text-white border-secondary" required></textarea></div>
+                    <div class="col-12 mt-2"><button type="submit" class="btn btn-outline-glow btn-sm px-4">Add Badge</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

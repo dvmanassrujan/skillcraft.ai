@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Create Practical Project | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 780px;">
+    <div class="glass-card p-4 p-lg-5">
+        <h3 class="text-white fw-bold mb-3">Create Practical Capstone Project</h3>
+        <form method="post">
+            {% csrf_token %}
+            <div class="row g-3 small">
+                <div class="col-md-6">
+                    <label class="form-label text-white-50">Course *</label>
+                    {{ form.course }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-white-50">Technical Domain *</label>
+                    {{ form.domain }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50">Project Title *</label>
+                    {{ form.title }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50">Project Scope &amp; Objectives *</label>
+                    {{ form.description }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50">Expected Deliverables</label>
+                    {{ form.deliverables }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50">Project Milestones (One per line)</label>
+                    <textarea name="milestones_text" rows="4" class="form-control bg-dark text-white border-secondary" placeholder="1. Design schema and ingestion pipeline&#10;2. Implement RAG / ML core logic&#10;3. Add unit tests and README documentation"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-white-50">Due Date</label>
+                    {{ form.due_date }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-white-50">Max Marks</label>
+                    {{ form.max_marks }}
+                </div>
+                <div class="col-12 mt-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary-glow px-4">Publish Practical Project</button>
+                    <a href="{% url 'assessments:project_list' %}" class="btn btn-outline-glow">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

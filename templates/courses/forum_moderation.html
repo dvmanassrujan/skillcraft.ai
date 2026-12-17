@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Forum Moderation Queue | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-warning bg-opacity-25 text-warning mb-1">FACULTY COMMUNITY MODERATION</span>
+            <h2 class="text-white fw-bold mb-0">Reported Forum Threads &amp; Replies</h2>
+        </div>
+        <a href="{% url 'accounts:trainer_dashboard' %}" class="btn btn-outline-glow btn-sm">Dashboard</a>
+    </div>
+
+    <div class="glass-card p-4">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle small mb-0">
+                <thead>
+                    <tr class="text-muted"><th>REPORTER</th><th>TARGET CONTENT</th><th>REASON</th><th>STATUS</th><th>MODERATE</th></tr>
+                </thead>
+                <tbody>
+                    {% for rep in reports %}
+                    <tr>
+                        <td class="text-white">{{ rep.reporter.email }}</td>
+                        <td>
+                            {% if rep.thread %}
+                            <strong class="text-info">Thread:</strong> {{ rep.thread.title }} ({% if rep.thread.is_hidden %}Hidden{% else %}Visible{% endif %})
+                            {% elif rep.reply %}
+                            <strong class="text-info">Reply:</strong> {{ rep.reply.body|truncatewords:12 }} ({% if rep.reply.is_hidden %}Hidden{% else %}Visible{% endif %})
+                            {% endif %}
+                        </td>
+                        <td class="text-warning">{{ rep.reason }}</td>
+                        <td>{% if rep.is_resolved %}<span class="badge bg-success">Resolved</span>{% else %}<span class="badge bg-danger">Open</span>{% endif %}</td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% if rep.thread %}
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="toggle_thread">
+                                    <input type="hidden" name="thread_id" value="{{ rep.thread.id }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-warning py-0 px-2">{% if rep.thread.is_hidden %}Unhide{% else %}Hide{% endif %}</button>
+                                </form>
+                                {% elif rep.reply %}
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="toggle_reply">
+                                    <input type="hidden" name="reply_id" value="{{ rep.reply.id }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-warning py-0 px-2">{% if rep.reply.is_hidden %}Unhide{% else %}Hide{% endif %}</button>
+                                </form>
+                                {% endif %}
+                                {% if not rep.is_resolved %}
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="resolve_report">
+                                    <input type="hidden" name="report_id" value="{{ rep.id }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-success py-0 px-2">Resolve</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No forum reports submitted.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

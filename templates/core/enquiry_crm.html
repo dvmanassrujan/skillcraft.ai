@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Student Enquiry CRM | {{ PLATFORM_NAME }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="badge bg-info bg-opacity-15 text-info border border-info border-opacity-30 px-3 py-2 mb-2">
+                <i class="bi bi-person-lines-fill me-1"></i> ADMISSIONS PIPELINE
+            </span>
+            <h1 class="h2 fw-extrabold text-white mb-1">Student Enquiry CRM</h1>
+            <p class="text-secondary mb-0">Track enquiries from initial outreach through counseling, demo classes, and verified enrollment.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'core:manage_site_config' %}" class="btn btn-outline-light btn-sm">Institute Config</a>
+            <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-glow btn-sm">Admin Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Pipeline Stage Counters -->
+    <div class="row g-2 mb-4">
+        {% for val, label in lead_statuses %}
+        <div class="col-6 col-md-4 col-lg-2">
+            <a href="?status={{ val }}" class="text-decoration-none">
+                <div class="glass-card p-3 text-center border {% if selected_status == val %}border-info{% else %}border-secondary border-opacity-25{% endif %}">
+                    <div class="small text-secondary">{{ label }}</div>
+                    <div class="fs-4 fw-extrabold text-white mt-1">
+                        {% for k, cnt in stage_counts.items %}{% if k == val %}{{ cnt }}{% endif %}{% endfor %}
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Filter & Search -->
+    <div class="glass-card p-3 mb-4 border border-secondary border-opacity-25">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <input type="text" name="q" value="{{ search_q }}" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Search lead name, email, phone, or subject...">
+            </div>
+            <div class="col-md-4">
+                <select name="status" class="form-select form-select-sm bg-dark text-white border-secondary">
+                    <option value="">All Pipeline Stages</option>
+                    {% for val, label in lead_statuses %}
+                    <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary-glow btn-sm flex-grow-1">Filter CRM</button>
+                <a href="{% url 'core:enquiry_crm' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- CRM Records -->
+    <div class="d-flex flex-column gap-3">
+        {% for inq in inquiries %}
+        <div class="glass-card p-4 border border-secondary border-opacity-25">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <h5 class="text-white fw-bold mb-0">{{ inq.name }}</h5>
+                        <span class="badge bg-info bg-opacity-25 text-info">{{ inq.get_lead_status_display }}</span>
+                        {% if inq.has_enrollment %}
+                        <span class="badge bg-success">Enrolled Student</span>
+                        {% elif inq.has_account %}
+                        <span class="badge bg-primary bg-opacity-25 text-primary">Registered Account</span>
+                        {% endif %}
+                    </div>
+                    <div class="small text-secondary mt-1">
+                        <i class="bi bi-envelope me-1"></i> {{ inq.email }}
+                        {% if inq.phone %} &bull; <i class="bi bi-telephone me-1"></i> {{ inq.phone }}{% endif %}
+                        &bull; Submitted {{ inq.created_at|date:"d M Y, h:i A" }}
+                    </div>
+                    <div class="small text-white-50 mt-1"><strong>Subject:</strong> {{ inq.subject }} — {{ inq.message }}</div>
+                </div>
+            </div>
+
+            <form method="post" class="row g-2 align-items-end pt-3 border-top border-secondary border-opacity-25">
+                {% csrf_token %}
+                <input type="hidden" name="inquiry_id" value="{{ inq.id }}">
+                <div class="col-md-2">
+                    <label class="form-label text-secondary small mb-1">Stage</label>
+                    <select name="lead_status" class="form-select form-select-sm bg-dark text-white border-secondary">
+                        {% for val, label in lead_statuses %}
+                        <option value="{{ val }}" {% if inq.lead_status == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-secondary small mb-1">Interested Course</label>
+                    <select name="interested_course_id" class="form-select form-select-sm bg-dark text-white border-secondary">
+                        <option value="">Not selected</option>
+                        {% for c in courses_list %}
+                        <option value="{{ c.id }}" {% if inq.interested_course_id == c.id %}selected{% endif %}>{{ c.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-secondary small mb-1">Assignee</label>
+                    <select name="assigned_to_id" class="form-select form-select-sm bg-dark text-white border-secondary">
+                        <option value="">Unassigned</option>
+                        {% for staff in counselors_list %}
+                        <option value="{{ staff.id }}" {% if inq.assigned_to_id == staff.id %}selected{% endif %}>{{ staff.get_full_name|default:staff.email }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-secondary small mb-1">Next Follow-Up</label>
+                    <input type="datetime-local" name="next_follow_up_at" value="{% if inq.next_follow_up_at %}{{ inq.next_follow_up_at|date:'Y-m-d\TH:i' }}{% endif %}" class="form-control form-control-sm bg-dark text-white border-secondary">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-secondary small mb-1">Counselor Notes</label>
+                    <div class="input-group input-group-sm">
+                        <input type="text" name="counselor_notes" value="{{ inq.counselor_notes }}" class="form-control bg-dark text-white border-secondary" placeholder="Call summary, follow-up note...">
+                        <button type="submit" class="btn btn-info fw-semibold">Update</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        {% empty %}
+        <div class="glass-card p-5 text-center text-secondary">
+            No enquiries match the selected filter.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

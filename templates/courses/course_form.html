@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 800px;">
+    <div class="glass-card p-4 p-lg-5">
+        <h2 class="text-white fw-bold mb-4">{{ title }}</h2>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Course Title</label>
+                    {{ form.title }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-white-50 small">Category</label>
+                    {{ form.category }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-white-50 small">Difficulty Level</label>
+                    {{ form.difficulty }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Short Tagline</label>
+                    {{ form.tagline }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Full Description</label>
+                    {{ form.description }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-white-50 small">Price (INR)</label>
+                    {{ form.price }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-white-50 small">Estimated Duration (Hours)</label>
+                    {{ form.duration_hours }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Prerequisites</label>
+                    {{ form.prerequisites }}
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check form-switch mt-3">
+                        {{ form.is_published }}
+                        <label class="form-check-label text-white small">Publish Course</label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check form-switch mt-3">
+                        {{ form.is_featured }}
+                        <label class="form-check-label text-white small">Featured on Landing Page</label>
+                    </div>
+                </div>
+                <div class="col-12 mt-4">
+                    <button type="submit" class="btn btn-primary-glow px-4 py-2">Save Course</button>
+                    <a href="{% url 'courses:trainer_courses' %}" class="btn btn-dark border-secondary ms-2">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

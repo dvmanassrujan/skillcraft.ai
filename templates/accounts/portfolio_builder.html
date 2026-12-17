@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Student Portfolio Builder | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="glass-card p-4 p-lg-5 mb-4 border border-primary border-opacity-30">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge bg-primary bg-opacity-25 text-primary mb-2">PROFESSIONAL DEVELOPER PORTFOLIO</span>
+                <h2 class="text-white fw-extrabold mb-1">Student Portfolio Builder</h2>
+                <p class="text-secondary small mb-0">
+                    Shareable URL:
+                    <a href="{% url 'accounts:public_portfolio' slug=portfolio.slug %}" class="text-info fw-semibold" target="_blank">{{ share_url }}</a>
+                    • Visibility: <span class="badge bg-info text-dark">{{ portfolio.get_visibility_display }}</span>
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'accounts:public_portfolio' slug=portfolio.slug %}" target="_blank" class="btn btn-primary-glow btn-sm">Preview Public Portfolio</a>
+                <a href="{% url 'accounts:student_dashboard' %}" class="btn btn-outline-glow btn-sm">Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card p-4 p-lg-5">
+        <form method="post" class="row g-3 small">
+            {% csrf_token %}
+            <div class="col-md-6">
+                <label class="form-label text-white-50">Portfolio Headline</label>
+                <input type="text" name="headline" value="{{ portfolio.headline }}" class="form-control bg-dark text-white border-secondary">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-white-50">Custom URL Slug</label>
+                <input type="text" name="slug" value="{{ portfolio.slug }}" class="form-control bg-dark text-white border-secondary">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-white-50">Visibility Control</label>
+                <select name="visibility" class="form-select bg-dark text-white border-secondary">
+                    {% for code, label in visibility_choices %}
+                    <option value="{{ code }}" {% if portfolio.visibility == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label text-white-50">Personal Bio / Career Objective</label>
+                <textarea name="bio" rows="3" class="form-control bg-dark text-white border-secondary">{{ portfolio.bio }}</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label text-white-50">Technical Skills (Comma-separated)</label>
+                <input type="text" name="skills" value="{{ portfolio.skills }}" class="form-control bg-dark text-white border-secondary" placeholder="Python, MySQL, Machine Learning, Generative AI, Agentic AI">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label text-white-50">Education</label>
+                <input type="text" name="education" value="{{ portfolio.education }}" class="form-control bg-dark text-white border-secondary">
+            </div>
+            <div class="col-12">
+                <label class="form-label text-white-50">Experience Summary</label>
+                <textarea name="experience_summary" rows="2" class="form-control bg-dark text-white border-secondary">{{ portfolio.experience_summary }}</textarea>
+            </div>
+            <div class="col-12">
+                <label class="form-label text-white-50">Achievements &amp; Hackathons</label>
+                <textarea name="achievements" rows="2" class="form-control bg-dark text-white border-secondary">{{ portfolio.achievements }}</textarea>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-white-50">GitHub Profile URL</label>
+                <input type="url" name="github_url" value="{{ portfolio.github_url }}" class="form-control bg-dark text-white border-secondary">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-white-50">LinkedIn Profile URL</label>
+                <input type="url" name="linkedin_url" value="{{ portfolio.linkedin_url }}" class="form-control bg-dark text-white border-secondary">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-white-50">Personal Website URL</label>
+                <input type="url" name="website_url" value="{{ portfolio.website_url }}" class="form-control bg-dark text-white border-secondary">
+            </div>
+            <div class="col-12">
+                <label class="form-label text-white-50">Showcase Projects (One per line: Title | Tech Stack | Summary | GitHub URL | Live URL)</label>
+                <textarea name="custom_projects_text" rows="3" class="form-control bg-dark text-white border-secondary" placeholder="AI Resume Screener | Python, Django, LangChain | Scored resumes against JDs | https://github.com/... | https://...">{{ projects_text }}</textarea>
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-4 mt-2">
+                <label class="text-white-50"><input type="checkbox" name="include_lms_projects" {% if portfolio.include_lms_projects %}checked{% endif %}> Auto-include Completed LMS Practical Projects</label>
+                <label class="text-white-50"><input type="checkbox" name="include_certificates" {% if portfolio.include_certificates %}checked{% endif %}> Auto-include Verified SkillCraft.AI Certificates</label>
+                <label class="text-white-50"><input type="checkbox" name="show_email" {% if portfolio.show_email %}checked{% endif %}> Display Email Publicly</label>
+            </div>
+            <div class="col-12 mt-3">
+                <button type="submit" class="btn btn-primary-glow px-4">Save &amp; Update Portfolio</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

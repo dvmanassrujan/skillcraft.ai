@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Schedule Live Class | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 700px;">
+    <div class="glass-card p-4 p-lg-5">
+        <h2 class="text-white fw-bold mb-2">Schedule Live Class</h2>
+        <p class="text-secondary small mb-4">Set up a live interactive masterclass or office hours for enrolled students.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Course</label>
+                    {{ form.course }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Module (Optional)</label>
+                    {{ form.module }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Class Topic / Title</label>
+                    {{ form.title }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Description</label>
+                    {{ form.description }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-white-50 small">Scheduled Start Time</label>
+                    {{ form.scheduled_start_time }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-white-50 small">Duration (Minutes)</label>
+                    {{ form.duration_minutes }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Live Meeting URL (Google Meet / Zoom)</label>
+                    {{ form.meeting_link }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Status</label>
+                    {{ form.status }}
+                </div>
+                <div class="col-12 mt-4">
+                    <button type="submit" class="btn btn-primary-glow px-4 py-2">Schedule Live Session</button>
+                    <a href="{% url 'live_classes:list' %}" class="btn btn-dark border-secondary ms-2">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

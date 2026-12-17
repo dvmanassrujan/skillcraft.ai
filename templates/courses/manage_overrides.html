@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Drip Release Overrides | {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-info bg-opacity-25 text-info mb-1">EARLY LESSON ACCESS</span>
+            <h2 class="text-white fw-bold mb-0">Unlock Lessons Early: {{ course.title }}</h2>
+        </div>
+        <a href="{% url 'courses:manage_modules' course_id=course.id %}" class="btn btn-outline-glow btn-sm">Back to Modules</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Grant Student Release Override</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">Enrolled Student</label>
+                        <select name="student_id" class="form-select bg-dark text-white border-secondary" required>
+                            {% for s in enrolled_students %}<option value="{{ s.id }}">{{ s.email }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">Module (Optional)</label>
+                        <select name="module_id" class="form-select bg-dark text-white border-secondary">
+                            <option value="">-- Select Module --</option>
+                            {% for m in modules %}<option value="{{ m.id }}">Module {{ m.order }}: {{ m.title }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">Lesson (Optional)</label>
+                        <select name="lesson_id" class="form-select bg-dark text-white border-secondary">
+                            <option value="">-- Select Specific Lesson --</option>
+                            {% for l in lessons %}<option value="{{ l.id }}">{{ l.module.title }} -> {{ l.title }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">Reason</label>
+                        <input type="text" name="reason" class="form-control bg-dark text-white border-secondary" placeholder="Early mentor unlock">
+                    </div>
+                    <button type="submit" class="btn btn-primary-glow w-100">Grant Early Access</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Granted Overrides</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover border-secondary border-opacity-25 small mb-0">
+                        <thead><tr class="text-muted"><th>STUDENT</th><th>TARGET</th><th>REASON</th><th>BY</th><th></th></tr></thead>
+                        <tbody>
+                            {% for ov in overrides %}
+                            <tr>
+                                <td class="text-white">{{ ov.student.email }}</td>
+                                <td>{{ ov.lesson.title|default:ov.module.title|default:ov.course.title }}</td>
+                                <td>{{ ov.reason|default:"—" }}</td>
+                                <td>{{ ov.unlocked_by.email|default:"—" }}</td>
+                                <td class="text-end">
+                                    <form method="post" onsubmit="return confirm('Revoke this drip release override?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete_override">
+                                        <input type="hidden" name="override_id" value="{{ ov.id }}">
+                                        <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center text-muted py-3">No overrides granted yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

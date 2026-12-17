@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}AI Code Reviewer &amp; Communication Coach | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 1050px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="badge bg-info bg-opacity-15 text-info border border-info border-opacity-30 px-3 py-2 mb-2">
+                <i class="bi bi-cpu me-1"></i> AI LEARNING TOOLS
+            </span>
+            <h1 class="h2 fw-extrabold text-white mb-1">AI Code Reviewer &amp; Communication Coach</h1>
+            <p class="text-secondary mb-0">Analyze code quality, complexity &amp; pitfalls (#7) or practice structured STAR communication &amp; presentation clarity (#8).</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'chatbot:chat' %}" class="btn btn-outline-info btn-sm">Course AI Tutor</a>
+            <a href="{% url 'accounts:student_dashboard' %}" class="btn btn-outline-glow btn-sm">Dashboard</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- AI Code Reviewer (#7) -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 border border-primary border-opacity-25 h-100 d-flex flex-column">
+                <h4 class="text-white fw-bold mb-1"><i class="bi bi-code-slash text-primary me-2"></i>AI Code Reviewer</h4>
+                <p class="small text-secondary mb-3">Detects syntax errors, unsafe patterns, nesting complexity, and Pythonic improvements.</p>
+
+                <form id="codeReviewForm" class="d-flex flex-column gap-2 flex-grow-1">
+                    {% csrf_token %}
+                    <div class="row g-2">
+                        <div class="col-5">
+                            <select id="reviewLanguage" class="form-select form-select-sm bg-dark text-white border-secondary">
+                                <option value="python">Python</option>
+                                <option value="sql">SQL</option>
+                                <option value="javascript">JavaScript</option>
+                            </select>
+                        </div>
+                        <div class="col-7">
+                            <input type="text" id="reviewContext" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Topic (e.g. RAG chunking, Two Sum)...">
+                        </div>
+                    </div>
+                    <textarea id="reviewCodeInput" rows="9" class="form-control bg-dark text-white border-secondary font-monospace small" placeholder="def solve(nums):&#10;    pass" required></textarea>
+                    <button type="submit" class="btn btn-primary-glow btn-sm mt-1">
+                        <i class="bi bi-search me-1"></i> Review Code Quality
+                    </button>
+                </form>
+
+                <div id="codeReviewOutput" class="mt-3 p-3 rounded bg-dark bg-opacity-75 border border-secondary border-opacity-25 d-none small"></div>
+            </div>
+        </div>
+
+        <!-- AI Communication & Presentation Coach (#8) -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 border border-success border-opacity-25 h-100 d-flex flex-column">
+                <h4 class="text-white fw-bold mb-1"><i class="bi bi-mic text-success me-2"></i>AI Communication &amp; Presentation Coach</h4>
+                <p class="small text-secondary mb-3">Evaluates STAR structure, clarity, filler words, and executive confidence for interviews &amp; demos.</p>
+
+                <form id="commCoachForm" class="d-flex flex-column gap-2 flex-grow-1">
+                    {% csrf_token %}
+                    <input type="text" id="coachTopic" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Prompt topic (e.g. Explain your RAG project in 60 seconds)...">
+                    <textarea id="coachSpeechInput" rows="9" class="form-control bg-dark text-white border-secondary small" placeholder="Paste or type what you would say in an interview or project presentation..." required></textarea>
+                    <button type="submit" class="btn btn-outline-success btn-sm mt-1 fw-semibold">
+                        <i class="bi bi-chat-square-quote me-1"></i> Analyze Delivery &amp; Clarity
+                    </button>
+                </form>
+
+                <div id="commCoachOutput" class="mt-3 p-3 rounded bg-dark bg-opacity-75 border border-secondary border-opacity-25 d-none small"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    function esc(text) {
+        var div = document.createElement('div');
+        div.textContent = text == null ? '' : String(text);
+        return div.innerHTML;
+    }
+
+    document.getElementById('codeReviewForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var box = document.getElementById('codeReviewOutput');
+        box.classList.remove('d-none');
+        box.innerHTML = '<span class="text-info">Analyzing code...</span>';
+        var resp = await fetch("{% url 'chatbot:api_review_code' %}", {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'},
+            body: JSON.stringify({
+                code: document.getElementById('reviewCodeInput').value,
+                language: document.getElementById('reviewLanguage').value,
+                context_note: document.getElementById('reviewContext').value
+            })
+        });
+        var data = await resp.json();
+        if (data.status === 'success') {
+            var r = data.review;
+            box.innerHTML =
+                '<div class="d-flex justify-content-between mb-2"><strong class="text-white">' + esc(r.summary) + '</strong><span class="badge bg-primary">' + esc(r.quality_score) + '/100</span></div>' +
+                '<div class="text-muted mb-2">' + esc(r.complexity_note) + ' &bull; ' + esc(r.engine) + '</div>' +
+                '<div class="text-warning fw-semibold">Findings:</div><ul class="mb-2 text-secondary">' + r.issues.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' +
+                '<div class="text-info fw-semibold">Suggestions:</div><ul class="mb-0 text-secondary">' + r.suggestions.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>';
+        }
+    });
+
+    document.getElementById('commCoachForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var box = document.getElementById('commCoachOutput');
+        box.classList.remove('d-none');
+        box.innerHTML = '<span class="text-success">Scoring clarity and STAR structure...</span>';
+        var resp = await fetch("{% url 'chatbot:api_coach_communication' %}", {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'},
+            body: JSON.stringify({
+                speech_text: document.getElementById('coachSpeechInput').value,
+                prompt_topic: document.getElementById('coachTopic').value
+            })
+        });
+        var data = await resp.json();
+        if (data.status === 'success') {
+            var c = data.coaching;
+            box.innerHTML =
+                '<div class="d-flex flex-wrap gap-2 mb-2">' +
+                    '<span class="badge bg-success">Overall ' + esc(c.overall_score) + '%</span>' +
+                    '<span class="badge bg-info text-dark">Clarity ' + esc(c.clarity_score) + '%</span>' +
+                    '<span class="badge bg-primary">STAR ' + esc(c.structure_score) + '%</span>' +
+                    '<span class="badge bg-secondary">Fillers: ' + esc(c.filler_count) + '</span>' +
+                '</div>' +
+                '<div class="text-success fw-semibold">Strengths:</div><ul class="mb-2 text-secondary">' + c.strengths.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' +
+                '<div class="text-warning fw-semibold">Coaching Tips:</div><ul class="mb-0 text-secondary">' + c.improvements.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>';
+        }
+    });
+});
+</script>
+{% endblock %}

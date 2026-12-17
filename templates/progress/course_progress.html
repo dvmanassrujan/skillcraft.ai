@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+{% block title %}Progress: {{ course.title }} | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 850px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary mb-1">LEARNING TELEMETRY</span>
+            <h2 class="text-white fw-bold mb-0">Progress: {{ course.title }}</h2>
+        </div>
+        <a href="{% url 'accounts:student_dashboard' %}" class="btn btn-outline-glow btn-sm">Dashboard</a>
+    </div>
+
+    <!-- Progress Card -->
+    <div class="glass-card p-4 p-lg-5 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-white fw-bold fs-5">Overall Completion</span>
+            <span class="text-gradient fs-4 fw-extrabold">{{ progress.completion_percentage }}%</span>
+        </div>
+        <div class="progress progress-dark mb-4" style="height: 0.85rem;">
+            <div class="progress-bar progress-bar-glow" style="width: {{ progress.completion_percentage }}%;"></div>
+        </div>
+
+        <h5 class="text-white fw-bold mb-3">Module & Lesson Breakdown</h5>
+        <div class="d-flex flex-column gap-3">
+            {% for mod in modules %}
+            <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+                <h6 class="text-white fw-semibold mb-2">Module {{ mod.order }}: {{ mod.title }}</h6>
+                <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+                    {% for les in mod.lessons.all %}
+                    <li class="p-2 rounded bg-black bg-opacity-40 d-flex justify-content-between align-items-center small">
+                        <div class="d-flex align-items-center gap-2">
+                            {% if lesson_progresses|get_item:les.id and lesson_progresses|get_item:les.id.is_completed %}
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                            {% else %}
+                            <i class="bi bi-circle text-muted"></i>
+                            {% endif %}
+                            <span class="text-white">{{ les.title }}</span>
+                        </div>
+                        <a href="{% url 'videos:player' course_slug=course.slug lesson_slug=les.slug %}" class="btn btn-sm btn-outline-glow py-0 px-2" style="font-size: 0.75rem;">
+                            Watch
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

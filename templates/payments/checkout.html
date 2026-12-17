@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Checkout | {{ item.title }} | {{ PLATFORM_NAME }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+            <div class="glass-card p-4 p-lg-5 border-primary border-opacity-40 shadow-lg">
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom border-secondary border-opacity-25 pb-3">
+                    <div>
+                        <span class="badge bg-primary bg-opacity-25 text-primary mb-1">SECURE PAYMENT</span>
+                        <h3 class="text-white fw-bold mb-0">Order Checkout</h3>
+                    </div>
+                    <div class="text-end text-muted small">
+                        <div>Order #{{ order.order_number }}</div>
+                        <div>Razorpay Verified</div>
+                    </div>
+                </div>
+
+                <!-- Order Item Card -->
+                <div class="p-3 rounded-3 bg-dark bg-opacity-60 border border-secondary border-opacity-25 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-info bg-opacity-20 text-info small mb-1">{{ order.get_item_type_display }}</span>
+                            <h5 class="text-white fw-bold mb-1">{{ item.title }}</h5>
+                            <p class="text-secondary small mb-0">{{ item.tagline|default:item.description|truncatewords:14 }}</p>
+                        </div>
+                        <div class="text-end ps-3">
+                            <div class="text-white fs-4 fw-extrabold">₹{{ order.total_amount|intcomma }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Promo / Referral Code Form -->
+                <div class="p-3 rounded-3 bg-dark border border-secondary border-opacity-25 mb-4">
+                    <form method="post" class="d-flex flex-wrap gap-2 align-items-center">
+                        {% csrf_token %}
+                        {% if order.applied_code %}
+                        <span class="badge bg-success py-2 px-3">Applied: {{ order.applied_code }} (-₹{{ order.discount_amount|intcomma }})</span>
+                        <input type="hidden" name="action" value="remove_code">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                        {% else %}
+                        <input type="hidden" name="action" value="apply_code">
+                        <input type="text" name="promo_code" class="form-control form-control-sm bg-black text-white border-secondary flex-grow-1" placeholder="Enter Promo or Referral Code (optional)" style="max-width: 280px;">
+                        <button type="submit" class="btn btn-sm btn-outline-glow">Apply Code</button>
+                        {% endif %}
+                    </form>
+                </div>
+
+                <!-- Price Breakdown -->
+                <div class="d-flex flex-column gap-2 mb-4 text-secondary small">
+                    <div class="d-flex justify-content-between">
+                        <span>Course Curriculum &amp; Videos</span>
+                        <span>₹{{ order.original_amount|default:order.total_amount|intcomma }}</span>
+                    </div>
+                    {% if order.discount_amount %}
+                    <div class="d-flex justify-content-between text-success">
+                        <span>Discount Applied ({{ order.applied_code }})</span>
+                        <span>-₹{{ order.discount_amount|intcomma }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between">
+                        <span>Live Mentor Classes & AI Access</span>
+                        <span class="text-success">FREE Included</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Taxes & Processing Fee</span>
+                        <span class="text-success">₹0.00</span>
+                    </div>
+                    <hr class="border-secondary border-opacity-25 my-1">
+                    <div class="d-flex justify-content-between text-white fw-bold fs-5">
+                        <span>Total Payable</span>
+                        <span class="text-gradient">₹{{ order.total_amount|intcomma }}</span>
+                    </div>
+                </div>
+
+                <!-- Razorpay Payment Button -->
+                <button id="payNowBtn" class="btn btn-primary-glow w-100 py-3 fs-5 mb-3">
+                    <i class="bi bi-shield-lock-fill me-2"></i> Pay ₹{{ order.total_amount|intcomma }} via Razorpay
+                </button>
+
+                <div class="d-flex justify-content-center align-items-center gap-3 text-muted small mt-2">
+                    <span><i class="bi bi-credit-card"></i> Cards</span>
+                    <span><i class="bi bi-phone"></i> UPI (GPay/PhonePe)</span>
+                    <span><i class="bi bi-bank"></i> Net Banking</span>
+                    <span><i class="bi bi-lock-fill"></i> 256-Bit SSL</span>
+                </div>
+                {% if WHATSAPP_CLICK_TO_CHAT_ENABLED and whatsapp_payment_support_link %}
+                <div class="text-center mt-3 pt-3 border-top border-secondary border-opacity-25">
+                    <a href="{{ whatsapp_payment_support_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm fw-semibold">
+                        <i class="bi bi-whatsapp me-1"></i> WhatsApp Payment Support
+                    </a>
+                    <div class="text-muted mt-1" style="font-size: 0.75rem;">
+                        Include reference {{ order.order_number }} when messaging our support team manually in WhatsApp.
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Razorpay Checkout JS -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const payBtn = document.getElementById('payNowBtn');
+    const orderNumber = "{{ order.order_number }}";
+    const razorpayOrderId = "{{ razorpay_order_id }}";
+    const razorpayKeyId = "{{ razorpay_key_id }}";
+    const totalPaise = Math.round(Number("{{ order.total_amount }}") * 100);
+    const userEmail = "{{ user.email }}";
+    const userName = "{{ user.get_full_name|default:user.username }}";
+
+    payBtn.addEventListener('click', () => {
+        // If razorpay keys are placeholder, simulate seamless payment verification
+        if (razorpayKeyId.startsWith('rzp_test_placeholder') || !razorpayKeyId) {
+            payBtn.disabled = true;
+            payBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Processing simulated payment...';
+
+            setTimeout(async () => {
+                const resp = await fetch("{% url 'payments:verify_payment_api' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify({
+                        order_number: orderNumber,
+                        razorpay_order_id: razorpayOrderId,
+                        razorpay_payment_id: "pay_sim_" + Math.random().toString(36).substring(2, 12),
+                        razorpay_signature: "simulated_valid_signature"
+                    })
+                });
+                const resData = await resp.json();
+                if (resData.status === 'success') {
+                    window.location.href = resData.redirect_url;
+                } else {
+                    alert(resData.message || 'Payment verification failed');
+                    payBtn.disabled = false;
+                    payBtn.textContent = 'Retry Payment';
+                }
+            }, 800);
+            return;
+        }
+
+        // Real Razorpay Checkout flow
+        if (typeof Razorpay === 'undefined') {
+            alert('Razorpay Checkout script failed to load. Please refresh the page or check your internet connection.');
+            return;
+        }
+        const options = {
+            "key": razorpayKeyId,
+            "amount": totalPaise,
+            "currency": "INR",
+            "name": "{{ PLATFORM_NAME }}",
+            "description": "Enrollment in {{ item.title }}",
+            "order_id": razorpayOrderId,
+            "prefill": {
+                "name": userName,
+                "email": userEmail
+            },
+            "theme": {
+                "color": "#3B82F6"
+            },
+            "handler": async function (response) {
+                payBtn.disabled = true;
+                payBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Verifying cryptographic payment signature...';
+
+                const verifyResp = await fetch("{% url 'payments:verify_payment_api' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify({
+                        order_number: orderNumber,
+                        razorpay_order_id: response.razorpay_order_id,
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_signature: response.razorpay_signature
+                    })
+                });
+
+                const data = await verifyResp.json();
+                if (data.status === 'success') {
+                    window.location.href = data.redirect_url;
+                } else {
+                    alert("Verification error: " + data.message);
+                    payBtn.disabled = false;
+                }
+            }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.open();
+    });
+});
+</script>
+{% endblock %}

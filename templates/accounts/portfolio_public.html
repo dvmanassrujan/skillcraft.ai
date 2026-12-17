@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}{{ portfolio.student.get_full_name|default:portfolio.student.username }} — Developer Portfolio | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 960px;">
+    <div class="glass-card p-4 p-lg-5 mb-4 border border-primary border-opacity-30">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <span class="badge bg-primary bg-opacity-25 text-primary mb-2">VERIFIED STUDENT PORTFOLIO</span>
+                <h1 class="text-white fw-extrabold mb-1">{{ portfolio.student.get_full_name|default:portfolio.student.username }}</h1>
+                <div class="text-info fs-5 fw-semibold mb-2">{{ portfolio.headline }}</div>
+                {% if can_see_email %}
+                <div class="text-muted small mb-2"><i class="bi bi-envelope me-1"></i>{{ portfolio.student.email }}</div>
+                {% endif %}
+                <p class="text-secondary small mb-0">{{ portfolio.bio }}</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                {% if portfolio.github_url %}<a href="{{ portfolio.github_url }}" target="_blank" rel="noopener" class="btn btn-dark border-secondary text-white btn-sm"><i class="bi bi-github me-1"></i>GitHub</a>{% endif %}
+                {% if portfolio.linkedin_url %}<a href="{{ portfolio.linkedin_url }}" target="_blank" rel="noopener" class="btn btn-dark border-info text-info btn-sm"><i class="bi bi-linkedin me-1"></i>LinkedIn</a>{% endif %}
+                {% if portfolio.website_url %}<a href="{{ portfolio.website_url }}" target="_blank" rel="noopener" class="btn btn-outline-glow btn-sm">Website</a>{% endif %}
+                {% if user == portfolio.student %}<a href="{% url 'accounts:portfolio_builder' %}" class="btn btn-primary-glow btn-sm">Edit Portfolio</a>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if skills_list %}
+    <div class="glass-card p-4 mb-4">
+        <h5 class="text-white fw-bold mb-3">Technical Skills</h5>
+        <div class="d-flex flex-wrap gap-2">
+            {% for sk in skills_list %}<span class="badge bg-primary bg-opacity-25 text-primary px-3 py-2">{{ sk }}</span>{% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if portfolio.custom_projects or lms_projects %}
+    <div class="glass-card p-4 mb-4">
+        <h5 class="text-white fw-bold mb-3">Projects &amp; GitHub Repositories</h5>
+        <div class="row g-3">
+            {% for p in portfolio.custom_projects %}
+            <div class="col-md-6">
+                <div class="p-3 rounded bg-dark border border-secondary border-opacity-25 h-100 small">
+                    <div class="text-white fw-bold">{{ p.title }}</div>
+                    {% if p.tech_stack %}<div class="text-info mb-1">{{ p.tech_stack }}</div>{% endif %}
+                    <p class="text-secondary mb-2">{{ p.description }}</p>
+                    {% if p.github_url %}<a href="{{ p.github_url }}" target="_blank" class="text-primary me-3">GitHub &rarr;</a>{% endif %}
+                    {% if p.live_url %}<a href="{{ p.live_url }}" target="_blank" class="text-success">Live Demo &rarr;</a>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% for lp in lms_projects %}
+            <div class="col-md-6">
+                <div class="p-3 rounded bg-dark border border-info border-opacity-30 h-100 small">
+                    <span class="badge bg-info text-dark mb-1">{{ lp.project.get_domain_display }} Capstone</span>
+                    <div class="text-white fw-bold">{{ lp.project.title }}</div>
+                    <p class="text-secondary mb-2">{{ lp.solution_notes|default:lp.project.description|truncatewords:22 }}</p>
+                    {% if lp.github_url %}<a href="{{ lp.github_url }}" target="_blank" class="text-primary">GitHub Repository &rarr;</a>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        {% if portfolio.education or portfolio.experience_summary or portfolio.achievements %}
+        <div class="col-md-6">
+            <div class="glass-card p-4 h-100 small">
+                <h5 class="text-white fw-bold mb-3">Background &amp; Achievements</h5>
+                {% if portfolio.education %}<div class="mb-2"><strong class="text-white-50">Education:</strong> <span class="text-secondary">{{ portfolio.education }}</span></div>{% endif %}
+                {% if portfolio.experience_summary %}<div class="mb-2"><strong class="text-white-50">Experience:</strong> <span class="text-secondary">{{ portfolio.experience_summary }}</span></div>{% endif %}
+                {% if portfolio.achievements %}<div><strong class="text-white-50">Achievements:</strong> <span class="text-secondary">{{ portfolio.achievements }}</span></div>{% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if certificates %}
+        <div class="col-md-6">
+            <div class="glass-card p-4 h-100 small">
+                <h5 class="text-white fw-bold mb-3">Verified SkillCraft.AI Certificates</h5>
+                {% for cert in certificates %}
+                <div class="p-2 rounded bg-dark border border-success border-opacity-25 mb-2 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-white fw-semibold">{{ cert.course.title }}</div>
+                        <div class="text-muted">ID: {{ cert.certificate_code }}</div>
+                    </div>
+                    <a href="{% url 'certificates:verify' code=cert.certificate_code %}" class="btn btn-sm btn-outline-glow py-0 px-2">Verify</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

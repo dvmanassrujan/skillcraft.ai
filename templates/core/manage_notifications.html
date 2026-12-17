@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Broadcast Announcements &amp; Alerts | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-warning bg-opacity-25 text-warning mb-1">ADMIN &amp; TRAINER DISPATCH</span>
+            <h2 class="text-white fw-bold mb-0">Broadcast Announcements &amp; Cohort Alerts</h2>
+        </div>
+        <a href="{% url 'core:notifications' %}" class="btn btn-outline-glow btn-sm">My Notifications</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Send Announcement / Deadline Alert</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3 small">
+                        <label class="form-label text-white-50">Category</label>
+                        <select name="category" class="form-select bg-dark text-white border-secondary">
+                            {% for code, label in categories %}
+                            <option value="{{ code }}" {% if code == 'ANNOUNCEMENT' %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3 small">
+                        <label class="form-label text-white-50">Target Course Cohort (Optional)</label>
+                        <select name="course_id" class="form-select bg-dark text-white border-secondary">
+                            <option value="">All Students (Select Audience Below)</option>
+                            {% for c in courses %}
+                            <option value="{{ c.id }}">Enrolled in {{ c.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3 small">
+                        <label class="form-label text-white-50">Broadcast Audience (When no specific course chosen)</label>
+                        <select name="audience" class="form-select bg-dark text-white border-secondary">
+                            <option value="ALL_STUDENTS">All Registered Students</option>
+                            <option value="ALL_USERS">All Platform Users</option>
+                        </select>
+                    </div>
+                    <div class="mb-3 small">
+                        <label class="form-label text-white-50">Title *</label>
+                        <input type="text" name="title" class="form-control bg-dark text-white border-secondary" required placeholder="e.g. Week 4 Project Deadline Extended">
+                    </div>
+                    <div class="mb-3 small">
+                        <label class="form-label text-white-50">Message *</label>
+                        <textarea name="message" rows="4" class="form-control bg-dark text-white border-secondary" required></textarea>
+                    </div>
+                    <div class="mb-3 small">
+                        <label class="form-label text-white-50">Optional Action Link (e.g. /assessments/projects/)</label>
+                        <input type="text" name="action_url" class="form-control bg-dark text-white border-secondary" placeholder="/live-classes/">
+                    </div>
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" name="send_email" id="sendEmailCheck">
+                        <label class="form-check-label text-white-50 small" for="sendEmailCheck">
+                            Also send transactional email copy via Gmail API
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary-glow px-4">Dispatch Announcement</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Recent Manual Dispatches</h5>
+                <div class="d-flex flex-column gap-2 small">
+                    {% for n in recent_dispatches %}
+                    <div class="p-3 rounded bg-dark border border-secondary border-opacity-25">
+                        <div class="d-flex justify-content-between">
+                            <strong class="text-white">{{ n.title }}</strong>
+                            <span class="badge bg-primary bg-opacity-25 text-primary">{{ n.get_category_display }}</span>
+                        </div>
+                        <div class="text-secondary mt-1">{{ n.message|truncatewords:20 }}</div>
+                        <div class="text-muted mt-1">To: {{ n.user.email }} • {% if n.email_sent %}Email Sent{% elif n.email_error %}Email Failed{% else %}In-App Only{% endif %}</div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted mb-0">No manual announcements sent yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

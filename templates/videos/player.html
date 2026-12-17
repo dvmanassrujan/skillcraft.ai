@@ -1,0 +1,442 @@
+{% extends 'base.html' %}
+{% block title %}{{ lesson.title }} | {{ course.title }} | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .youtube-player-wrapper {
+        position: relative;
+        padding-bottom: 56.25%; /* 16:9 aspect ratio */
+        height: 0;
+        overflow: hidden;
+        border-radius: 14px;
+        border: 1px solid rgba(239, 68, 68, 0.35);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(239, 68, 68, 0.15);
+        background: #000;
+    }
+    .youtube-player-wrapper iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+    .api-key-box {
+        font-family: 'Courier New', Courier, monospace;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        color: #60A5FA;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        word-break: break-all;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-lg-5">
+    <!-- Breadcrumb & Top Bar -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div class="d-flex align-items-center gap-2 small">
+            <a href="{% url 'accounts:student_dashboard' %}" class="text-secondary text-decoration-none">Dashboard</a>
+            <span class="text-muted">/</span>
+            <a href="{% url 'courses:detail' slug=course.slug %}" class="text-secondary text-decoration-none">{{ course.title }}</a>
+            <span class="text-muted">/</span>
+            <span class="text-white fw-semibold">{{ lesson.title }}</span>
+        </div>
+        <div class="d-flex gap-2">
+            {% if prev_lesson %}
+            <a href="{% url 'videos:player' course_slug=course.slug lesson_slug=prev_lesson.slug %}" class="btn btn-sm btn-dark border-secondary">
+                <i class="bi bi-chevron-left me-1"></i> Prev Lesson
+            </a>
+            {% endif %}
+            {% if next_lesson %}
+            <a href="{% url 'videos:player' course_slug=course.slug lesson_slug=next_lesson.slug %}" class="btn btn-sm btn-primary-glow">
+                Next Lesson <i class="bi bi-chevron-right ms-1"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main Video Screen -->
+        <div class="col-lg-8">
+            {% if is_youtube %}
+            <!-- Fallback Alert for Browser Restrictions (Hidden by default) -->
+            <div id="ytErrorBanner" class="alert alert-warning d-none d-flex align-items-center justify-content-between p-3 mb-3 border-warning border-opacity-50" style="background: rgba(245, 158, 11, 0.15); border-radius: 12px;">
+                <div class="d-flex align-items-center gap-2 text-warning small">
+                    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                    <span>If inline playback is restricted by your browser privacy settings, you can watch directly:</span>
+                </div>
+                <a href="https://www.youtube.com/watch?v={{ youtube_video_id }}" target="_blank" class="btn btn-sm btn-warning text-dark fw-bold">
+                    <i class="bi bi-box-arrow-up-right me-1"></i> Open on YouTube
+                </a>
+            </div>
+
+            <!-- YouTube Video Player Embed -->
+            <div class="youtube-player-wrapper mb-3">
+                <iframe 
+                    id="youtubeIframePlayer" 
+                    src="{{ youtube_embed_url }}" 
+                    title="{{ lesson.title }}" 
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                    allowfullscreen
+                ></iframe>
+            </div>
+            {% elif playback_url %}
+            <!-- Standard HTML5 Video Player -->
+            <div class="video-player-container mb-3 position-relative">
+                <video id="lmsVideoPlayer" class="w-100" style="max-height: 540px; display: block;" controls controlsList="nodownload" preload="metadata">
+                    <source src="{{ playback_url }}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+            {% else %}
+            <div class="glass-card p-5 mb-3 text-center border border-secondary border-opacity-25">
+                <i class="bi bi-camera-video-off text-muted fs-1 d-block mb-3"></i>
+                <h5 class="text-white fw-semibold">No video uploaded</h5>
+                <p class="text-secondary small mb-0">A trainer has not attached a video to this lesson yet.</p>
+            </div>
+            {% endif %}
+
+            <!-- Player Controls & Completion Status Toolbar -->
+            <div class="glass-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    {% if is_youtube %}
+                    <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50 px-3 py-2">
+                        <i class="bi bi-youtube me-1"></i> YouTube Masterclass Stream
+                    </span>
+                    <a href="https://www.youtube.com/watch?v={{ youtube_video_id }}" target="_blank" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-box-arrow-up-right me-1"></i> Open on YouTube
+                    </a>
+                    {% elif playback_url %}
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-dark border-secondary speed-btn" data-speed="0.75">0.75x</button>
+                        <button type="button" class="btn btn-dark border-secondary speed-btn active" data-speed="1.0">1x</button>
+                        <button type="button" class="btn btn-dark border-secondary speed-btn" data-speed="1.25">1.25x</button>
+                        <button type="button" class="btn btn-dark border-secondary speed-btn" data-speed="1.5">1.5x</button>
+                        <button type="button" class="btn btn-dark border-secondary speed-btn" data-speed="2.0">2x</button>
+                    </div>
+                    {% else %}
+                    <span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-50 px-3 py-2">
+                        <i class="bi bi-camera-video-off me-1"></i> Video Not Available
+                    </span>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <span id="lessonStatusBadge" class="badge {% if progress.is_completed %}bg-success{% else %}bg-secondary{% endif %}">
+                        {% if progress.is_completed %}<i class="bi bi-check-circle me-1"></i> Completed{% else %}In Progress{% endif %}
+                    </span>
+                    <button id="markCompletedBtn" class="btn btn-sm btn-outline-glow">
+                        <i class="bi bi-check2-circle me-1"></i> Mark as Completed
+                    </button>
+                </div>
+            </div>
+
+            <!-- Student YouTube API Key & Developer Resource Card -->
+            <div class="glass-card p-4 mb-4 border border-secondary border-opacity-25">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-key-fill text-warning fs-4"></i>
+                        <div>
+                            <h6 class="text-white fw-bold mb-0">YouTube Data API v3 Credentials</h6>
+                            <span class="text-secondary small">Access key configured for student API integrations, lab scripts & masterclasses.</span>
+                        </div>
+                    </div>
+                    <span class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-50">Active API Key</span>
+                </div>
+
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-8">
+                        <label class="text-white-50 small mb-1 d-block">Google YouTube Data API Key:</label>
+                        <div class="api-key-box" id="studentApiKeyDisplay">{{ youtube_api_key }}</div>
+                    </div>
+                    <div class="col-md-4 d-flex gap-2 align-items-end pt-md-3">
+                        <button type="button" class="btn btn-sm btn-outline-primary w-100 py-2" id="btnCopyStudentApiKey">
+                            <i class="bi bi-clipboard me-1"></i> Copy API Key
+                        </button>
+                        <a href="{% url 'videos:youtube_key' %}" target="_blank" class="btn btn-sm btn-dark border-secondary py-2" title="View JSON Endpoint">
+                            <i class="bi bi-code-slash"></i> JSON
+                        </a>
+                    </div>
+                </div>
+
+                <div class="mt-3 pt-2 text-muted small" style="font-size: 0.78rem;">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Video ID: <code class="text-info">{{ youtube_video_id|default:"N/A" }}</code> | Endpoint: <code>https://www.googleapis.com/youtube/v3/videos?part=snippet&id={{ youtube_video_id }}&key={{ youtube_api_key }}</code>
+                </div>
+            </div>
+
+            <!-- Lesson Info Tab -->
+            <div class="glass-card p-4">
+                <h3 class="text-white fw-bold mb-2">{{ lesson.title }}</h3>
+                <p class="text-secondary small leading-relaxed">{{ lesson.description|default:"Curriculum lecture masterclass." }}</p>
+
+                {% if lesson.learning_objectives %}
+                <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+                    <span class="text-white-50 small fw-bold d-block mb-2">LEARNING OBJECTIVES</span>
+                    <ul class="text-secondary small mb-0">
+                        {% for objective in lesson.learning_objectives %}
+                        <li>{{ objective }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                {% if lesson.content %}
+                <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+                    <span class="text-white-50 small fw-bold d-block mb-2">LESSON NOTES</span>
+                    <div class="text-secondary small leading-relaxed" style="white-space: pre-line;">{{ lesson.content }}</div>
+                </div>
+                {% endif %}
+
+                {% if lesson.code_examples %}
+                <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+                    <span class="text-white-50 small fw-bold d-block mb-2">CODE EXAMPLES</span>
+                    {% for example in lesson.code_examples %}
+                    <div class="mb-3">
+                        <div class="text-white small fw-semibold">{{ example.title }}</div>
+                        <pre class="bg-dark text-info p-3 rounded small mb-1"><code>{{ example.code }}</code></pre>
+                        {% if example.output %}
+                        <div class="text-muted small">Expected output: <code>{{ example.output }}</code></div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if lesson.exercises %}
+                <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+                    <span class="text-white-50 small fw-bold d-block mb-2">PRACTICAL EXERCISES</span>
+                    <ol class="text-secondary small mb-0">
+                        {% for exercise in lesson.exercises %}
+                        <li class="mb-2">{{ exercise.prompt }}</li>
+                        {% endfor %}
+                    </ol>
+                </div>
+                {% endif %}
+
+                {% if lesson.downloadable_material %}
+                <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+                    <span class="text-white-50 small fw-bold d-block mb-2">DOWNLOADABLE LAB RESOURCES</span>
+                    <a href="{{ lesson.downloadable_material.url }}" class="btn btn-sm btn-outline-glow" download>
+                        <i class="bi bi-download me-1"></i> Download Lecture Materials
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar: Course Syllabus & Navigation -->
+        <div class="col-lg-4">
+            <div class="glass-card p-4" style="max-height: 750px; overflow-y: auto;">
+                <h5 class="text-white fw-bold mb-3">Course Curriculum</h5>
+                <div class="accordion accordion-flush" id="playerSidebarAccordion">
+                    {% for mod in modules %}
+                    <div class="accordion-item glass-card mb-2 border border-secondary border-opacity-25">
+                        <h2 class="accordion-header" id="headingSide{{ mod.id }}">
+                            <button class="accordion-button {% if mod.id != lesson.module.id %}collapsed{% endif %} bg-transparent text-white fw-semibold small py-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSide{{ mod.id }}">
+                                <span>Module {{ mod.order }}: {{ mod.title }}</span>
+                            </button>
+                        </h2>
+                        <div id="collapseSide{{ mod.id }}" class="accordion-collapse collapse {% if mod.id == lesson.module.id %}show{% endif %}" data-bs-parent="#playerSidebarAccordion">
+                            <div class="accordion-body p-2">
+                                <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+                                    {% for l in mod.lessons.all %}
+                                    <li>
+                                        <a href="{% url 'videos:player' course_slug=course.slug lesson_slug=l.slug %}" 
+                                           class="p-2 rounded text-decoration-none d-flex justify-content-between align-items-center small {% if l.id == lesson.id %}bg-primary bg-opacity-25 text-white border border-primary border-opacity-50{% else %}bg-dark bg-opacity-40 text-secondary hover-white{% endif %}">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <i class="bi {% if l.id == lesson.id %}bi-play-circle-fill text-danger{% else %}bi-play-circle{% endif %}"></i>
+                                                <span class="{% if l.id == lesson.id %}text-white fw-semibold{% endif %}">{{ l.title }}</span>
+                                            </div>
+                                            <span class="text-muted" style="font-size: 0.75rem;">{{ l.formatted_duration }}</span>
+                                        </a>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const lessonId = {{ lesson.id }};
+    const statusBadge = document.getElementById('lessonStatusBadge');
+    const markCompletedBtn = document.getElementById('markCompletedBtn');
+    const isYoutube = {{ is_youtube|yesno:"true,false" }};
+    const btnCopyStudentApiKey = document.getElementById('btnCopyStudentApiKey');
+    const studentApiKeyDisplay = document.getElementById('studentApiKeyDisplay');
+
+    // Copy API Key handler
+    if (btnCopyStudentApiKey && studentApiKeyDisplay) {
+        btnCopyStudentApiKey.addEventListener('click', () => {
+            navigator.clipboard.writeText(studentApiKeyDisplay.textContent.trim());
+            btnCopyStudentApiKey.innerHTML = '<i class="bi bi-check-lg me-1"></i> Copied!';
+            setTimeout(() => {
+                btnCopyStudentApiKey.innerHTML = '<i class="bi bi-clipboard me-1"></i> Copy API Key';
+            }, 2000);
+        });
+    }
+
+    // Sync progress helper
+    async function syncProgress(isCompletedOverride = false, currentTimeSec = 0, durationSec = 1800) {
+        try {
+            const resp = await fetch('/videos/api/progress/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({
+                    lesson_id: lessonId,
+                    current_time: isCompletedOverride ? durationSec : currentTimeSec,
+                    duration: durationSec,
+                    is_completed: isCompletedOverride
+                })
+            });
+            const data = await resp.json();
+            if (data.is_completed) {
+                statusBadge.className = 'badge bg-success';
+                statusBadge.innerHTML = '<i class="bi bi-check-circle me-1"></i> Completed';
+            }
+        } catch (err) {
+            console.error('Progress sync error', err);
+        }
+    }
+
+    // Manual completion button
+    markCompletedBtn.addEventListener('click', () => {
+        syncProgress(true, 1800, 1800);
+    });
+
+    // 1. YouTube Player Integration
+    if (isYoutube) {
+        // Ensure iframe origin matches current window origin to prevent Error 153
+        const ytIframe = document.getElementById('youtubeIframePlayer');
+        if (ytIframe && ytIframe.src) {
+            try {
+                const u = new URL(ytIframe.src);
+                if (!u.searchParams.has('origin') || u.searchParams.get('origin') !== window.location.origin) {
+                    u.searchParams.set('origin', window.location.origin);
+                    u.searchParams.set('enablejsapi', '1');
+                    u.searchParams.set('widget_referrer', window.location.href);
+                    ytIframe.src = u.toString();
+                }
+            } catch (err) {
+                console.warn('IFrame URL adjustment notice:', err);
+            }
+        }
+
+        // Load YouTube IFrame API script
+        const tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        const firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        let ytPlayer;
+
+        function initYouTubePlayer() {
+            if (typeof YT !== 'undefined' && YT.Player) {
+                try {
+                    ytPlayer = new YT.Player('youtubeIframePlayer', {
+                        events: {
+                            'onStateChange': onPlayerStateChange,
+                            'onError': onPlayerError
+                        }
+                    });
+                } catch (e) {
+                    console.warn('YT.Player initialization warning:', e);
+                }
+            }
+        }
+
+        if (window.YT && window.YT.Player) {
+            initYouTubePlayer();
+        } else {
+            window.onYouTubeIframeAPIReady = initYouTubePlayer;
+        }
+
+        let fallbackAttempted = false;
+        function onPlayerError(event) {
+            console.warn('YouTube Player error code:', event.data);
+            const ytFrame = document.getElementById('youtubeIframePlayer');
+            if (!fallbackAttempted && ytFrame) {
+                fallbackAttempted = true;
+                ytFrame.src = "https://www.youtube-nocookie.com/embed/{{ youtube_video_id }}?rel=0&modestbranding=1";
+                return;
+            }
+            const errBanner = document.getElementById('ytErrorBanner');
+            if (errBanner) {
+                errBanner.classList.remove('d-none');
+            }
+        }
+
+        function onPlayerStateChange(event) {
+            // YT.PlayerState.ENDED = 0
+            if (event.data === 0) {
+                const dur = Math.floor(ytPlayer.getDuration() || 1800);
+                syncProgress(true, dur, dur);
+            }
+            // YT.PlayerState.PLAYING = 1
+            else if (event.data === 1) {
+                const cur = Math.floor(ytPlayer.getCurrentTime() || 0);
+                const dur = Math.floor(ytPlayer.getDuration() || 1800);
+                syncProgress(false, cur, dur);
+            }
+        }
+
+        // Interval ping while viewing
+        setInterval(() => {
+            if (ytPlayer && typeof ytPlayer.getPlayerState === 'function' && ytPlayer.getPlayerState() === 1) {
+                const cur = Math.floor(ytPlayer.getCurrentTime() || 0);
+                const dur = Math.floor(ytPlayer.getDuration() || 1800);
+                syncProgress(false, cur, dur);
+            }
+        }, 15000);
+
+    } else {
+        // 2. HTML5 Video Player Integration
+        const video = document.getElementById('lmsVideoPlayer');
+        if (video) {
+            const savedPosition = {{ progress.last_playback_position|default:0 }};
+            if (savedPosition > 0) {
+                video.currentTime = savedPosition;
+            }
+
+            document.querySelectorAll('.speed-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    video.playbackRate = parseFloat(btn.dataset.speed);
+                });
+            });
+
+            let lastRecordedTime = 0;
+            video.addEventListener('timeupdate', () => {
+                const cur = Math.floor(video.currentTime);
+                if (cur - lastRecordedTime >= 5) {
+                    lastRecordedTime = cur;
+                    syncProgress(false, cur, Math.floor(video.duration || 1800));
+                }
+            });
+
+            video.addEventListener('ended', () => {
+                syncProgress(true, Math.floor(video.duration || 1800), Math.floor(video.duration || 1800));
+            });
+        }
+    }
+});
+</script>
+{% endblock %}

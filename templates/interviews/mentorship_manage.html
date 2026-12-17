@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Manage Mentorship Availability &amp; Sessions | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary mb-1">TRAINER MENTORSHIP SCHEDULER</span>
+            <h2 class="text-white fw-bold mb-0">1-on-1 Availability &amp; Session Feedback</h2>
+        </div>
+        <a href="{% url 'interviews:mentorship_hub' %}" class="btn btn-outline-glow btn-sm">Student Booking View</a>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Publish Mentorship Availability Slot</h5>
+                <form method="post" class="row g-2 small">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_slot">
+                    <div class="col-12">
+                        <label class="form-label text-white-50">Focus / Slot Title *</label>
+                        <input type="text" name="topic_focus" class="form-control bg-dark text-white border-secondary" value="1-on-1 Career, Resume &amp; Interview Coaching" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50">Date *</label>
+                        <input type="date" name="slot_date" class="form-control bg-dark text-white border-secondary" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50">Start Time *</label>
+                        <input type="time" name="start_time" class="form-control bg-dark text-white border-secondary" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-white-50">Duration (mins)</label>
+                        <input type="number" name="duration_minutes" value="30" class="form-control bg-dark text-white border-secondary">
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label text-white-50">Meeting Link</label>
+                        <input type="url" name="meeting_link" class="form-control bg-dark text-white border-secondary" placeholder="https://meet.google.com/...">
+                    </div>
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-primary-glow btn-sm px-4">Publish Slot</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Published Slots</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle small mb-0">
+                        <thead>
+                            <tr class="text-muted"><th>FOCUS</th><th>DATE &amp; TIME</th><th>STATUS</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for s in slots %}
+                            <tr>
+                                <td class="text-white">{{ s.topic_focus }}</td>
+                                <td>{{ s.slot_date }} {{ s.start_time }} ({{ s.duration_minutes }}m)</td>
+                                <td>{% if s.is_booked %}<span class="badge bg-info text-dark">Booked</span>{% else %}<span class="badge bg-success">Available</span>{% endif %}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted py-3">No mentorship slots added yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card p-4">
+        <h5 class="text-white fw-bold mb-3">Student Mentorship Requests</h5>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle small mb-0">
+                <thead>
+                    <tr class="text-muted"><th>STUDENT</th><th>TOPIC &amp; NOTES</th><th>STATUS</th><th>UPDATE &amp; FEEDBACK</th></tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings %}
+                    <tr>
+                        <td class="text-white fw-semibold">{{ b.student.email }}</td>
+                        <td><strong class="text-info">{{ b.get_topic_display }}</strong><div class="text-muted">{{ b.student_notes|default:"—" }}</div></td>
+                        <td><span class="badge bg-primary">{{ b.get_status_display }}</span></td>
+                        <td>
+                            <form method="post" class="d-flex flex-wrap gap-1 align-items-center">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="update_booking">
+                                <input type="hidden" name="booking_id" value="{{ b.id }}">
+                                <select name="status" class="form-select form-select-sm bg-dark text-white border-secondary" style="max-width: 140px;">
+                                    {% for code, label in statuses %}<option value="{{ code }}" {% if b.status == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                                </select>
+                                <input type="text" name="trainer_feedback" value="{{ b.trainer_feedback }}" placeholder="Feedback & action items" class="form-control form-control-sm bg-dark text-white border-secondary" style="max-width: 210px;">
+                                <button type="submit" class="btn btn-sm btn-outline-glow py-0 px-2">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-3">No bookings yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

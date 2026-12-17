@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.SkillCraftAI.appname",
+      "sha256_cert_fingerprints": [
+        "14:6D:E9:01:C3:5E:86:47:18:CD:5E:71:07:E6:DA:A2:87:97:D8:10:9A:98:85:90:0E:EB:BE:60:12:42:13:B0"
+      ]
+    }
+  }
+]

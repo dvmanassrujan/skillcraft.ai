@@ -1,0 +1,290 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Candidate Sign Up | {{ PLATFORM_NAME }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-input-group .input-group-text,
+    .auth-input-group .btn-outline-secondary {
+        background: rgba(14, 22, 38, 0.95);
+        border: 1px solid rgba(59, 130, 246, 0.25);
+        color: #94A3B8;
+        transition: all 0.2s ease;
+    }
+    .auth-input-group .btn-outline-secondary:hover {
+        background: rgba(59, 130, 246, 0.2);
+        color: #60A5FA;
+        border-color: #3B82F6;
+    }
+    .form-control-custom,
+    .form-select-custom {
+        background: rgba(7, 11, 20, 0.85) !important;
+        border: 1px solid rgba(59, 130, 246, 0.25) !important;
+        color: #F8FAFC !important;
+    }
+    .form-control-custom:focus,
+    .form-select-custom:focus {
+        background: rgba(7, 11, 20, 0.95) !important;
+        border-color: #3B82F6 !important;
+        box-shadow: 0 0 15px rgba(59, 130, 246, 0.3) !important;
+        color: #FFFFFF !important;
+    }
+    .badge-candidate-signup {
+        display: inline-block;
+        padding: 5px 14px;
+        border-radius: 50px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: rgba(59, 130, 246, 0.15);
+        color: #93C5FD;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        margin-bottom: 0.75rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="glass-card p-4 p-lg-5">
+
+                <!-- Header / Brand -->
+                <div class="text-center mb-4">
+                    <div class="badge-candidate-signup">
+                        <i class="bi bi-mortarboard-fill me-1"></i> Candidate Registration
+                    </div>
+                    <div class="p-2 rounded-3 bg-primary bg-opacity-25 border border-primary border-opacity-50 text-primary d-inline-block mb-2">
+                        <i class="bi bi-person-plus-fill fs-4"></i>
+                    </div>
+                    <h2 class="text-white fw-bold">Candidate Sign Up</h2>
+                    <p class="text-secondary small">
+                        Create your student account to access enrolled courses, masterclasses, and AI tools.
+                    </p>
+                </div>
+
+                <!-- Django Messages Display -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'warning' %}alert-warning{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %} alert-dismissible fade show mb-4" role="alert">
+                            <div class="d-flex align-items-center">
+                                <i class="bi {% if message.tags == 'error' %}bi-exclamation-triangle-fill{% elif message.tags == 'warning' %}bi-exclamation-circle-fill{% elif message.tags == 'success' %}bi-check-circle-fill{% else %}bi-info-circle-fill{% endif %} me-2 fs-5"></i>
+                                <span>{{ message }}</span>
+                            </div>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Non-field Form Errors -->
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger mb-4" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <div><i class="bi bi-exclamation-circle-fill me-2"></i>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'accounts:register' %}" id="candidateRegistrationForm" novalidate autocomplete="on">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <!-- First Name -->
+                        <div class="col-md-6">
+                            <label for="firstName" class="form-label text-white-50 small">First Name <span class="text-danger">*</span></label>
+                            <input 
+                                type="text" 
+                                name="first_name" 
+                                id="firstName" 
+                                class="form-control form-control-custom" 
+                                placeholder="Alex" 
+                                value="{{ form.first_name.value|default:'' }}" 
+                                autocomplete="given-name" 
+                                required
+                            >
+                            {% if form.first_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.first_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Last Name -->
+                        <div class="col-md-6">
+                            <label for="lastName" class="form-label text-white-50 small">Last Name <span class="text-danger">*</span></label>
+                            <input 
+                                type="text" 
+                                name="last_name" 
+                                id="lastName" 
+                                class="form-control form-control-custom" 
+                                placeholder="Chen" 
+                                value="{{ form.last_name.value|default:'' }}" 
+                                autocomplete="family-name" 
+                                required
+                            >
+                            {% if form.last_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.last_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Target Career Role -->
+                        <div class="col-12">
+                            <label for="targetJobRole" class="form-label text-white-50 small">Target Career Role</label>
+                            <select name="target_job_role" id="targetJobRole" class="form-select form-select-custom">
+                                <option value="AI Software Engineer" {% if form.target_job_role.value == 'AI Software Engineer' or not form.target_job_role.value %}selected{% endif %}>AI Software Engineer</option>
+                                <option value="Full-Stack Engineer" {% if form.target_job_role.value == 'Full-Stack Engineer' %}selected{% endif %}>Full-Stack Engineer</option>
+                                <option value="Machine Learning Specialist" {% if form.target_job_role.value == 'Machine Learning Specialist' %}selected{% endif %}>Machine Learning Specialist</option>
+                                <option value="Cloud & DevOps Architect" {% if form.target_job_role.value == 'Cloud & DevOps Architect' %}selected{% endif %}>Cloud & DevOps Architect</option>
+                                <option value="Data Scientist & AI Researcher" {% if form.target_job_role.value == 'Data Scientist & AI Researcher' %}selected{% endif %}>Data Scientist & AI Researcher</option>
+                            </select>
+                        </div>
+
+                        <!-- Email Address -->
+                        <div class="col-12">
+                            <label for="email" class="form-label text-white-50 small">Email Address <span class="text-danger">*</span></label>
+                            <div class="input-group auth-input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                                <input 
+                                    type="email" 
+                                    name="email" 
+                                    id="email" 
+                                    class="form-control form-control-custom" 
+                                    placeholder="alex.chen@example.com" 
+                                    value="{{ form.email.value|default:'' }}" 
+                                    autocomplete="username email" 
+                                    required
+                                >
+                            </div>
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Mobile Phone Number (Optional Contact Field) -->
+                        <div class="col-12">
+                            <label for="phoneNumber" class="form-label text-white-50 small">Mobile Phone Number <span class="text-secondary">(Optional)</span></label>
+                            <div class="input-group auth-input-group">
+                                <span class="input-group-text"><i class="bi bi-telephone-fill"></i></span>
+                                <input 
+                                    type="tel" 
+                                    name="phone_number" 
+                                    id="phoneNumber" 
+                                    class="form-control form-control-custom" 
+                                    placeholder="+91 9876543210 or +1 650-555-1234" 
+                                    value="{{ form.phone_number.value|default:'' }}" 
+                                    autocomplete="tel"
+                                >
+                            </div>
+                            {% if form.phone_number.errors %}
+                                <div class="text-danger small mt-1">{{ form.phone_number.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Password -->
+                        <div class="col-md-6">
+                            <label for="password" class="form-label text-white-50 small">Password <span class="text-danger">*</span></label>
+                            <div class="input-group auth-input-group">
+                                <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                                <input 
+                                    type="password" 
+                                    name="password" 
+                                    id="password" 
+                                    class="form-control form-control-custom" 
+                                    placeholder="Min 6 characters" 
+                                    autocomplete="new-password" 
+                                    required
+                                >
+                                <button class="btn btn-outline-secondary" type="button" id="togglePasswordBtn" title="Toggle password visibility">
+                                    <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                                </button>
+                            </div>
+                            {% if form.password.errors %}
+                                <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="col-md-6">
+                            <label for="confirmPassword" class="form-label text-white-50 small">Confirm Password <span class="text-danger">*</span></label>
+                            <div class="input-group auth-input-group">
+                                <span class="input-group-text"><i class="bi bi-shield-lock-fill"></i></span>
+                                <input 
+                                    type="password" 
+                                    name="confirm_password" 
+                                    id="confirmPassword" 
+                                    class="form-control form-control-custom" 
+                                    placeholder="Repeat password" 
+                                    autocomplete="new-password" 
+                                    required
+                                >
+                                <button class="btn btn-outline-secondary" type="button" id="toggleConfirmPasswordBtn" title="Toggle password visibility">
+                                    <i class="bi bi-eye" id="toggleConfirmPasswordIcon"></i>
+                                </button>
+                            </div>
+                            {% if form.confirm_password.errors %}
+                                <div class="text-danger small mt-1">{{ form.confirm_password.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <button id="btnRegisterSubmit" type="submit" class="btn btn-primary-glow w-100 py-3 fw-bold">
+                                <i class="bi bi-rocket-takeoff-fill me-2"></i>Create Account & Access Dashboard
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="border-top border-secondary border-opacity-25 mt-4 pt-3 text-center text-secondary small">
+                    Already have an account? <a href="{% url 'accounts:login' %}" class="text-primary text-decoration-none fw-semibold">Sign In</a>
+                    <div class="mt-2">
+                        Are you an instructor? <a href="{% url 'accounts:trainer_login' %}" class="text-info text-decoration-none fw-medium">Trainer Portal Login</a>
+                    </div>
+                    {% if WHATSAPP_CLICK_TO_CHAT_ENABLED and WHATSAPP_ADMISSION_LINK %}
+                    <div class="mt-2">
+                        Need help with registration?
+                        <a href="{{ WHATSAPP_ADMISSION_LINK }}" target="_blank" rel="noopener noreferrer" class="text-success text-decoration-none fw-semibold">
+                            <i class="bi bi-whatsapp me-1"></i>WhatsApp Admission Help
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Password visibility toggles
+        const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+        const passwordInput = document.getElementById('password');
+        const togglePasswordIcon = document.getElementById('togglePasswordIcon');
+
+        const toggleConfirmPasswordBtn = document.getElementById('toggleConfirmPasswordBtn');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+        const toggleConfirmPasswordIcon = document.getElementById('toggleConfirmPasswordIcon');
+
+        if (togglePasswordBtn && passwordInput && togglePasswordIcon) {
+            togglePasswordBtn.addEventListener('click', function() {
+                const isPassword = passwordInput.type === 'password';
+                passwordInput.type = isPassword ? 'text' : 'password';
+                togglePasswordIcon.classList.toggle('bi-eye', !isPassword);
+                togglePasswordIcon.classList.toggle('bi-eye-slash', isPassword);
+            });
+        }
+
+        if (toggleConfirmPasswordBtn && confirmPasswordInput && toggleConfirmPasswordIcon) {
+            toggleConfirmPasswordBtn.addEventListener('click', function() {
+                const isPassword = confirmPasswordInput.type === 'password';
+                confirmPasswordInput.type = isPassword ? 'text' : 'password';
+                toggleConfirmPasswordIcon.classList.toggle('bi-eye', !isPassword);
+                toggleConfirmPasswordIcon.classList.toggle('bi-eye-slash', isPassword);
+            });
+        }
+    });
+</script>
+{% endblock %}

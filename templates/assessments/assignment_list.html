@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Assignments | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="badge bg-success bg-opacity-25 text-success mb-1">HANDS-ON ASSIGNMENTS &amp; LABS</span>
+            <h2 class="text-white fw-bold mb-0">Course Assignments &amp; Labs</h2>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'assessments:project_list' %}" class="btn btn-outline-glow btn-sm">
+                <i class="bi bi-kanban me-1 text-info"></i> Practical Projects
+            </a>
+            {% if is_trainer %}
+            <a href="{% url 'assessments:create_assignment' %}" class="btn btn-primary-glow btn-sm">
+                <i class="bi bi-plus-circle me-1"></i> Create Assignment
+            </a>
+            {% endif %}
+            <a href="{% url 'accounts:student_dashboard' %}" class="btn btn-dark border-secondary text-white btn-sm">Dashboard</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for row in assignment_rows %}
+        {% with assignment=row.assignment sub=row.submission %}
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-primary bg-opacity-20 text-primary">{{ assignment.course.title }}</span>
+                    <div class="d-flex gap-1">
+                        <span class="badge bg-secondary">{{ assignment.max_marks }} Marks</span>
+                        {% if sub %}
+                            {% if sub.resubmission_requested %}
+                            <span class="badge bg-warning text-dark">Resubmission Requested</span>
+                            {% elif sub.is_graded %}
+                            <span class="badge bg-success">Graded: {{ sub.marks_obtained }}/{{ assignment.max_marks }}</span>
+                            {% else %}
+                            <span class="badge bg-info text-dark">Submitted</span>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+                <h5 class="text-white fw-bold mb-2">{{ assignment.title }}</h5>
+                <p class="text-secondary small mb-3 flex-grow-1">{{ assignment.instructions|truncatewords:25 }}</p>
+                <div class="d-flex justify-content-between align-items-center border-top border-secondary border-opacity-25 pt-2">
+                    <span class="text-muted small">Due: {{ assignment.due_date|default:"Self-Paced" }}</span>
+                    <div class="d-flex gap-2">
+                        {% if is_trainer %}
+                        <a href="{% url 'assessments:edit_assignment' assignment_id=assignment.id %}" class="btn btn-dark border-secondary text-white btn-sm">Edit</a>
+                        {% endif %}
+                        <a href="{% url 'assessments:assignment_detail' assignment_id=assignment.id %}" class="btn btn-primary-glow btn-sm">
+                            {% if is_trainer %}View &amp; Review{% else %}View &amp; Submit Lab{% endif %}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endwith %}
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <p class="text-muted">No assignments found for your enrolled programs.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

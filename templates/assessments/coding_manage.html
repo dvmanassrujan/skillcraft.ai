@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Manage Problems: {{ assessment.title }} | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-info bg-opacity-25 text-info mb-1">{{ assessment.course.title }}</span>
+            <h2 class="text-white fw-bold mb-0">{{ assessment.title }}</h2>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'assessments:take_coding_assessment' assessment_id=assessment.id %}" class="btn btn-primary-glow btn-sm">Preview Assessment</a>
+            <a href="{% url 'assessments:coding_list' %}" class="btn btn-outline-glow btn-sm">Back to Coding Labs</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Add Coding / SQL / Debugging Problem</h5>
+                <form method="post" class="row g-2 small">
+                    {% csrf_token %}
+                    <div class="col-md-8">
+                        <label class="form-label text-white-50">Problem Type</label>
+                        <select name="problem_type" class="form-select bg-dark text-white border-secondary">
+                            {% for code, label in problem_types %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-white-50">Marks</label>
+                        <input type="number" name="marks" value="20" min="1" class="form-control bg-dark text-white border-secondary">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-white-50">Problem Title *</label>
+                        <input type="text" name="title" class="form-control bg-dark text-white border-secondary" required placeholder="e.g. Reverse Words in String">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-white-50">Prompt / Question *</label>
+                        <textarea name="prompt" rows="3" class="form-control bg-dark text-white border-secondary" required></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-white-50">Starter Code (Optional)</label>
+                        <textarea name="starter_code" rows="3" class="form-control bg-dark text-success border-secondary font-monospace"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-white-50">Test Cases JSON (Optional for Python/SQL auto-grading)</label>
+                        <textarea name="test_cases_json" rows="3" class="form-control bg-dark text-info border-secondary font-monospace" placeholder='[{"label": "Test 1", "assert": "solve(2,3) == 5"}]'></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50">MCQ Options (Pipe-separated A|B|C|D)</label>
+                        <input type="text" name="options_text" class="form-control bg-dark text-white border-secondary">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50">Expected Output / MCQ Answer</label>
+                        <input type="text" name="expected_output" class="form-control bg-dark text-white border-secondary">
+                    </div>
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-primary-glow px-4">Add Problem</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Problems in Assessment ({{ problems.count }})</h5>
+                <div class="d-flex flex-column gap-2 small">
+                    {% for p in problems %}
+                    <div class="p-3 rounded bg-dark border border-secondary border-opacity-25">
+                        <div class="d-flex justify-content-between">
+                            <strong class="text-white">{{ p.order }}. {{ p.title }}</strong>
+                            <span class="badge bg-primary bg-opacity-25 text-primary">{{ p.get_problem_type_display }} ({{ p.marks }}m)</span>
+                        </div>
+                        <div class="text-secondary mt-1">{{ p.prompt|truncatewords:22 }}</div>
+                        <div class="text-muted mt-1">Test Cases: {{ p.test_cases|length }}</div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted mb-0">No problems added yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

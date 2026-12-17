@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Privacy Policy | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 800px;">
+    <div class="glass-card p-4 p-lg-5">
+        <h1 class="text-white fw-bold mb-4">Privacy Policy</h1>
+        <p class="text-secondary small">Last Updated: November 2026</p>
+        <hr class="border-secondary border-opacity-25 my-4">
+        
+        <h5 class="text-white fw-semibold">1. Data Collection & Usage</h5>
+        <p class="text-secondary small">We collect account credentials, profile details, payment confirmations, assessment submissions, and learning analytics strictly to deliver personalized educational services.</p>
+
+        <h5 class="text-white fw-semibold">2. Payment & Financial Data</h5>
+        <p class="text-secondary small">All payments are encrypted and processed through Razorpay. We do not store raw credit card numbers or banking passwords on our servers.</p>
+
+        <h5 class="text-white fw-semibold">3. Video & Intellectual Property</h5>
+        <p class="text-secondary small">Recorded class videos streamed via our Cloudflare R2 / S3 architecture are protected by short-lived signed URLs and remain the exclusive intellectual property of the academy.</p>
+
+        <h5 class="text-white fw-semibold">4. AI Interaction Privacy</h5>
+        <p class="text-secondary small">Student queries to our AI Mentor and AI Interviewer are processed securely and isolated to prevent cross-account data leaks.</p>
+    </div>
+</div>
+{% endblock %}

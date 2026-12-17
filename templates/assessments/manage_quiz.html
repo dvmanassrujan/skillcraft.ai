@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Manage Exam Questions | {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary mb-1">EXAM BUILDER</span>
+            <h2 class="text-white fw-bold mb-0">{{ quiz.title }} ({{ quiz.course.title }})</h2>
+            <div class="text-secondary small">Duration: {{ quiz.time_limit_minutes }} mins &bull; Pass: {{ quiz.pass_percentage }}% &bull; {{ questions.count }} Question(s)</div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'assessments:quiz_attempt' quiz_id=quiz.id %}" class="btn btn-outline-info btn-sm">Preview Exam</a>
+            <a href="{% url 'assessments:quiz_list' %}" class="btn btn-outline-glow btn-sm">All Exams &amp; Quizzes</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Add Question Form -->
+        <div class="col-lg-5">
+            <div class="glass-card p-4 mb-4">
+                <h5 class="text-white fw-bold mb-3">+ Add MCQ Question</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_question">
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">Question Text *</label>
+                        {{ q_form.question_text }}
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6"><label class="form-label text-white-50 small">Option A *</label>{{ q_form.option_a }}</div>
+                        <div class="col-6"><label class="form-label text-white-50 small">Option B *</label>{{ q_form.option_b }}</div>
+                        <div class="col-6"><label class="form-label text-white-50 small">Option C *</label>{{ q_form.option_c }}</div>
+                        <div class="col-6"><label class="form-label text-white-50 small">Option D *</label>{{ q_form.option_d }}</div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-4"><label class="form-label text-white-50 small">Correct</label>{{ q_form.correct_option }}</div>
+                        <div class="col-4"><label class="form-label text-white-50 small">Marks</label>{{ q_form.marks }}</div>
+                        <div class="col-4"><label class="form-label text-white-50 small">Order</label>{{ q_form.order }}</div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">Topic Tag</label>
+                        {{ q_form.topic_tag }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">Post-Exam Explanation</label>
+                        {{ q_form.explanation }}
+                    </div>
+                    <button type="submit" class="btn btn-primary-glow w-100">Add Question to Exam</button>
+                </form>
+            </div>
+
+            <!-- Quick Exam Settings -->
+            <div class="glass-card p-4">
+                <h6 class="text-white fw-bold mb-3">Exam Timing &amp; Pass Settings</h6>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_quiz">
+                    <div class="mb-2"><label class="form-label text-white-50 small">Course</label>{{ quiz_form.course }}</div>
+                    <div class="mb-2"><label class="form-label text-white-50 small">Title</label>{{ quiz_form.title }}</div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6"><label class="form-label text-white-50 small">Time (mins)</label>{{ quiz_form.time_limit_minutes }}</div>
+                        <div class="col-6"><label class="form-label text-white-50 small">Pass (%)</label>{{ quiz_form.pass_percentage }}</div>
+                    </div>
+                    <button type="submit" class="btn btn-outline-info btn-sm w-100">Update Settings</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Existing Questions List -->
+        <div class="col-lg-7">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Exam Question Bank ({{ questions.count }})</h5>
+                {% for q in questions %}
+                <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 mb-3 small">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <span class="text-primary fw-bold">Q{{ q.order }}. {{ q.question_text }}</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-success">Ans: {{ q.correct_option }}</span>
+                            <span class="badge bg-secondary">{{ q.marks }}m</span>
+                            <form method="post" class="d-inline" onsubmit="return confirm('Remove this question?');">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete_question">
+                                <input type="hidden" name="question_id" value="{{ q.id }}">
+                                <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2" style="font-size: 0.72rem;"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="row g-1 text-secondary">
+                        <div class="col-6">A) {{ q.option_a }}</div>
+                        <div class="col-6">B) {{ q.option_b }}</div>
+                        <div class="col-6">C) {{ q.option_c }}</div>
+                        <div class="col-6">D) {{ q.option_d }}</div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted small mb-0">No questions added yet. Add MCQ questions on the left.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

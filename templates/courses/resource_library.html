@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Digital Notes & Resource Library" %} | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-30 px-3 py-2 mb-2">
+                <i class="bi bi-file-earmark-richtext me-1"></i> STUDY MATERIALS
+            </span>
+            <h1 class="h2 fw-extrabold text-white mb-1">{% trans "Digital Notes & Resource Library" %}</h1>
+            <p class="text-secondary mb-0">Download lesson notes, PDF handouts, programming guides, and assignment reference packs across your courses.</p>
+        </div>
+        <a href="{% url 'core:dashboard_router' %}" class="btn btn-outline-glow btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> {% trans "Dashboard" %}
+        </a>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="glass-card p-3 mb-4 border border-secondary border-opacity-25">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <input type="text" name="q" value="{{ search_q }}" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Search notes, topics, or course title...">
+            </div>
+            <div class="col-md-4">
+                <select name="course" class="form-select form-select-sm bg-dark text-white border-secondary">
+                    <option value="">All Accessible Courses</option>
+                    {% for c in authorized_courses %}
+                    <option value="{{ c.id }}" {% if selected_course_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary-glow btn-sm flex-grow-1">Search Library</button>
+                <a href="{% url 'courses:resource_library' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Lesson PDFs & Notes -->
+    <div class="glass-card p-4 mb-4 border border-info border-opacity-25">
+        <h5 class="text-white fw-bold mb-3"><i class="bi bi-journal-text text-info me-2"></i>Lesson Notes &amp; Course Handouts ({{ lesson_resources.count }})</h5>
+        <div class="row g-3">
+            {% for les in lesson_resources %}
+            <div class="col-md-6 col-lg-4">
+                <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                        <span class="badge bg-primary bg-opacity-25 text-primary">{{ les.module.course.title|truncatechars:28 }}</span>
+                        {% if les.is_free_preview %}
+                        <span class="badge bg-info bg-opacity-25 text-info">Free Preview</span>
+                        {% endif %}
+                    </div>
+                    <h6 class="text-white fw-bold mb-1">{{ les.title }}</h6>
+                    <div class="text-muted small mb-2">Module {{ les.module.order }}: {{ les.module.title }}</div>
+                    {% if les.description %}
+                    <p class="text-secondary small mb-3 flex-grow-1">{{ les.description|truncatewords:18 }}</p>
+                    {% endif %}
+                    <div class="d-flex gap-2 mt-auto pt-2 border-top border-secondary border-opacity-25">
+                        <a href="{{ les.downloadable_material.url }}" class="btn btn-sm btn-primary-glow flex-grow-1" download>
+                            <i class="bi bi-download me-1"></i> Download Resource
+                        </a>
+                        <a href="{% url 'videos:player' course_slug=les.module.course.slug lesson_slug=les.slug %}" class="btn btn-sm btn-outline-light">
+                            Watch
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center text-secondary py-4">
+                No downloadable lesson materials match your filter yet. Enrolled courses with uploaded notes will appear here automatically.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Assignment Reference Files -->
+    <div class="glass-card p-4 border border-warning border-opacity-25">
+        <h5 class="text-white fw-bold mb-3"><i class="bi bi-folder2-open text-warning me-2"></i>Assignment Reference Kits ({{ assignment_resources.count }})</h5>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle small mb-0">
+                <thead>
+                    <tr class="text-secondary">
+                        <th>Course</th>
+                        <th>Assignment</th>
+                        <th>Max Marks</th>
+                        <th class="text-end">Reference Material</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for asm in assignment_resources %}
+                    <tr>
+                        <td><span class="badge bg-secondary">{{ asm.course.title }}</span></td>
+                        <td class="text-white fw-semibold">{{ asm.title }}</td>
+                        <td>{{ asm.max_marks }}</td>
+                        <td class="text-end">
+                            <a href="{{ asm.reference_file.url }}" class="btn btn-sm btn-outline-warning py-0 px-2" download>
+                                <i class="bi bi-download me-1"></i> Download Kit
+                            </a>
+                            <a href="{% url 'assessments:assignment_detail' assignment_id=asm.id %}" class="btn btn-sm btn-outline-light py-0 px-2 ms-1">Open</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center text-secondary py-3">No assignment reference files available for the selected filter.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

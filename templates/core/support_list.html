@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Student Support Tickets | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="badge bg-info bg-opacity-25 text-info mb-1">HELP DESK &amp; SUPPORT</span>
+            <h2 class="text-white fw-bold mb-0">{% if is_staff_role %}Platform Support Queue{% else %}My Support Tickets{% endif %}</h2>
+        </div>
+        <form method="get" class="d-flex gap-2">
+            <select name="status" class="form-select form-select-sm bg-dark text-white border-secondary" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                {% for code, label in statuses %}
+                <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <select name="category" class="form-select form-select-sm bg-dark text-white border-secondary" onchange="this.form.submit()">
+                <option value="">All Categories</option>
+                {% for code, label in categories %}
+                <option value="{{ code }}" {% if selected_category == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3"><i class="bi bi-life-preserver text-primary me-2"></i>Raise a Support Ticket</h5>
+                <form method="post" enctype="multipart/form-data" class="row g-2 small">
+                    {% csrf_token %}
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50">Category *</label>
+                        <select name="category" class="form-select bg-dark text-white border-secondary">
+                            {% for code, label in categories %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50">Priority</label>
+                        <select name="priority" class="form-select bg-dark text-white border-secondary">
+                            {% for code, label in priorities %}<option value="{{ code }}" {% if code == 'MEDIUM' %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-white-50">Related Course (Optional)</label>
+                        <select name="course_id" class="form-select bg-dark text-white border-secondary">
+                            <option value="">General Platform Support</option>
+                            {% for c in courses %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-white-50">Subject *</label>
+                        <input type="text" name="subject" class="form-control bg-dark text-white border-secondary" required placeholder="Brief summary of the issue">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-white-50">Detailed Description *</label>
+                        <textarea name="description" rows="4" class="form-control bg-dark text-white border-secondary" required></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-white-50">Attachment (Screenshot / PDF, Optional)</label>
+                        <input type="file" name="attachment" class="form-control bg-dark text-white border-secondary">
+                    </div>
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-primary-glow px-4">Submit Support Ticket</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Tickets ({{ tickets|length }})</h5>
+                <div class="d-flex flex-column gap-3 small">
+                    {% for t in tickets %}
+                    <a href="{% url 'core:support_detail' ticket_id=t.ticket_id %}" class="text-decoration-none p-3 rounded bg-dark border border-secondary border-opacity-25 d-block">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-info font-monospace fw-bold">{{ t.ticket_id }}</span>
+                            <div>
+                                <span class="badge {% if t.priority == 'URGENT' or t.priority == 'HIGH' %}bg-danger{% elif t.priority == 'MEDIUM' %}bg-warning text-dark{% else %}bg-secondary{% endif %} me-1">{{ t.get_priority_display }}</span>
+                                <span class="badge {% if t.status == 'RESOLVED' or t.status == 'CLOSED' %}bg-success{% elif t.status == 'IN_PROGRESS' %}bg-info text-dark{% else %}bg-primary{% endif %}">{{ t.get_status_display }}</span>
+                            </div>
+                        </div>
+                        <div class="text-white fw-semibold">{{ t.subject }}</div>
+                        <div class="text-muted mt-1">{{ t.get_category_display }} • {% if is_staff_role %}{{ t.user.email }} • {% endif %}Updated {{ t.updated_at|date:"M d, Y h:i A" }}</div>
+                    </a>
+                    {% empty %}
+                    <p class="text-muted mb-0">No support tickets found.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

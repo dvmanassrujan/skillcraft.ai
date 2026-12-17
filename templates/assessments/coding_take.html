@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}{{ assessment.title }} | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 920px;">
+    <div class="glass-card p-4 mb-4 border border-warning border-opacity-30 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary mb-1">{{ assessment.course.title }}</span>
+            <h3 class="text-white fw-bold mb-0">{{ assessment.title }}</h3>
+            <p class="text-muted small mb-0">Isolated sandboxed execution enabled • Pass mark: {{ assessment.pass_percentage }}%</p>
+        </div>
+        <div class="p-3 rounded bg-dark border border-warning border-opacity-40 text-center">
+            <div class="text-muted small">TIME REMAINING</div>
+            <div id="countdownTimer" class="fs-4 fw-bold text-warning font-monospace">--:--</div>
+        </div>
+    </div>
+
+    <form method="post" id="codingAssessmentForm">
+        {% csrf_token %}
+        <input type="hidden" name="auto_submitted" id="autoSubmittedField" value="0">
+        {% for prob in problems %}
+        <div class="glass-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-info bg-opacity-25 text-info">{{ prob.get_problem_type_display }}</span>
+                <span class="badge bg-secondary">{{ prob.marks }} Marks</span>
+            </div>
+            <h5 class="text-white fw-bold mb-2">{{ forloop.counter }}. {{ prob.title }}</h5>
+            <p class="text-secondary small mb-3">{{ prob.prompt|linebreaks }}</p>
+
+            {% if prob.options %}
+            <div class="d-flex flex-column gap-2 small">
+                {% for opt in prob.options %}
+                <label class="p-2 rounded bg-dark border border-secondary border-opacity-25 text-white">
+                    <input type="radio" name="problem_{{ prob.id }}" value="{{ opt }}" class="form-check-input me-2"> {{ opt }}
+                </label>
+                {% endfor %}
+            </div>
+            {% elif prob.problem_type == 'OUTPUT_PREDICTION' %}
+            <input type="text" name="problem_{{ prob.id }}" class="form-control bg-dark text-white border-secondary font-monospace" placeholder="Enter exact predicted output...">
+            {% else %}
+            <div class="mb-2 d-flex justify-content-between align-items-center">
+                <span class="text-white-50 small">Solution Editor</span>
+                {% if prob.test_cases %}
+                <button type="button" class="btn btn-sm btn-outline-glow run-test-btn" data-problem-id="{{ prob.id }}">Run Test Cases</button>
+                {% endif %}
+            </div>
+            <textarea name="problem_{{ prob.id }}" id="editor_{{ prob.id }}" rows="7" class="form-control bg-dark text-success border-secondary font-monospace">{{ prob.starter_code }}</textarea>
+            <pre id="test_out_{{ prob.id }}" class="d-none mt-2 p-2 rounded bg-dark border border-info border-opacity-40 text-info small mb-0"></pre>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="glass-card p-4 text-center text-muted mb-4">No problems configured for this assessment yet.</div>
+        {% endfor %}
+
+        {% if problems %}
+        <div class="text-end">
+            <button type="submit" class="btn btn-primary-glow px-5 py-2">Submit Coding Assessment</button>
+        </div>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    let remaining = {{ remaining_seconds|default:1800 }};
+    const timerEl = document.getElementById('countdownTimer');
+    const form = document.getElementById('codingAssessmentForm');
+    const autoField = document.getElementById('autoSubmittedField');
+
+    function tick() {
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        timerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (remaining <= 0) {
+            autoField.value = '1';
+            form.submit();
+            return;
+        }
+        remaining -= 1;
+        setTimeout(tick, 1000);
+    }
+    tick();
+
+    document.querySelectorAll('.run-test-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const pid = btn.getAttribute('data-problem-id');
+            const editor = document.getElementById(`editor_${pid}`);
+            const outEl = document.getElementById(`test_out_${pid}`);
+            outEl.classList.remove('d-none');
+            outEl.textContent = 'Running in isolated sandbox...';
+            try {
+                const resp = await fetch(`/assessments/coding/run-test/${pid}/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                    body: JSON.stringify({ code: editor.value })
+                });
+                const data = await resp.json();
+                const ex = data.execution || {};
+                outEl.textContent = `Tests Passed: ${ex.passed || 0}/${ex.total || 0}\n${ex.output || data.message || ''}`;
+            } catch (e) {
+                outEl.textContent = 'Sandbox execution failed.';
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

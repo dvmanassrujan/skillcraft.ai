@@ -1,0 +1,1701 @@
+[
+  {
+    "number": 1,
+    "title": "PYTHON PROGRAMMING",
+    "objective": "Develop strong programming fundamentals and learn to build applications using Python, from basic programs to advanced software development.",
+    "modules": [
+      {
+        "number": 1,
+        "level": "Beginner",
+        "title": "Introduction to Python",
+        "topics": [
+          "Introduction to programming and Python",
+          "Features and applications of Python",
+          "Installing Python and setting up the development environment",
+          "Python interpreter and IDEs",
+          "Writing and executing the first Python program",
+          "Python syntax, indentation and comments"
+        ]
+      },
+      {
+        "number": 2,
+        "level": "Beginner",
+        "title": "Variables and Data Types",
+        "topics": [
+          "Variables and naming conventions",
+          "Keywords and identifiers",
+          "Integer, float, string and Boolean",
+          "Type conversion and type casting",
+          "Taking user input",
+          "Output formatting",
+          "Operators and expressions"
+        ]
+      },
+      {
+        "number": 3,
+        "level": "Beginner",
+        "title": "Conditional Statements",
+        "topics": [
+          "if statement",
+          "if-else statement",
+          "if-elif-else statement",
+          "Nested conditional statements",
+          "Logical and comparison operators",
+          "Conditional programming exercises"
+        ]
+      },
+      {
+        "number": 4,
+        "level": "Beginner",
+        "title": "Loops",
+        "topics": [
+          "Introduction to iteration",
+          "for loop and while loop",
+          "range() function",
+          "Nested loops",
+          "break, continue and pass",
+          "Pattern-programming exercises"
+        ]
+      },
+      {
+        "number": 5,
+        "level": "Beginner",
+        "title": "Functions",
+        "topics": [
+          "Defining and calling functions",
+          "Function parameters and arguments",
+          "Return statements",
+          "Default and keyword arguments",
+          "Positional and variable-length arguments",
+          "Scope of variables",
+          "Lambda functions",
+          "Introduction to recursion"
+        ]
+      },
+      {
+        "number": 6,
+        "level": "Intermediate",
+        "title": "Strings",
+        "topics": [
+          "String creation and indexing",
+          "String slicing",
+          "String methods",
+          "String formatting",
+          "String manipulation",
+          "String-based programming problems"
+        ]
+      },
+      {
+        "number": 7,
+        "level": "Intermediate",
+        "title": "Lists",
+        "topics": [
+          "Creating and accessing lists",
+          "Indexing and slicing",
+          "List methods",
+          "Adding, updating and deleting elements",
+          "List iteration",
+          "List comprehension",
+          "Nested lists"
+        ]
+      },
+      {
+        "number": 8,
+        "level": "Intermediate",
+        "title": "Tuples, Sets and Dictionaries",
+        "topics": [
+          "Tuple creation and operations",
+          "Tuple methods and immutability",
+          "Set creation and operations",
+          "Union, intersection and difference",
+          "Dictionary creation and manipulation",
+          "Dictionary methods",
+          "Nested dictionaries",
+          "Dictionary and set comprehensions"
+        ]
+      },
+      {
+        "number": 9,
+        "level": "Intermediate",
+        "title": "Exception Handling",
+        "topics": [
+          "Types of errors",
+          "Syntax and runtime errors",
+          "try and except",
+          "Multiple exception handling",
+          "else and finally",
+          "Raising exceptions",
+          "Creating custom exceptions"
+        ]
+      },
+      {
+        "number": 10,
+        "level": "Intermediate",
+        "title": "File Handling",
+        "topics": [
+          "Reading and writing files",
+          "Text and binary files",
+          "File modes",
+          "Working with CSV and JSON files",
+          "File and directory operations",
+          "Context managers and the with statement"
+        ]
+      },
+      {
+        "number": 11,
+        "level": "Intermediate",
+        "title": "Modules and Packages",
+        "topics": [
+          "Built-in modules",
+          "Creating custom modules",
+          "Import statements",
+          "Python packages",
+          "pip and package installation",
+          "Virtual environments",
+          "Introduction to third-party libraries"
+        ]
+      },
+      {
+        "number": 12,
+        "level": "Advanced",
+        "title": "Object-Oriented Programming",
+        "topics": [
+          "Introduction to OOP",
+          "Classes and objects",
+          "Constructors and destructors",
+          "Instance, class and static methods",
+          "Encapsulation",
+          "Inheritance",
+          "Polymorphism",
+          "Abstraction",
+          "Method overriding and overloading concepts",
+          "Operator overloading",
+          "Magic and dunder methods"
+        ]
+      },
+      {
+        "number": 13,
+        "level": "Advanced",
+        "title": "Advanced Python Concepts",
+        "topics": [
+          "Iterators and iterables",
+          "Generators and yield",
+          "Decorators",
+          "Closures",
+          "Lambda and functional programming",
+          "map(), filter() and reduce()",
+          "Shallow copy and deep copy",
+          "References and memory management",
+          "Context managers",
+          "Regular expressions"
+        ]
+      },
+      {
+        "number": 14,
+        "level": "Advanced",
+        "title": "Data Structures and Algorithms with Python",
+        "topics": [
+          "Time and space complexity",
+          "Searching algorithms",
+          "Sorting algorithms",
+          "Linear and binary search",
+          "Stack and queue",
+          "Linked lists",
+          "Hash tables",
+          "Recursion and backtracking",
+          "Trees and graphs",
+          "Problem-solving techniques"
+        ]
+      },
+      {
+        "number": 15,
+        "level": "Advanced",
+        "title": "Python Application Development",
+        "topics": [
+          "Working with APIs",
+          "HTTP requests",
+          "JSON data processing",
+          "Database connectivity",
+          "Logging and debugging",
+          "Unit testing",
+          "Introduction to asynchronous programming",
+          "Introduction to FastAPI and Flask",
+          "Building REST APIs"
+        ]
+      }
+    ],
+    "projects": [
+      "Student Management System",
+      "Personal Expense Tracker",
+      "Password Manager",
+      "Library Management System",
+      "REST API-based Application"
+    ],
+    "final_project": "Develop a complete Python application with database connectivity and API integration.",
+    "final_outcome": ""
+  },
+  {
+    "number": 2,
+    "title": "MYSQL DATABASE MANAGEMENT",
+    "objective": "Learn database concepts, write SQL queries, manage relational databases and develop database-driven applications.",
+    "modules": [
+      {
+        "number": 1,
+        "level": "Beginner",
+        "title": "Introduction to Databases",
+        "topics": [
+          "Introduction to databases",
+          "DBMS and RDBMS",
+          "Introduction to MySQL",
+          "Installing MySQL and MySQL Workbench",
+          "Database and table concepts",
+          "Creating and selecting databases"
+        ]
+      },
+      {
+        "number": 2,
+        "level": "Beginner",
+        "title": "SQL Fundamentals",
+        "topics": [
+          "Introduction to SQL",
+          "CREATE, ALTER and DROP",
+          "INSERT, UPDATE and DELETE",
+          "SELECT statements",
+          "WHERE conditions",
+          "DISTINCT",
+          "ORDER BY",
+          "LIMIT",
+          "SQL operators"
+        ]
+      },
+      {
+        "number": 3,
+        "level": "Beginner",
+        "title": "Data Types and Constraints",
+        "topics": [
+          "Numeric data types",
+          "Character and string types",
+          "Date and time types",
+          "PRIMARY KEY",
+          "FOREIGN KEY",
+          "UNIQUE",
+          "NOT NULL",
+          "DEFAULT",
+          "CHECK constraints",
+          "AUTO_INCREMENT"
+        ]
+      },
+      {
+        "number": 4,
+        "level": "Intermediate",
+        "title": "SQL Functions",
+        "topics": [
+          "Aggregate functions",
+          "COUNT(), SUM(), AVG()",
+          "MIN() and MAX()",
+          "String functions",
+          "Date and time functions",
+          "Numeric functions",
+          "Type conversion functions"
+        ]
+      },
+      {
+        "number": 5,
+        "level": "Intermediate",
+        "title": "Grouping and Filtering",
+        "topics": [
+          "GROUP BY",
+          "HAVING",
+          "WHERE vs HAVING",
+          "DISTINCT with aggregates",
+          "Practical reporting queries"
+        ]
+      },
+      {
+        "number": 6,
+        "level": "Intermediate",
+        "title": "Joins",
+        "topics": [
+          "INNER JOIN",
+          "LEFT JOIN",
+          "RIGHT JOIN",
+          "CROSS JOIN",
+          "Self JOIN",
+          "Multiple-table joins",
+          "Joining tables using primary and foreign keys"
+        ]
+      },
+      {
+        "number": 7,
+        "level": "Intermediate",
+        "title": "Subqueries and Advanced Queries",
+        "topics": [
+          "Single-row subqueries",
+          "Multiple-row subqueries",
+          "Correlated subqueries",
+          "EXISTS and NOT EXISTS",
+          "IN and NOT IN",
+          "UNION and UNION ALL",
+          "CASE statements",
+          "Common Table Expressions (CT",
+          "Es)"
+        ]
+      },
+      {
+        "number": 8,
+        "level": "Intermediate",
+        "title": "Database Design",
+        "topics": [
+          "Database relationships",
+          "One-to-one relationships",
+          "One-to-many relationships",
+          "Many-to-many relationships",
+          "ER diagrams",
+          "Normalization",
+          "First, Second and Third Normal Forms",
+          "Data integrity"
+        ]
+      },
+      {
+        "number": 9,
+        "level": "Advanced",
+        "title": "Database Programming",
+        "topics": [
+          "Views",
+          "Stored procedures",
+          "Stored functions",
+          "Triggers",
+          "Cursors",
+          "Variables and control structures",
+          "Events and scheduled operations"
+        ]
+      },
+      {
+        "number": 10,
+        "level": "Advanced",
+        "title": "Transactions and Security",
+        "topics": [
+          "Transaction management",
+          "COMMIT and ROLLBACK",
+          "ACID properties",
+          "Isolation levels",
+          "Database users and privileges",
+          "GRANT and REVOKE",
+          "Backup and recovery"
+        ]
+      },
+      {
+        "number": 11,
+        "level": "Advanced",
+        "title": "Performance Optimization",
+        "topics": [
+          "Indexes",
+          "Clustered and non-clustered index concepts",
+          "Composite indexes",
+          "EXPLAIN",
+          "Query optimization",
+          "Database performance analysis",
+          "Avoiding inefficient queries"
+        ]
+      },
+      {
+        "number": 12,
+        "level": "Advanced",
+        "title": "Python and MySQL Integration",
+        "topics": [
+          "Connecting Python with MySQL",
+          "CRUD operations using Python",
+          "Parameterized queries",
+          "Database connection management",
+          "Transaction handling",
+          "Integrating MySQL with Django applications"
+        ]
+      }
+    ],
+    "projects": [
+      "Student Database Management",
+      "Employee Payroll Database",
+      "Inventory Management Database",
+      "E-Commerce Database",
+      "Course Enrollment Database"
+    ],
+    "final_project": "Design and implement a complete relational database for an e-commerce or learning management system.",
+    "final_outcome": ""
+  },
+  {
+    "number": 3,
+    "title": "ARTIFICIAL INTELLIGENCE",
+    "objective": "Understand AI fundamentals and explore how intelligent systems solve real-world problems.",
+    "modules": [
+      {
+        "number": 1,
+        "level": "Beginner",
+        "title": "Introduction to Artificial Intelligence",
+        "topics": [
+          "What is Artificial Intelligence?",
+          "History and evolution of AI",
+          "AI applications in everyday life",
+          "Types of AI",
+          "Narrow AI and General AI",
+          "AI vs Machine Learning vs Deep Learning",
+          "Benefits and limitations of AI"
+        ]
+      },
+      {
+        "number": 2,
+        "level": "Beginner",
+        "title": "Intelligent Systems",
+        "topics": [
+          "Intelligent agents",
+          "Environment and agent interaction",
+          "Rational agents",
+          "Agent architectures",
+          "Problem-solving agents",
+          "State-space representation"
+        ]
+      },
+      {
+        "number": 3,
+        "level": "Beginner",
+        "title": "Search Algorithms",
+        "topics": [
+          "Uninformed search",
+          "Breadth-First Search",
+          "Depth-First Search",
+          "Uniform Cost Search",
+          "Informed search",
+          "Heuristic functions",
+          "Greedy Best-First Search",
+          "A* Search"
+        ]
+      },
+      {
+        "number": 4,
+        "level": "Intermediate",
+        "title": "Knowledge Representation",
+        "topics": [
+          "Knowledge-based systems",
+          "Propositional logic",
+          "First-order logic",
+          "Rules and facts",
+          "Semantic networks",
+          "Knowledge graphs",
+          "Inference mechanisms"
+        ]
+      },
+      {
+        "number": 5,
+        "level": "Intermediate",
+        "title": "Reasoning and Decision Making",
+        "topics": [
+          "Logical reasoning",
+          "Forward chaining",
+          "Backward chaining",
+          "Uncertainty in AI",
+          "Probability fundamentals",
+          "Decision trees",
+          "Basic decision-making systems"
+        ]
+      },
+      {
+        "number": 6,
+        "level": "Intermediate",
+        "title": "Natural Language Processing Fundamentals",
+        "topics": [
+          "Introduction to NLP",
+          "Text preprocessing",
+          "Tokenization",
+          "Stop-word removal",
+          "Stemming and lemmatization",
+          "Part-of-speech tagging",
+          "Named Entity Recognition",
+          "Sentiment analysis"
+        ]
+      },
+      {
+        "number": 7,
+        "level": "Intermediate",
+        "title": "AI Applications",
+        "topics": [
+          "Recommendation systems",
+          "Chatbots",
+          "Speech recognition",
+          "Image recognition",
+          "Expert systems",
+          "Predictive systems",
+          "AI in healthcare, education and business"
+        ]
+      },
+      {
+        "number": 8,
+        "level": "Advanced",
+        "title": "Advanced AI Concepts",
+        "topics": [
+          "Constraint Satisfaction Problems",
+          "Game-playing algorithms",
+          "Minimax algorithm",
+          "Alpha-Beta pruning",
+          "Probabilistic reasoning",
+          "Bayesian networks",
+          "Reinforcement learning fundamentals",
+          "AI planning"
+        ]
+      },
+      {
+        "number": 9,
+        "level": "Advanced",
+        "title": "Responsible and Ethical AI",
+        "topics": [
+          "AI ethics",
+          "Bias and fairness",
+          "Data privacy",
+          "Explainability",
+          "Responsible AI development",
+          "AI safety and limitations"
+        ]
+      },
+      {
+        "number": 10,
+        "level": "Advanced",
+        "title": "Building AI Applications",
+        "topics": [
+          "Python-based AI implementation",
+          "Integrating AI libraries",
+          "Working with AI APIs",
+          "Building intelligent applications",
+          "Evaluating AI system performance"
+        ]
+      }
+    ],
+    "projects": [
+      "Rule-Based Chatbot",
+      "Intelligent Recommendation System",
+      "Sentiment Analysis Application",
+      "AI-Based FAQ Assistant",
+      "Smart Decision Support System"
+    ],
+    "final_project": "Develop an AI-powered application that solves a practical problem.",
+    "final_outcome": ""
+  },
+  {
+    "number": 4,
+    "title": "MACHINE LEARNING",
+    "objective": "Learn to prepare data, train machine learning models, evaluate predictions and develop real-world predictive applications.",
+    "modules": [
+      {
+        "number": 1,
+        "level": "Beginner",
+        "title": "Introduction to Machine Learning",
+        "topics": [
+          "What is Machine Learning?",
+          "Evolution of Machine Learning",
+          "AI vs ML vs DL",
+          "Applications of ML",
+          "Types of Machine Learning",
+          "Supervised learning",
+          "Unsupervised learning",
+          "Reinforcement learning"
+        ]
+      },
+      {
+        "number": 2,
+        "level": "Beginner",
+        "title": "Mathematics for Machine Learning",
+        "topics": [
+          "Basic linear algebra",
+          "Vectors and matrices",
+          "Mean, median and mode",
+          "Variance and standard deviation",
+          "Probability fundamentals",
+          "Correlation",
+          "Introduction to derivatives and gradients"
+        ]
+      },
+      {
+        "number": 3,
+        "level": "Beginner",
+        "title": "Python Libraries for ML",
+        "topics": [
+          "NumPy",
+          "Pandas",
+          "Matplotlib",
+          "Seaborn",
+          "Scikit-learn",
+          "Jupyter Notebook"
+        ]
+      },
+      {
+        "number": 4,
+        "level": "Beginner",
+        "title": "Data Preprocessing",
+        "topics": [
+          "Understanding datasets",
+          "Data collection",
+          "Data exploration",
+          "Handling missing values",
+          "Removing duplicates",
+          "Handling outliers",
+          "Encoding categorical variables",
+          "Feature scaling",
+          "Train-test split"
+        ]
+      },
+      {
+        "number": 5,
+        "level": "Intermediate",
+        "title": "Regression Algorithms",
+        "topics": [
+          "Simple Linear Regression",
+          "Multiple Linear Regression",
+          "Polynomial Regression",
+          "Regression evaluation metrics",
+          "Mean Absolute Error",
+          "Mean Squared Error",
+          "Root Mean Squared Error",
+          "R-squared"
+        ]
+      },
+      {
+        "number": 6,
+        "level": "Intermediate",
+        "title": "Classification Algorithms",
+        "topics": [
+          "Logistic Regression",
+          "K-Nearest Neighbors",
+          "Decision Tree",
+          "Random Forest",
+          "Support Vector Machine",
+          "Naive Bayes",
+          "Confusion Matrix",
+          "Accuracy, Precision and Recall",
+          "F1-score and ROC-AUC"
+        ]
+      },
+      {
+        "number": 7,
+        "level": "Intermediate",
+        "title": "Unsupervised Learning",
+        "topics": [
+          "Clustering concepts",
+          "K-Means Clustering",
+          "Hierarchical Clustering",
+          "DBSCAN",
+          "Principal Component Analysis",
+          "Dimensionality reduction"
+        ]
+      },
+      {
+        "number": 8,
+        "level": "Intermediate",
+        "title": "Feature Engineering",
+        "topics": [
+          "Feature selection",
+          "Feature extraction",
+          "Handling imbalanced datasets",
+          "Feature transformation",
+          "Data leakage",
+          "Cross-validation"
+        ]
+      },
+      {
+        "number": 9,
+        "level": "Advanced",
+        "title": "Model Selection and Optimization",
+        "topics": [
+          "Bias-variance trade-off",
+          "Overfitting and underfitting",
+          "Regularization",
+          "Hyperparameter tuning",
+          "Grid Search",
+          "Randomized Search",
+          "Ensemble learning",
+          "Bagging and boosting",
+          "Gradient Boosting",
+          "XGBoost fundamentals"
+        ]
+      },
+      {
+        "number": 10,
+        "level": "Advanced",
+        "title": "Advanced ML Techniques",
+        "topics": [
+          "Time-series forecasting",
+          "Anomaly detection",
+          "Recommendation systems",
+          "Model interpretability",
+          "SHAP fundamentals",
+          "Advanced feature engineering"
+        ]
+      },
+      {
+        "number": 11,
+        "level": "Advanced",
+        "title": "ML Deployment and MLOps Fundamentals",
+        "topics": [
+          "Saving and loading models",
+          "Model serialization",
+          "Building prediction APIs",
+          "FastAPI and Flask integration",
+          "Streamlit deployment",
+          "Model monitoring",
+          "MLflow fundamentals",
+          "Model versioning",
+          "Introduction to CI/CD for ML"
+        ]
+      }
+    ],
+    "projects": [
+      "House Price Prediction",
+      "Student Performance Prediction",
+      "Customer Churn Prediction",
+      "Spam Email Classification",
+      "Customer Segmentation",
+      "Sales Forecasting"
+    ],
+    "final_project": "Build, evaluate and deploy an end-to-end machine learning application.",
+    "final_outcome": ""
+  },
+  {
+    "number": 5,
+    "title": "DEEP LEARNING",
+    "objective": "Understand neural networks and develop deep learning applications for image, text, audio and other complex data.",
+    "modules": [
+      {
+        "number": 1,
+        "level": "Beginner",
+        "title": "Introduction to Deep Learning",
+        "topics": [
+          "What is Deep Learning?",
+          "AI vs ML vs DL",
+          "Applications of Deep Learning",
+          "Neural network fundamentals",
+          "Biological vs artificial neurons",
+          "Perceptrons",
+          "Layers in neural networks"
+        ]
+      },
+      {
+        "number": 2,
+        "level": "Beginner",
+        "title": "Mathematics and Foundations",
+        "topics": [
+          "Linear algebra revision",
+          "Matrix operations",
+          "Derivatives and gradients",
+          "Probability fundamentals",
+          "Activation functions",
+          "Loss functions"
+        ]
+      },
+      {
+        "number": 3,
+        "level": "Beginner",
+        "title": "Neural Network Training",
+        "topics": [
+          "Forward propagation",
+          "Backpropagation",
+          "Gradient descent",
+          "Learning rate",
+          "Epochs and batch size",
+          "Optimizers",
+          "Model evaluation"
+        ]
+      },
+      {
+        "number": 4,
+        "level": "Intermediate",
+        "title": "Frameworks",
+        "topics": [
+          "TensorFlow fundamentals",
+          "Keras",
+          "PyTorch fundamentals",
+          "Building neural networks",
+          "Training and testing models"
+        ]
+      },
+      {
+        "number": 5,
+        "level": "Intermediate",
+        "title": "Convolutional Neural Networks",
+        "topics": [
+          "Introduction to CNN",
+          "Convolution operation",
+          "Filters and kernels",
+          "Pooling layers",
+          "Padding and stride",
+          "CNN architectures",
+          "Image classification"
+        ]
+      },
+      {
+        "number": 6,
+        "level": "Intermediate",
+        "title": "Recurrent Neural Networks",
+        "topics": [
+          "Sequential data",
+          "RNN architecture",
+          "Vanishing gradient problem",
+          "Long Short-Term Memory",
+          "Gated Recurrent Units",
+          "Sequence prediction"
+        ]
+      },
+      {
+        "number": 7,
+        "level": "Intermediate",
+        "title": "Computer Vision",
+        "topics": [
+          "Image preprocessing",
+          "Image augmentation",
+          "Object detection fundamentals",
+          "Image segmentation",
+          "Transfer learning",
+          "Image classification applications"
+        ]
+      },
+      {
+        "number": 8,
+        "level": "Advanced",
+        "title": "Advanced Architectures",
+        "topics": [
+          "Autoencoders",
+          "Variational Autoencoders",
+          "Generative Adversarial Networks",
+          "Attention mechanisms",
+          "Transformer fundamentals",
+          "Vision Transformers"
+        ]
+      },
+      {
+        "number": 9,
+        "level": "Advanced",
+        "title": "Natural Language and Speech Applications",
+        "topics": [
+          "Text classification",
+          "Sequence-to-sequence models",
+          "Speech recognition fundamentals",
+          "Audio preprocessing",
+          "Introduction to Whisper",
+          "NLP model evaluation"
+        ]
+      },
+      {
+        "number": 10,
+        "level": "Advanced",
+        "title": "Advanced Model Development",
+        "topics": [
+          "Transfer learning",
+          "Fine-tuning fundamentals",
+          "GPU training",
+          "Distributed training concepts",
+          "Model optimization",
+          "Model compression",
+          "Deployment of deep learning models"
+        ]
+      }
+    ],
+    "projects": [
+      "Handwritten Digit Recognition",
+      "Image Classification System",
+      "Face Mask Detection",
+      "Sentiment Classification",
+      "Speech-to-Text Application",
+      "Object Detection Application"
+    ],
+    "final_project": "Develop a deep learning application using image, text or audio data.",
+    "final_outcome": ""
+  },
+  {
+    "number": 6,
+    "title": "PROMPT ENGINEERING",
+    "objective": "Learn to communicate effectively with AI models and design structured prompts to obtain accurate and useful outputs.",
+    "modules": [
+      {
+        "number": 1,
+        "level": "Beginner",
+        "title": "Introduction to Prompt Engineering",
+        "topics": [
+          "What is Prompt Engineering?",
+          "How AI models understand prompts",
+          "Introduction to LLMs",
+          "Prompt structure",
+          "Instructions and context",
+          "Clear and specific prompting"
+        ]
+      },
+      {
+        "number": 2,
+        "level": "Beginner",
+        "title": "Basic Prompting Techniques",
+        "topics": [
+          "Zero-shot prompting",
+          "One-shot prompting",
+          "Few-shot prompting",
+          "Role-based prompting",
+          "Context-based prompting",
+          "Instruction-based prompting"
+        ]
+      },
+      {
+        "number": 3,
+        "level": "Beginner",
+        "title": "Working with AI Tools",
+        "topics": [
+          "Using ChatGPT",
+          "Working with AI assistants",
+          "Text generation",
+          "Summarization",
+          "Translation",
+          "Question answering",
+          "Content generation"
+        ]
+      },
+      {
+        "number": 4,
+        "level": "Intermediate",
+        "title": "Structured Prompting",
+        "topics": [
+          "Role, task, context and constraints",
+          "Output formatting",
+          "Step-by-step instructions",
+          "Prompt templates",
+          "Reusable prompts",
+          "JSON-based output instructions",
+          "Structured data extraction"
+        ]
+      },
+      {
+        "number": 5,
+        "level": "Intermediate",
+        "title": "Advanced Prompting",
+        "topics": [
+          "Chain-of-thought concepts",
+          "Decomposition prompting",
+          "Self-consistency concepts",
+          "ReAct prompting concepts",
+          "Prompt chaining",
+          "Multi-step workflows",
+          "Context management"
+        ]
+      },
+      {
+        "number": 6,
+        "level": "Intermediate",
+        "title": "Prompting for Different Applications",
+        "topics": [
+          "Coding prompts",
+          "Data analysis prompts",
+          "Research prompts",
+          "Educational prompts",
+          "Business automation prompts",
+          "Image-generation prompts",
+          "Document-processing prompts"
+        ]
+      },
+      {
+        "number": 7,
+        "level": "Advanced",
+        "title": "Prompt Testing",
+        "topics": [
+          "Prompt evaluation",
+          "Output accuracy",
+          "Consistency testing",
+          "Hallucination awareness",
+          "Prompt comparison",
+          "Iterative prompt improvement"
+        ]
+      },
+      {
+        "number": 8,
+        "level": "Advanced",
+        "title": "Prompt Engineering for Developers",
+        "topics": [
+          "System and user messages",
+          "API-based prompting",
+          "Prompt templates in Python",
+          "Structured output",
+          "Function and tool calling concepts",
+          "Prompt versioning"
+        ]
+      },
+      {
+        "number": 9,
+        "level": "Advanced",
+        "title": "Security and Reliability",
+        "topics": [
+          "Prompt injection",
+          "Jailbreak awareness",
+          "Sensitive data handling",
+          "Output validation",
+          "Safe prompt design",
+          "Responsible AI usage"
+        ]
+      }
+    ],
+    "projects": [
+      "AI Study Assistant Prompt Library",
+      "Resume Optimization Assistant",
+      "AI Research Assistant",
+      "Structured Data Extraction System",
+      "AI-Based Customer Support Assistant"
+    ],
+    "final_project": "Design a reusable prompt engineering system for a real-world application.",
+    "final_outcome": ""
+  },
+  {
+    "number": 7,
+    "title": "GENERATIVE AI",
+    "objective": "Understand generative AI technologies and build applications that generate text, images, code and other content using modern AI models.",
+    "modules": [
+      {
+        "number": 1,
+        "level": "Beginner",
+        "title": "Introduction to Generative AI",
+        "topics": [
+          "What is Generative AI?",
+          "Traditional AI vs Generative AI",
+          "Generative AI applications",
+          "Introduction to foundation models",
+          "Introduction to LLMs",
+          "Generative AI limitations",
+          "Responsible use of GenAI"
+        ]
+      },
+      {
+        "number": 2,
+        "level": "Beginner",
+        "title": "Generative AI Tools",
+        "topics": [
+          "ChatGPT",
+          "Google Gemini",
+          "Claude",
+          "AI-powered coding assistants",
+          "AI image-generation tools",
+          "AI content-generation tools",
+          "Practical use cases"
+        ]
+      },
+      {
+        "number": 3,
+        "level": "Beginner",
+        "title": "Generative AI Concepts",
+        "topics": [
+          "Tokens",
+          "Context windows",
+          "Embeddings",
+          "Vector representations",
+          "Model parameters",
+          "Inference",
+          "Temperature and sampling fundamentals"
+        ]
+      },
+      {
+        "number": 4,
+        "level": "Intermediate",
+        "title": "Working with LLM APIs",
+        "topics": [
+          "API fundamentals",
+          "API keys and authentication",
+          "Sending prompts through APIs",
+          "Processing model responses",
+          "Managing tokens and context",
+          "Error handling",
+          "API cost awareness"
+        ]
+      },
+      {
+        "number": 5,
+        "level": "Intermediate",
+        "title": "Python-Based GenAI Development",
+        "topics": [
+          "Python integration with LLM APIs",
+          "Building text-generation applications",
+          "Chat interfaces",
+          "Conversation history",
+          "Streaming responses",
+          "Structured output",
+          "Integrating GenAI with Streamlit or Gradio"
+        ]
+      },
+      {
+        "number": 6,
+        "level": "Intermediate",
+        "title": "Embeddings and Vector Databases",
+        "topics": [
+          "Introduction to embeddings",
+          "Semantic similarity",
+          "Vector search",
+          "Introduction to ChromaDB",
+          "Document storage",
+          "Similarity search",
+          "Metadata filtering"
+        ]
+      },
+      {
+        "number": 7,
+        "level": "Intermediate",
+        "title": "Retrieval-Augmented Generation",
+        "topics": [
+          "Introduction to RAG",
+          "RAG architecture",
+          "Document loading",
+          "Text chunking",
+          "Embedding generation",
+          "Vector storage",
+          "Retrieval",
+          "Context injection",
+          "Response generation",
+          "RAG evaluation fundamentals"
+        ]
+      },
+      {
+        "number": 8,
+        "level": "Advanced",
+        "title": "Advanced RAG",
+        "topics": [
+          "Chunking strategies",
+          "Metadata-based retrieval",
+          "Hybrid search",
+          "Reranking",
+          "Query transformation",
+          "Context optimization",
+          "Multi-document retrieval",
+          "RAG evaluation",
+          "Reducing hallucinations"
+        ]
+      },
+      {
+        "number": 9,
+        "level": "Advanced",
+        "title": "Generative AI Frameworks",
+        "topics": [
+          "LangChain fundamentals",
+          "LangGraph fundamentals",
+          "Chains and components",
+          "Prompt templates",
+          "Retrievers",
+          "Memory concepts",
+          "Workflow orchestration"
+        ]
+      },
+      {
+        "number": 10,
+        "level": "Advanced",
+        "title": "Advanced GenAI Applications",
+        "topics": [
+          "Multimodal AI fundamentals",
+          "Image understanding",
+          "Document intelligence",
+          "Speech-to-text integration",
+          "Text-to-speech integration",
+          "AI-powered document analysis",
+          "AI coding assistants"
+        ]
+      },
+      {
+        "number": 11,
+        "level": "Advanced",
+        "title": "GenAI Deployment",
+        "topics": [
+          "FastAPI integration",
+          "Streamlit and Gradio applications",
+          "Docker fundamentals",
+          "Cloud deployment concepts",
+          "Logging and monitoring",
+          "Security and API key management",
+          "Performance and cost optimization"
+        ]
+      }
+    ],
+    "projects": [
+      "AI Chatbot",
+      "PDF Question-Answering System",
+      "AI Document Summarizer",
+      "AI Research Assistant",
+      "Enterprise Knowledge Assistant",
+      "Multimodal AI Application"
+    ],
+    "final_project": "Build a complete Generative AI application using an LLM API, embeddings, vector database and RAG.",
+    "final_outcome": ""
+  },
+  {
+    "number": 8,
+    "title": "LARGE LANGUAGE MODELS (LLMs)",
+    "objective": "Understand how Large Language Models work and learn to integrate, customize, evaluate and deploy LLM-powered applications.",
+    "modules": [
+      {
+        "number": 1,
+        "level": "Beginner",
+        "title": "Introduction to LLMs",
+        "topics": [
+          "What are Large Language Models?",
+          "Evolution of language models",
+          "LLM applications",
+          "Foundation models",
+          "Transformer architecture overview",
+          "Tokens and tokenization",
+          "Context windows",
+          "Parameters and model sizes"
+        ]
+      },
+      {
+        "number": 2,
+        "level": "Beginner",
+        "title": "Transformer Fundamentals",
+        "topics": [
+          "Introduction to neural language models",
+          "Attention mechanism",
+          "Self-attention",
+          "Positional encoding",
+          "Encoder and decoder concepts",
+          "Transformer architecture"
+        ]
+      },
+      {
+        "number": 3,
+        "level": "Beginner",
+        "title": "Working with LLMs",
+        "topics": [
+          "Hosted vs open-source models",
+          "Introduction to model providers",
+          "Hugging Face ecosystem",
+          "Ollama fundamentals",
+          "Running local language models",
+          "Model inference"
+        ]
+      },
+      {
+        "number": 4,
+        "level": "Intermediate",
+        "title": "LLM APIs",
+        "topics": [
+          "OpenAI API fundamentals",
+          "Other LLM provider APIs",
+          "Authentication",
+          "Chat completion concepts",
+          "Message roles",
+          "Streaming",
+          "Token usage",
+          "Response parsing"
+        ]
+      },
+      {
+        "number": 5,
+        "level": "Intermediate",
+        "title": "Embeddings and Semantic Search",
+        "topics": [
+          "Text embeddings",
+          "Semantic similarity",
+          "Vector databases",
+          "ChromaDB",
+          "Document indexing",
+          "Retrieval methods",
+          "Semantic search applications"
+        ]
+      },
+      {
+        "number": 6,
+        "level": "Intermediate",
+        "title": "Fine-Tuning Fundamentals",
+        "topics": [
+          "Pre-training vs fine-tuning",
+          "Instruction tuning",
+          "Supervised fine-tuning",
+          "Dataset preparation",
+          "Training and validation data",
+          "Evaluation of fine-tuned models",
+          "Introduction to Lo",
+          "RA and PEFT"
+        ]
+      },
+      {
+        "number": 7,
+        "level": "Advanced",
+        "title": "Advanced LLM Techniques",
+        "topics": [
+          "Retrieval-Augmented Generation",
+          "Advanced RAG architecture",
+          "Function calling",
+          "Tool use",
+          "Structured outputs",
+          "Model selection",
+          "Model routing",
+          "Context management"
+        ]
+      },
+      {
+        "number": 8,
+        "level": "Advanced",
+        "title": "LLM Evaluation and Reliability",
+        "topics": [
+          "Evaluating generated responses",
+          "Accuracy and relevance",
+          "Hallucination detection",
+          "RAG evaluation",
+          "Benchmarking",
+          "Human evaluation",
+          "Guardrails and validation"
+        ]
+      },
+      {
+        "number": 9,
+        "level": "Advanced",
+        "title": "LLMOps",
+        "topics": [
+          "Model deployment",
+          "Model versioning",
+          "Prompt versioning",
+          "Logging and monitoring",
+          "Latency and token-cost optimization",
+          "Caching",
+          "Rate limiting",
+          "Security",
+          "Production troubleshooting"
+        ]
+      }
+    ],
+    "projects": [
+      "LLM-Based Chatbot",
+      "Local LLM Application using Ollama",
+      "Semantic Search Engine",
+      "Custom Document Assistant",
+      "RAG-Based Knowledge Management System"
+    ],
+    "final_project": "Develop a production-oriented LLM application with retrieval, evaluation and monitoring.",
+    "final_outcome": ""
+  },
+  {
+    "number": 9,
+    "title": "AGENTIC AI",
+    "objective": "Learn to design AI agents that can use tools, interact with external systems and coordinate multi-step workflows with appropriate human oversight.",
+    "modules": [
+      {
+        "number": 1,
+        "level": "Beginner",
+        "title": "Introduction to Agentic AI",
+        "topics": [
+          "What is Agentic AI?",
+          "AI assistants vs AI agents",
+          "Agent architecture",
+          "Goals and tasks",
+          "Autonomous and semi-autonomous systems",
+          "Agent capabilities and limitations",
+          "Human-in-the-loop concepts"
+        ]
+      },
+      {
+        "number": 2,
+        "level": "Beginner",
+        "title": "Core Agent Components",
+        "topics": [
+          "Large Language Models as reasoning engines",
+          "Instructions and system prompts",
+          "Tools and tool calling",
+          "Memory concepts",
+          "Planning and task decomposition",
+          "Agent execution cycles",
+          "Observation and feedback"
+        ]
+      },
+      {
+        "number": 3,
+        "level": "Beginner",
+        "title": "Building Your First AI Agent",
+        "topics": [
+          "Introduction to agent frameworks",
+          "Creating a basic agent",
+          "Defining agent tools",
+          "Tool execution",
+          "Handling agent responses",
+          "Basic error handling"
+        ]
+      },
+      {
+        "number": 4,
+        "level": "Intermediate",
+        "title": "LangChain and LangGraph",
+        "topics": [
+          "Agent development with LangChain",
+          "LangGraph fundamentals",
+          "Nodes and edges",
+          "State management",
+          "Conditional workflows",
+          "Multi-step execution",
+          "Human approval steps"
+        ]
+      },
+      {
+        "number": 5,
+        "level": "Intermediate",
+        "title": "Tool Integration",
+        "topics": [
+          "Python functions as tools",
+          "API integration",
+          "Web search integration",
+          "Database integration",
+          "File-processing tools",
+          "External service integration",
+          "Tool validation and error handling"
+        ]
+      },
+      {
+        "number": 6,
+        "level": "Intermediate",
+        "title": "Memory and Context Management",
+        "topics": [
+          "Short-term memory",
+          "Long-term memory concepts",
+          "Conversation history",
+          "State persistence",
+          "Context management",
+          "Memory retrieval"
+        ]
+      },
+      {
+        "number": 7,
+        "level": "Intermediate",
+        "title": "Multi-Agent Systems",
+        "topics": [
+          "Introduction to multi-agent architecture",
+          "Agent roles",
+          "Agent communication",
+          "Task delegation",
+          "Sequential workflows",
+          "Parallel workflows",
+          "Collaborative problem solving"
+        ]
+      },
+      {
+        "number": 8,
+        "level": "Advanced",
+        "title": "Advanced Agent Architectures",
+        "topics": [
+          "Planning agents",
+          "Reflection and evaluation loops",
+          "Hierarchical agents",
+          "Supervisor and worker patterns",
+          "Multi-agent orchestration",
+          "Agent coordination",
+          "Workflow state management"
+        ]
+      },
+      {
+        "number": 9,
+        "level": "Advanced",
+        "title": "Agent Development Frameworks",
+        "topics": [
+          "OpenAI Agents SDK fundamentals",
+          "Google ADK fundamentals",
+          "LangGraph advanced workflows",
+          "Framework comparison",
+          "Tool integration patterns",
+          "Agent handoffs",
+          "Observability fundamentals"
+        ]
+      },
+      {
+        "number": 10,
+        "level": "Advanced",
+        "title": "Agent Security and Reliability",
+        "topics": [
+          "Human approval mechanisms",
+          "Tool permission controls",
+          "Prompt injection awareness",
+          "Data access controls",
+          "Agent failure handling",
+          "Execution limits",
+          "Audit logging",
+          "Safe autonomous execution"
+        ]
+      },
+      {
+        "number": 11,
+        "level": "Advanced",
+        "title": "Agentic AI Deployment",
+        "topics": [
+          "Building agent APIs",
+          "FastAPI integration",
+          "Database and external integrations",
+          "Deployment fundamentals",
+          "Agent monitoring",
+          "Workflow testing",
+          "Performance and cost optimization"
+        ]
+      }
+    ],
+    "projects": [
+      "Personal AI Research Agent",
+      "AI Email Assistant",
+      "Multi-Agent Study Assistant",
+      "AI Data Analysis Agent",
+      "Automated Customer Support Agent",
+      "Multi-Agent Business Workflow System"
+    ],
+    "final_project": "Build a multi-agent application that coordinates specialized agents to complete a real-world workflow with appropriate human oversight.",
+    "final_outcome": ""
+  },
+  {
+    "number": 10,
+    "title": "CAREER PREPARATION AND INTERVIEW TRAINING",
+    "objective": "Prepare students for technical interviews, professional communication, resume development and career opportunities.",
+    "modules": [
+      {
+        "number": 1,
+        "level": "Beginner",
+        "title": "Career Orientation",
+        "topics": [
+          "Introduction to technology careers",
+          "Understanding job roles",
+          "Software development career paths",
+          "AI and ML career paths",
+          "Identifying individual skill gaps",
+          "Building a learning roadmap"
+        ]
+      },
+      {
+        "number": 2,
+        "level": "Beginner",
+        "title": "Resume Development",
+        "topics": [
+          "Resume structure",
+          "Writing professional summaries",
+          "Technical skills presentation",
+          "Project descriptions",
+          "Academic and internship details",
+          "Resume formatting",
+          "ATS-friendly resume fundamentals",
+          "LinkedIn profile development"
+        ]
+      },
+      {
+        "number": 3,
+        "level": "Beginner",
+        "title": "Communication Skills",
+        "topics": [
+          "Verbal communication",
+          "Written communication",
+          "Professional email writing",
+          "Self-introduction",
+          "Presentation fundamentals",
+          "Group discussion",
+          "Workplace communication"
+        ]
+      },
+      {
+        "number": 4,
+        "level": "Intermediate",
+        "title": "Python Interview Preparation",
+        "topics": [
+          "Python fundamentals",
+          "Data types and operators",
+          "Functions",
+          "OOP concepts",
+          "Collections",
+          "Exception handling",
+          "File handling",
+          "Coding exercises",
+          "Problem-solving questions"
+        ]
+      },
+      {
+        "number": 5,
+        "level": "Intermediate",
+        "title": "MySQL Interview Preparation",
+        "topics": [
+          "SQL fundamentals",
+          "Constraints",
+          "Joins",
+          "Subqueries",
+          "Aggregate functions",
+          "Grouping",
+          "Database design",
+          "Query-writing exercises"
+        ]
+      },
+      {
+        "number": 6,
+        "level": "Intermediate",
+        "title": "AI and ML Interview Preparation",
+        "topics": [
+          "AI fundamentals",
+          "Supervised and unsupervised learning",
+          "Regression and classification",
+          "ML algorithms",
+          "Model evaluation",
+          "Data preprocessing",
+          "Overfitting and underfitting",
+          "Practical ML questions"
+        ]
+      },
+      {
+        "number": 7,
+        "level": "Intermediate",
+        "title": "Deep Learning and GenAI Interview Preparation",
+        "topics": [
+          "Neural networks",
+          "CNN and RNN fundamentals",
+          "Transformers",
+          "LLMs",
+          "Prompt engineering",
+          "Embeddings",
+          "RAG",
+          "Vector databases",
+          "Fine-tuning fundamentals"
+        ]
+      },
+      {
+        "number": 8,
+        "level": "Advanced",
+        "title": "Project-Based Interview Preparation",
+        "topics": [
+          "Explaining technical projects",
+          "Architecture discussions",
+          "Technology selection",
+          "Problem-solving scenarios",
+          "Project demonstration",
+          "Handling technical questions",
+          "Explaining project challenges"
+        ]
+      },
+      {
+        "number": 9,
+        "level": "Advanced",
+        "title": "Advanced Technical Interviews",
+        "topics": [
+          "Python coding rounds",
+          "SQL coding rounds",
+          "Machine learning scenarios",
+          "LLM and RAG architecture questions",
+          "Agentic AI system design",
+          "API and backend fundamentals",
+          "Debugging and troubleshooting"
+        ]
+      },
+      {
+        "number": 10,
+        "level": "Advanced",
+        "title": "Mock Interviews and Career Assistance",
+        "topics": [
+          "Technical mock interviews",
+          "HR mock interviews",
+          "Communication assessment",
+          "Resume review",
+          "Interview feedback",
+          "Career guidance",
+          "Job opportunity sharing based on eligibility and availability",
+          "Professional development planning"
+        ]
+      }
+    ],
+    "projects": [
+      "Build a professional resume.",
+      "Create and improve a LinkedIn profile.",
+      "Complete technical coding assessments.",
+      "Present at least one end-to-end project.",
+      "Participate in technical mock interviews.",
+      "Complete an HR interview simulation."
+    ],
+    "final_project": "",
+    "final_outcome": "Students develop a professional portfolio, improve interview confidence and prepare for relevant job opportunities."
+  }
+]

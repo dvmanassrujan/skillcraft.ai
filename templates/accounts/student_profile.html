@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Student Profile | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="glass-card p-4 p-lg-5">
+                <div class="d-flex align-items-center gap-3 mb-4 border-bottom border-secondary border-opacity-25 pb-3">
+                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fs-3 fw-bold" style="width: 64px; height: 64px;">
+                        {{ user.first_name|default:user.username|make_list|first|upper }}
+                    </div>
+                    <div>
+                        <h3 class="text-white fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h3>
+                        <div class="text-muted small">{{ user.email }} • Student Account</div>
+                    </div>
+                </div>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">First Name</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">Last Name</label>
+                            {{ form.last_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">Phone Number</label>
+                            {{ form.phone_number }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">Target Job Role</label>
+                            {{ form.target_job_role }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-white-50 small">Professional Headline</label>
+                            {{ form.headline }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-white-50 small">Education / Degree</label>
+                            {{ form.education }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">GitHub Profile URL</label>
+                            {{ form.github_url }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">LinkedIn Profile URL</label>
+                            {{ form.linkedin_url }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-white-50 small">Short Bio</label>
+                            {{ form.bio }}
+                        </div>
+                        <div class="col-12 mt-4 d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                            <button type="submit" class="btn btn-primary-glow px-4 py-2">
+                                Save Profile Changes
+                            </button>
+                            <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-glow px-3 py-2">
+                                <i class="bi bi-shield-lock me-1"></i> Change Password
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

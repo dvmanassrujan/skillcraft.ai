@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Mark Live Class Attendance | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary mb-1">{{ live_class.course.title }}</span>
+            <h2 class="text-white fw-bold mb-0">Mark Attendance: {{ live_class.title }}</h2>
+            <p class="text-muted small mb-0">{{ live_class.scheduled_start_time|date:"M d, Y h:i A" }}</p>
+        </div>
+        <a href="{% url 'live_classes:list' %}" class="btn btn-outline-glow btn-sm">Back to Live Classes</a>
+    </div>
+
+    <div class="glass-card p-4">
+        <form method="post">
+            {% csrf_token %}
+            <div class="table-responsive">
+                <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle mb-3 small">
+                    <thead>
+                        <tr class="text-muted">
+                            <th>STUDENT</th>
+                            <th>JOIN TIMESTAMP</th>
+                            <th>ATTENDANCE STATUS</th>
+                            <th>REMARKS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in rows %}
+                        <tr>
+                            <td class="text-white fw-semibold">{{ r.student.get_full_name|default:r.student.email }} <div class="text-muted">{{ r.student.email }}</div></td>
+                            <td class="text-info">{% if r.attendance and r.attendance.joined_at %}{{ r.attendance.joined_at|date:"M d, h:i A" }}{% else %}—{% endif %}</td>
+                            <td>
+                                <select name="status_{{ r.student.id }}" class="form-select form-select-sm bg-dark text-white border-secondary">
+                                    {% for code, label in statuses %}
+                                    <option value="{{ code }}" {% if r.current_status == code %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td>
+                                <input type="text" name="remarks_{{ r.student.id }}" value="{{ r.remarks }}" placeholder="Optional note" class="form-control form-control-sm bg-dark text-white border-secondary">
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No enrolled students found for this course.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if rows %}
+            <button type="submit" class="btn btn-primary-glow px-4">Save Attendance Records</button>
+            {% endif %}
+        </form>
+    </div>
+</div>
+{% endblock %}

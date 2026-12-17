@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Institute & Trainer Settings | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-warning bg-opacity-20 text-warning mb-1">ADMIN CONFIGURATION</span>
+            <h2 class="text-white fw-extrabold mb-0">Institute, Contact &amp; Trainer Profile Settings</h2>
+        </div>
+        <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-glow btn-sm">Back to Admin Dashboard</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Edit Public Institute &amp; Trainer Details</h5>
+                <p class="text-secondary small mb-4">
+                    Changes made here dynamically update the Homepage, About Trainer page, Contact Us page, Footer, and AI Chatbot without editing source code.
+                </p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                        <div class="{% if field.name in 'institute_address,trainer_summary,trainer_mentoring_experience,trainer_certifications,trainer_internships,trainer_hackathons,trainer_achievements' %}col-12{% else %}col-md-6{% endif %}">
+                            <label class="form-label text-white-50 small">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-primary-glow px-4 py-2">
+                                <i class="bi bi-check2-circle me-1"></i> Save Settings
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">
+                    <i class="bi bi-inbox-fill text-info me-2"></i> Student Contact Enquiries
+                </h5>
+                <div class="d-flex flex-column gap-3" style="max-height: 750px; overflow-y: auto;">
+                    {% for inq in inquiries %}
+                    <div class="p-3 rounded-3 bg-dark bg-opacity-60 border border-secondary border-opacity-25">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <div>
+                                <div class="text-white fw-bold small">{{ inq.name }}</div>
+                                <div class="text-info" style="font-size: 0.78rem;">{{ inq.email }} {% if inq.phone %}• {{ inq.phone }}{% endif %}</div>
+                            </div>
+                            <span class="badge {% if inq.is_resolved %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                {% if inq.is_resolved %}Resolved{% else %}Open{% endif %}
+                            </span>
+                        </div>
+                        <div class="text-white-50 small fw-semibold">{{ inq.subject }}</div>
+                        <p class="text-secondary small my-2">{{ inq.message }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted" style="font-size: 0.72rem;">{{ inq.created_at|date:"M d, Y H:i" }}</span>
+                            <form method="post" action="{% url 'core:resolve_inquiry' inq.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-glow py-0 px-2" style="font-size: 0.75rem;">
+                                    {% if inq.is_resolved %}Reopen{% else %}Mark Resolved{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small">No student enquiries submitted yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div id="content-main">
+  <h1>{{ title }}</h1>
+
+  <table>
+    <tbody>
+      <tr><th>Integration enabled</th><td>{{ enabled }}</td></tr>
+      <tr><th>Integration type</th><td>{{ click_to_chat.integration_type|default:"click_to_chat" }}</td></tr>
+      <tr><th>Click-to-Chat base URL</th><td>{{ click_to_chat.base_url|default:"Not configured" }}</td></tr>
+      <tr><th>Configured business number (masked)</th><td>{{ click_to_chat.masked_number|default:"Not configured" }}</td></tr>
+      <tr><th>Cloud API enabled</th><td>{{ cloud_api_enabled }}</td></tr>
+      <tr><th>Configuration status</th><td>{% if click_to_chat.configured %}Ready (WhatsApp Business App Click-to-Chat){% else %}{{ click_to_chat.error|default:"Not configured" }}{% endif %}</td></tr>
+      <tr><th>Total historical Cloud API messages</th><td>{{ message_total }}</td></tr>
+    </tbody>
+  </table>
+
+  {% if click_to_chat.error %}
+  <p class="errornote">Configuration notice: {{ click_to_chat.error }}</p>
+  {% endif %}
+
+  <p class="help">Option C uses official WhatsApp Click-to-Chat links directly with the configured WhatsApp Business App number. Cloud API, automated OTPs, and Meta Graph API polling remain disabled.</p>
+
+  <h2>Template configuration</h2>
+  <table>
+    <thead><tr><th>Name</th><th>Category</th><th>Approval status</th><th>Active</th></tr></thead>
+    <tbody>
+      {% for template in templates %}
+      <tr>
+        <td>{{ template.name }}</td>
+        <td>{{ template.category }}</td>
+        <td>{{ template.approval_status }}</td>
+        <td>{{ template.is_active }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4">No template records configured.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

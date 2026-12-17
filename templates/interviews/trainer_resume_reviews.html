@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Trainer Resume Reviews | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-info bg-opacity-25 text-info mb-1">FACULTY CAREER MENTORSHIP</span>
+            <h2 class="text-white fw-bold mb-0">Student Resume Review &amp; Feedback</h2>
+        </div>
+        <a href="{% url 'accounts:trainer_dashboard' %}" class="btn btn-outline-glow btn-sm">Trainer Dashboard</a>
+    </div>
+
+    <div class="glass-card p-4">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle small mb-0">
+                <thead>
+                    <tr class="text-muted">
+                        <th>STUDENT</th>
+                        <th>TARGET ROLE &amp; SCORE</th>
+                        <th>PDF / UPLOAD</th>
+                        <th>STATUS</th>
+                        <th>FEEDBACK &amp; APPROVAL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in profiles %}
+                    <tr>
+                        <td class="text-white fw-semibold">{{ p.full_name|default:p.student.email }}<div class="text-muted">{{ p.student.email }}</div></td>
+                        <td>
+                            <div class="text-info">{{ p.target_role|default:"Not set" }}</div>
+                            <div class="text-muted">ATS Score: {{ p.ai_analysis_report.resume_score|default:0 }}%</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'interviews:download_student_resume_pdf' student_id=p.student_id %}" class="btn btn-sm btn-outline-glow py-0 px-2">ATS PDF</a>
+                            {% if p.uploaded_resume_file %}
+                            <a href="{{ p.uploaded_resume_file.url }}" target="_blank" class="btn btn-sm btn-dark border-secondary text-white py-0 px-2 mt-1">Uploaded File</a>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge {% if p.review_status == 'APPROVED' %}bg-success{% elif p.review_status == 'CHANGES_REQUESTED' %}bg-warning text-dark{% elif p.review_status == 'SUBMITTED_FOR_REVIEW' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                                {{ p.get_review_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <form method="post" class="d-flex flex-wrap gap-1 align-items-center">
+                                {% csrf_token %}
+                                <input type="hidden" name="profile_id" value="{{ p.id }}">
+                                <select name="review_status" class="form-select form-select-sm bg-dark text-white border-secondary" style="max-width: 160px;">
+                                    {% for code, label in review_statuses %}
+                                    <option value="{{ code }}" {% if p.review_status == code %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <input type="text" name="trainer_feedback" value="{{ p.trainer_feedback }}" placeholder="Feedback for student" class="form-control form-control-sm bg-dark text-white border-secondary" style="max-width: 220px;">
+                                <button type="submit" class="btn btn-sm btn-primary-glow py-0 px-2">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No student resume profiles found yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

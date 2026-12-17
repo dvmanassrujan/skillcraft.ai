@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Coding Assessment Report | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 880px;">
+    <div class="glass-card p-4 p-lg-5 text-center mb-4 border {% if attempt.passed %}border-success{% else %}border-warning{% endif %} border-opacity-40">
+        <span class="badge {% if attempt.passed %}bg-success{% else %}bg-warning text-dark{% endif %} mb-2">
+            {% if attempt.passed %}ASSESSMENT PASSED{% else %}NEEDS IMPROVEMENT{% endif %}
+            {% if attempt.auto_submitted %} • AUTO-SUBMITTED ON TIMEOUT{% endif %}
+        </span>
+        <h2 class="text-white fw-bold mb-1">{{ attempt.assessment.title }}</h2>
+        <div class="display-4 fw-extrabold text-info my-3">{{ attempt.percentage }}%</div>
+        <p class="text-secondary small mb-3">Marks Scored: <strong>{{ attempt.score }} / {{ attempt.total_marks }}</strong> (Pass Threshold: {{ attempt.assessment.pass_percentage }}%)</p>
+        <a href="{% url 'assessments:coding_list' %}" class="btn btn-outline-glow btn-sm">All Coding Assessments</a>
+    </div>
+
+    <div class="d-flex flex-column gap-3">
+        {% for item in items %}
+        <div class="glass-card p-4 small">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong class="text-white">{{ item.title }} <span class="badge bg-primary bg-opacity-25 text-primary ms-1">{{ item.problem_type }}</span></strong>
+                <span class="badge {% if item.earned == item.max_marks %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ item.earned }} / {{ item.max_marks }} Marks</span>
+            </div>
+            {% if item.tests_total %}
+            <div class="text-info mb-1">Test Cases Passed: {{ item.tests_passed }} / {{ item.tests_total }}</div>
+            {% endif %}
+            {% if item.output %}
+            <pre class="p-2 rounded bg-dark border border-secondary border-opacity-25 text-secondary mb-2">{{ item.output }}</pre>
+            {% endif %}
+            <div class="text-muted">Submitted Answer: <code>{{ item.submitted|default:"(Blank)" }}</code></div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

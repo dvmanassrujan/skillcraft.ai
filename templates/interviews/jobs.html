@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% block title %}Job Opportunities & Career Assistance | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="glass-card p-4 p-lg-5 mb-4 border border-success border-opacity-30">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge bg-success bg-opacity-25 text-success mb-2">CAREER ASSISTANCE PORTAL</span>
+                <h1 class="text-white fw-extrabold mb-1">Curated Job Opportunities &amp; Application Tracker</h1>
+                <p class="text-secondary small mb-0">
+                    Readiness Status:
+                    <span class="badge {% if readiness.status == 'ELIGIBLE' %}bg-success{% elif readiness.status == 'PENDING_REVIEW' %}bg-info{% elif readiness.status == 'NOT_ELIGIBLE' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                        {{ readiness.get_status_display }}
+                    </span>
+                    • Best Mock Score: <strong class="text-info">{{ best_score }}%</strong> (Min required: {{ required_score }}%).
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'interviews:hub' %}" class="btn btn-outline-glow btn-sm">
+                    <i class="bi bi-terminal me-1"></i> Mock Interview Hub
+                </a>
+                <a href="{% url 'interviews:career_prep' %}" class="btn btn-outline-glow btn-sm">
+                    <i class="bi bi-file-earmark-person me-1"></i> Career Prep &amp; Resume
+                </a>
+                {% if is_staff_role %}
+                <a href="{% url 'interviews:manage_readiness' %}" class="btn btn-dark border-primary text-primary btn-sm">
+                    <i class="bi bi-sliders me-1"></i> Readiness Criteria &amp; Review
+                </a>
+                <a href="{% url 'interviews:create_job' %}" class="btn btn-primary-glow btn-sm">
+                    <i class="bi bi-plus-circle me-1"></i> Publish Job Opening
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="alert alert-warning border-warning border-opacity-25 bg-warning bg-opacity-10 text-warning small mt-3 mb-0">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <strong>Career Assistance Notice:</strong> Job opportunities and career guidance are provided to support eligible learners and do not guarantee employment or placement. External employer hiring outcomes are decided strictly by respective hiring companies.
+        </div>
+    </div>
+
+    {% if notifications %}
+    <div class="glass-card p-3 mb-4 border border-info border-opacity-25">
+        <div class="text-info small fw-bold mb-2"><i class="bi bi-bell-fill me-1"></i> Recent Career Alerts &amp; Updates</div>
+        <div class="d-flex flex-column gap-1">
+            {% for note in notifications|slice:":3" %}
+            <div class="small text-secondary"><strong class="text-white">{{ note.title }}</strong> — {{ note.message }}</div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Readiness Breakdown -->
+    {% if readiness.evaluation_snapshot.checks %}
+    <div class="glass-card p-4 mb-4">
+        <h5 class="text-white fw-bold mb-3">Configurable Job Readiness Checklist</h5>
+        <div class="row g-2">
+            {% for key, chk in readiness.evaluation_snapshot.checks.items %}
+            <div class="col-md-4 col-lg-3">
+                <div class="p-3 rounded bg-dark border {% if chk.passed %}border-success{% else %}border-secondary{% endif %} border-opacity-40 small h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-white-50">{{ chk.label }}</span>
+                        <span class="badge {% if chk.passed %}bg-success{% else %}bg-secondary{% endif %}">{% if chk.passed %}Pass{% else %}Pending{% endif %}</span>
+                    </div>
+                    <div class="text-white fw-semibold">Actual: {{ chk.actual }} / Target: {{ chk.required }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not is_eligible %}
+    <div class="glass-card p-5 text-center">
+        <i class="bi bi-lock-fill text-warning display-4 mb-3"></i>
+        <h4 class="text-white fw-bold mb-2">Complete Required Mock Interview &amp; Readiness Checks</h4>
+        <p class="text-secondary small mx-auto mb-4" style="max-width: 580px;">
+            Score at least <strong>{{ required_score }}%</strong> in any AI Mock Interview session (Python, MySQL, ML, Deep Learning, GenAI, or Agentic AI) or obtain trainer readiness approval to unlock verified job matching and direct application tracking.
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+            <a href="{% url 'interviews:hub' %}" class="btn btn-primary-glow">Start Mock Interview Now</a>
+            <a href="{% url 'interviews:career_prep' %}" class="btn btn-outline-glow">Update Resume &amp; Career Profile</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="row g-4 mb-5">
+        {% for item in matched_jobs %}
+        {% with job=item.job %}
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between {% if not job.is_active %}opacity-75 border-warning{% endif %}">
+                <div>
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <h5 class="text-white fw-bold mb-1">
+                                {{ job.title }}
+                                {% if not job.is_active %}<span class="badge bg-warning text-dark ms-1">Unpublished</span>{% endif %}
+                            </h5>
+                            <div class="text-info small fw-semibold">{{ job.company_name }} • {{ job.location }}</div>
+                            {% if job.salary_info %}<div class="text-success small">Salary (Verified): {{ job.salary_info }}</div>{% endif %}
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-info bg-opacity-25 text-info d-block mb-1">{{ item.match_score }}% Profile Match</span>
+                            <span class="badge bg-primary bg-opacity-20 text-primary">{{ job.experience_required }}</span>
+                        </div>
+                    </div>
+                    <p class="text-secondary small my-2">{{ job.description }}</p>
+
+                    <div class="row g-2 small mb-2">
+                        <div class="col-sm-6 text-muted">Education: <span class="text-white-50">{{ job.educational_qualifications }}</span></div>
+                        <div class="col-sm-6 text-muted">Deadline: <span class="text-white-50">{% if job.application_deadline %}{{ job.application_deadline }}{% else %}Rolling{% endif %}</span></div>
+                    </div>
+
+                    {% if item.matched_skills %}
+                    <div class="mb-2 small">
+                        <span class="text-success fw-semibold">Matched Skills:</span>
+                        {% for sk in item.matched_skills %}<span class="badge bg-success bg-opacity-25 text-success me-1">{{ sk }}</span>{% endfor %}
+                    </div>
+                    {% endif %}
+                    {% if item.missing_skills %}
+                    <div class="mb-2 small">
+                        <span class="text-warning fw-semibold">Missing Skills to Upskill:</span>
+                        {% for sk in item.missing_skills %}<span class="badge bg-warning bg-opacity-25 text-warning me-1">{{ sk }}</span>{% endfor %}
+                    </div>
+                    {% endif %}
+                    {% if item.missing_skill_courses %}
+                    <div class="small text-info mb-2">
+                        Recommended Course(s):
+                        {% for c in item.missing_skill_courses %}
+                        <a href="{% url 'courses:detail' slug=c.slug %}" class="text-info text-decoration-underline me-2">{{ c.title }}</a>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% if item.warnings %}
+                    <div class="small text-secondary fst-italic mb-2">
+                        {% for w in item.warnings %}<div>• {{ w }}</div>{% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="pt-3 border-top border-secondary border-opacity-25">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="small text-muted">
+                            Min Interview: {{ job.min_interview_score }}%
+                            {% if job.company_website %} • <a href="{{ job.company_website }}" target="_blank" rel="noopener" class="text-info">Company Site</a>{% endif %}
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{{ job.apply_url }}" target="_blank" rel="noopener" class="btn btn-outline-glow btn-sm">
+                                Official Apply Link <i class="bi bi-box-arrow-up-right ms-1"></i>
+                            </a>
+                            <form method="post" action="{% url 'interviews:apply_job' job_id=job.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary-glow btn-sm">
+                                    {% if item.application %}Update Tracked Application{% else %}Track as Applied{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    {% if is_staff_role %}
+                    <div class="mt-2 d-flex gap-2 justify-content-end">
+                        <a href="{% url 'interviews:edit_job' job_id=job.id %}" class="btn btn-sm btn-dark border-secondary text-white">Edit</a>
+                        <form method="post" action="{% url 'interviews:toggle_job' job_id=job.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-dark border-warning text-warning">{% if job.is_active %}Unpublish{% else %}Publish{% endif %}</button>
+                        </form>
+                        <form method="post" action="{% url 'interviews:delete_job' job_id=job.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-dark border-danger text-danger">Delete</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endwith %}
+        {% empty %}
+        <div class="col-12">
+            <div class="glass-card p-4 text-center text-secondary">
+                You are eligible for career assistance! No active job listings posted yet — check back soon or review Resume Building &amp; Soft Skills in Career Prep.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if applications %}
+    <div class="glass-card p-4">
+        <h5 class="text-white fw-bold mb-3">My Tracked Job Applications</h5>
+        <p class="text-muted small">Tracking your self-reported application pipeline separately from employer-verified hiring decisions.</p>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle mb-0 small">
+                <thead>
+                    <tr class="text-muted">
+                        <th>JOB ROLE</th>
+                        <th>COMPANY</th>
+                        <th>MATCH SCORE</th>
+                        <th>CURRENT STATUS</th>
+                        <th>VERIFICATION</th>
+                        <th>UPDATE STATUS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td class="text-white fw-semibold">{{ app.job.title }}</td>
+                        <td class="text-info">{{ app.job.company_name }}</td>
+                        <td>{{ app.match_score }}%</td>
+                        <td><span class="badge bg-primary">{{ app.get_status_display }}</span></td>
+                        <td>
+                            {% if app.employer_decision_verified %}
+                            <span class="badge bg-success">Employer Verified</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Student Tracked</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'interviews:update_application_status' application_id=app.id %}" class="d-flex gap-2">
+                                {% csrf_token %}
+                                <select name="status" class="form-select form-select-sm bg-dark text-white border-secondary">
+                                    {% for code, label in application_statuses %}
+                                    <option value="{{ code }}" {% if app.status == code %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-glow">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

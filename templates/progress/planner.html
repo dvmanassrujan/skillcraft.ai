@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% block title %}Personalized Learning Planner | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="glass-card p-4 p-lg-5 mb-4 border border-primary border-opacity-30">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge bg-primary bg-opacity-25 text-primary mb-2">STRUCTURED STUDY ROADMAP</span>
+                <h2 class="text-white fw-extrabold mb-1">My Personalized Learning Planner</h2>
+                <p class="text-secondary small mb-0">
+                    Weekly Target: <strong class="text-info">{{ pref.weekly_hours_target }} hrs/week</strong> •
+                    Preferred Days: <strong class="text-white">{{ pref.preferred_days }}</strong> •
+                    Slot: <strong class="text-warning">{{ pref.daily_study_slot }}</strong>
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'accounts:student_dashboard' %}" class="btn btn-outline-glow btn-sm">Dashboard</a>
+                <a href="{% url 'core:notifications' %}" class="btn btn-dark border-secondary text-white btn-sm">Notifications</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary KPI Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">OPEN STUDY GOALS</div>
+                <div class="text-white fs-3 fw-bold">{{ open_goals_count }}</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">GOALS COMPLETED</div>
+                <div class="text-success fs-3 fw-bold">{{ completed_goals_count }}</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">UPCOMING DEADLINES</div>
+                <div class="text-warning fs-3 fw-bold">{{ upcoming_assignments|length|add:upcoming_projects|length }}</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">UPCOMING LIVE CLASSES</div>
+                <div class="text-info fs-3 fw-bold">{{ upcoming_classes|length }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Study Goals + Add Goal + Weekly Preferences -->
+        <div class="col-lg-7">
+            <div class="glass-card p-4 mb-4">
+                <h5 class="text-white fw-bold mb-3"><i class="bi bi-check2-square text-primary me-2"></i>Add Custom Study Goal</h5>
+                <form method="post" class="row g-2 small">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_goal">
+                    <div class="col-md-6">
+                        <input type="text" name="title" class="form-control bg-dark text-white border-secondary" required placeholder="e.g. Finish Python Decorators & 2 Coding Labs">
+                    </div>
+                    <div class="col-md-3">
+                        <input type="date" name="target_date" class="form-control bg-dark text-white border-secondary" required>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="priority" class="form-select bg-dark text-white border-secondary">
+                            {% for code, label in priorities %}
+                            <option value="{{ code }}" {% if code == 'MEDIUM' %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <select name="course_id" class="form-select bg-dark text-white border-secondary">
+                            <option value="">General Study / Mock Interview</option>
+                            {% for c in enrolled_courses %}
+                            <option value="{{ c.id }}">{{ c.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="number" name="estimated_minutes" value="60" min="10" class="form-control bg-dark text-white border-secondary" placeholder="Minutes">
+                    </div>
+                    <div class="col-md-3 d-grid">
+                        <button type="submit" class="btn btn-primary-glow btn-sm">+ Add Goal</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="glass-card p-4 mb-4">
+                <h5 class="text-white fw-bold mb-3">My Scheduled Study Tasks</h5>
+                <div class="d-flex flex-column gap-2 small">
+                    {% for goal in goals %}
+                    <div class="p-3 rounded bg-dark border border-secondary border-opacity-25 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <div class="fw-semibold {% if goal.status == 'COMPLETED' %}text-decoration-line-through text-muted{% else %}text-white{% endif %}">
+                                {{ goal.title }}
+                            </div>
+                            <div class="text-muted">
+                                Due: {{ goal.target_date }} • {{ goal.estimated_minutes }} min •
+                                <span class="badge {% if goal.priority == 'HIGH' %}bg-danger{% elif goal.priority == 'MEDIUM' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ goal.get_priority_display }}</span>
+                                {% if goal.course %} • {{ goal.course.title }}{% endif %}
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="toggle_goal">
+                                <input type="hidden" name="goal_id" value="{{ goal.id }}">
+                                <button type="submit" class="btn btn-sm {% if goal.status == 'COMPLETED' %}btn-outline-warning{% else %}btn-outline-success{% endif %} py-0 px-2">
+                                    {% if goal.status == 'COMPLETED' %}Reopen{% else %}Complete{% endif %}
+                                </button>
+                            </form>
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete_goal">
+                                <input type="hidden" name="goal_id" value="{{ goal.id }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted mb-0">No custom study goals yet. Add your next learning target above!</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Weekly Schedule Preferences</h5>
+                <form method="post" class="row g-2 small">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_schedule">
+                    <div class="col-md-3">
+                        <label class="form-label text-white-50">Weekly Hours</label>
+                        <input type="number" name="weekly_hours_target" value="{{ pref.weekly_hours_target }}" min="1" class="form-control bg-dark text-white border-secondary">
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label text-white-50">Preferred Study Days</label>
+                        <input type="text" name="preferred_days" value="{{ pref.preferred_days }}" class="form-control bg-dark text-white border-secondary">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-white-50">Daily Study Slot</label>
+                        <input type="text" name="daily_study_slot" value="{{ pref.daily_study_slot }}" class="form-control bg-dark text-white border-secondary">
+                    </div>
+                    <div class="col-12 mt-2 d-flex justify-content-between align-items-center">
+                        <label class="text-white-50">
+                            <input type="checkbox" name="reminder_enabled" {% if pref.reminder_enabled %}checked{% endif %}> Enable deadline &amp; study reminders
+                        </label>
+                        <button type="submit" class="btn btn-outline-glow btn-sm">Save Preferences</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Upcoming Course Lessons, Deadlines & Live Classes -->
+        <div class="col-lg-5">
+            <div class="glass-card p-4 mb-4">
+                <h5 class="text-white fw-bold mb-3">Next Recommended Lessons</h5>
+                {% for item in course_pacing %}
+                <div class="p-3 rounded bg-dark border border-secondary border-opacity-25 mb-2 small">
+                    <div class="d-flex justify-content-between mb-1">
+                        <strong class="text-white">{{ item.course.title }}</strong>
+                        <span class="text-info fw-bold">{{ item.progress.completion_percentage }}%</span>
+                    </div>
+                    {% if item.next_lesson %}
+                    <a href="{% url 'videos:player' course_slug=item.course.slug lesson_slug=item.next_lesson.slug %}" class="text-primary text-decoration-underline">
+                        Continue: {{ item.next_lesson.title }} &rarr;
+                    </a>
+                    {% else %}
+                    <span class="text-success">All published lessons completed!</span>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p class="text-muted small mb-0">Enroll in a course to generate automated lesson pacing.</p>
+                {% endfor %}
+            </div>
+
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Upcoming Deadlines &amp; Live Sessions</h5>
+                {% for a in upcoming_assignments %}
+                <div class="p-2 rounded bg-dark border border-secondary border-opacity-25 mb-2 small">
+                    <span class="badge bg-warning text-dark">Assignment</span>
+                    <a href="{% url 'assessments:assignment_detail' assignment_id=a.id %}" class="text-white ms-1">{{ a.title }}</a>
+                    <div class="text-muted">Due: {{ a.due_date|date:"M d, Y h:i A" }}</div>
+                </div>
+                {% endfor %}
+                {% for p in upcoming_projects %}
+                <div class="p-2 rounded bg-dark border border-secondary border-opacity-25 mb-2 small">
+                    <span class="badge bg-info text-dark">Project</span>
+                    <a href="{% url 'assessments:project_detail' project_id=p.id %}" class="text-white ms-1">{{ p.title }}</a>
+                    <div class="text-muted">Due: {{ p.due_date|date:"M d, Y h:i A" }}</div>
+                </div>
+                {% endfor %}
+                {% for cls in upcoming_classes %}
+                <div class="p-2 rounded bg-dark border border-secondary border-opacity-25 mb-2 small">
+                    <span class="badge bg-danger">Live Class</span>
+                    <a href="{% url 'live_classes:list' %}" class="text-white ms-1">{{ cls.title }}</a>
+                    <div class="text-muted">{{ cls.scheduled_start_time|date:"M d, Y h:i A" }}</div>
+                </div>
+                {% endfor %}
+                {% if not upcoming_assignments and not upcoming_projects and not upcoming_classes %}
+                <p class="text-muted small mb-0">No upcoming deadlines or live sessions in the next 14 days.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 780px;">
+    <div class="glass-card p-4 p-lg-5 border border-primary border-opacity-25">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <span class="badge bg-primary bg-opacity-25 text-primary mb-1">COURSE CONTENT BUILDER</span>
+                <h2 class="text-white fw-bold mb-0">{{ title }}</h2>
+                <div class="text-secondary small">{{ course.title }} &bull; Module {{ module.order }}</div>
+            </div>
+            <a href="{% url 'courses:manage_modules' course_id=course.id %}" class="btn btn-outline-glow btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Back to Modules
+            </a>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label text-white-50 small">Lesson Title</label>
+                    {{ form.title }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-white-50 small">Order</label>
+                    {{ form.order }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-white-50 small">Duration (sec)</label>
+                    {{ form.duration_seconds }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Lesson Description &amp; Learning Notes</label>
+                    {{ form.description }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-white-50 small">Downloadable PDF / Resource Notes</label>
+                    {{ form.downloadable_material }}
+                    {% if lesson and lesson.downloadable_material %}
+                    <div class="small mt-1">
+                        Current file: <a href="{{ lesson.downloadable_material.url }}" target="_blank" class="text-info">{{ lesson.downloadable_material.name }}</a>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-white-50 small">Prerequisite Lesson (Optional)</label>
+                    {{ form.prerequisite_lesson }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-white-50 small">Scheduled Release (Optional)</label>
+                    {{ form.release_at }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-white-50 small">Release Days After Enrollment</label>
+                    {{ form.release_days_after_enrollment }}
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check mt-2">
+                        {{ form.is_published }}
+                        <label class="form-check-label text-white small" for="{{ form.is_published.id_for_label }}">Published (visible to enrolled students)</label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check mt-2">
+                        {{ form.is_free_preview }}
+                        <label class="form-check-label text-info small" for="{{ form.is_free_preview.id_for_label }}">Free Preview Lesson</label>
+                    </div>
+                </div>
+            </div>
+
+            {% if form.errors %}
+            <div class="alert alert-danger small mt-3 mb-0">{{ form.errors }}</div>
+            {% endif %}
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary-glow px-4">
+                    <i class="bi bi-check2-circle me-1"></i> Save Lesson &amp; Materials
+                </button>
+                <a href="{% url 'courses:manage_modules' course_id=course.id %}" class="btn btn-dark border-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

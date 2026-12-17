@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}1-on-1 Career Mentorship | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="glass-card p-4 p-lg-5 mb-4 border border-info border-opacity-30">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge bg-info bg-opacity-25 text-info mb-2">PERSONALIZED CAREER COACHING</span>
+                <h2 class="text-white fw-extrabold mb-1">1-on-1 Career &amp; Technical Mentorship</h2>
+                <p class="text-secondary small mb-0">Book live sessions for resume reviews, mock technical coaching, project guidance, career planning, and soft-skills improvement.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'interviews:career_prep' %}" class="btn btn-outline-glow btn-sm">Career Prep</a>
+                {% if user.is_trainer or user.is_administrator %}
+                <a href="{% url 'interviews:manage_mentorship' %}" class="btn btn-primary-glow btn-sm">Manage Availability &amp; Sessions</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3"><i class="bi bi-calendar-plus text-info me-2"></i>Book an Available Slot</h5>
+                <form method="post" class="small">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label text-white-50">Select Open Mentorship Slot *</label>
+                        <div class="d-flex flex-column gap-2">
+                            {% for s in available_slots %}
+                            <label class="p-3 rounded bg-dark border border-secondary border-opacity-40">
+                                <input type="radio" name="slot_id" value="{{ s.id }}" class="form-check-input me-2" required>
+                                <strong class="text-white">{{ s.topic_focus }}</strong>
+                                <div class="text-muted ms-4">{{ s.slot_date }} at {{ s.start_time }} ({{ s.duration_minutes }} min) • Trainer: {{ s.trainer.get_full_name|default:s.trainer.email }}</div>
+                            </label>
+                            {% empty %}
+                            <div class="p-3 rounded bg-dark text-muted">No open slots currently published. Please check back soon or message Support.</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-white-50">Session Topic *</label>
+                        <select name="topic" class="form-select bg-dark text-white border-secondary">
+                            {% for code, label in topics %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-white-50">Questions / Focus Notes</label>
+                        <textarea name="student_notes" rows="3" class="form-control bg-dark text-white border-secondary" placeholder="Share specific questions, GitHub repo link, or resume section to review..."></textarea>
+                    </div>
+                    {% if available_slots %}
+                    <button type="submit" class="btn btn-primary-glow px-4">Book 1-on-1 Session</button>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">My Mentorship Sessions</h5>
+                <div class="d-flex flex-column gap-3 small">
+                    {% for b in my_bookings %}
+                    <div class="p-3 rounded bg-dark border border-secondary border-opacity-25">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong class="text-white">{{ b.get_topic_display }}</strong>
+                            <span class="badge {% if b.status == 'APPROVED' or b.status == 'COMPLETED' %}bg-success{% elif b.status == 'CANCELLED' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ b.get_status_display }}</span>
+                        </div>
+                        {% if b.slot %}
+                        <div class="text-info">{{ b.slot.slot_date }} at {{ b.slot.start_time }} ({{ b.slot.duration_minutes }}m)</div>
+                        {% if b.slot.meeting_link and b.status == 'APPROVED' %}
+                        <a href="{{ b.slot.meeting_link }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-glow mt-2 py-0 px-2">Join Mentorship Meeting</a>
+                        {% endif %}
+                        {% endif %}
+                        {% if b.trainer_feedback %}
+                        <div class="mt-2 p-2 rounded bg-black bg-opacity-40 text-secondary border border-info border-opacity-25">
+                            <strong class="text-info">Trainer Feedback:</strong> {{ b.trainer_feedback }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <p class="text-muted mb-0">No 1-on-1 mentorship bookings yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

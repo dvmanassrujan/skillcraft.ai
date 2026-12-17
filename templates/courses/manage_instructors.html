@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Multi-Instructor Collaboration | {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="badge bg-info bg-opacity-25 text-info mb-1">FACULTY COLLABORATION</span>
+            <h2 class="text-white fw-bold mb-0">Instructors: {{ course.title }}</h2>
+            <p class="text-muted small mb-0">Lead Owner: {{ course.trainer.get_full_name|default:course.trainer.email }}</p>
+        </div>
+        <a href="{% url 'courses:trainer_courses' %}" class="btn btn-outline-glow btn-sm">Back to Courses</a>
+    </div>
+
+    <div class="row g-4">
+        {% if can_assign %}
+        <div class="col-lg-5">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Assign Assistant / Module Instructor</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="assign">
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">Trainer</label>
+                        <select name="instructor_id" class="form-select bg-dark text-white border-secondary" required>
+                            {% for t in all_trainers %}<option value="{{ t.id }}">{{ t.get_full_name|default:t.username }} ({{ t.email }})</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">Role</label>
+                        <select name="role" class="form-select bg-dark text-white border-secondary">
+                            {% for code, label in roles %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">Module Scope (leave empty for all modules)</label>
+                        <select name="assigned_modules" multiple class="form-select bg-dark text-white border-secondary" size="3">
+                            {% for m in modules %}<option value="{{ m.id }}">Module {{ m.order }}: {{ m.title }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3 small text-white">
+                        <div class="col-6"><label class="form-check"><input type="checkbox" name="can_edit_content" value="1" class="form-check-input" checked> Edit Content</label></div>
+                        <div class="col-6"><label class="form-check"><input type="checkbox" name="can_grade_assignments" value="1" class="form-check-input" checked> Grade Work</label></div>
+                        <div class="col-6"><label class="form-check"><input type="checkbox" name="can_manage_live_classes" value="1" class="form-check-input" checked> Live Classes</label></div>
+                        <div class="col-6"><label class="form-check"><input type="checkbox" name="can_resolve_doubts" value="1" class="form-check-input" checked> Doubts</label></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary-glow btn-sm w-100">Save Instructor Assignment</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="{% if can_assign %}col-lg-7{% else %}col-12{% endif %}">
+            <div class="glass-card p-4 mb-4">
+                <h5 class="text-white fw-bold mb-3">Collaborators &amp; Workload</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover border-secondary border-opacity-25 small mb-0">
+                        <thead><tr class="text-muted"><th>INSTRUCTOR</th><th>ROLE</th><th>PERMISSIONS</th><th>WORKLOAD</th><th></th></tr></thead>
+                        <tbody>
+                            {% for row in workload_rows %}
+                            <tr>
+                                <td class="text-white">{{ row.collab.instructor.email }}</td>
+                                <td><span class="badge bg-primary">{{ row.collab.get_role_display }}</span></td>
+                                <td>
+                                    {% if row.collab.can_edit_content %}<span class="badge bg-dark border border-secondary">Content</span>{% endif %}
+                                    {% if row.collab.can_grade_assignments %}<span class="badge bg-dark border border-secondary">Grade</span>{% endif %}
+                                    {% if row.collab.can_manage_live_classes %}<span class="badge bg-dark border border-secondary">Live</span>{% endif %}
+                                </td>
+                                <td>{{ row.graded_count }} graded • {{ row.live_count }} live</td>
+                                <td class="text-end">
+                                    {% if can_assign %}
+                                    <form method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="remove">
+                                        <input type="hidden" name="assignment_id" value="{{ row.collab.id }}">
+                                        <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2">Remove</button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center text-muted py-3">No collaborating instructors assigned yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Instructor Activity History</h5>
+                {% for log in activity_logs %}
+                <div class="border-bottom border-secondary border-opacity-25 py-2 small d-flex justify-content-between">
+                    <span><strong class="text-info">{{ log.action }}</strong> — <span class="text-white">{{ log.instructor.email|default:"System" }}</span> ({{ log.details }})</span>
+                    <span class="text-muted">{{ log.created_at|date:"M d H:i" }}</span>
+                </div>
+                {% empty %}
+                <p class="text-muted small mb-0">No activity recorded yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

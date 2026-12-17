@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Notification Centre | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="badge bg-info bg-opacity-25 text-info mb-1">REAL-TIME UPDATES &amp; ALERTS</span>
+            <h2 class="text-white fw-bold mb-0">Central Notification Centre</h2>
+            <p class="text-muted small mb-0">Unread Notifications: <strong class="text-warning">{{ unread_count }}</strong></p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <form method="get" class="d-flex gap-2">
+                <select name="category" class="form-select form-select-sm bg-dark text-white border-secondary" onchange="this.form.submit()">
+                    <option value="">All Categories</option>
+                    {% for code, label in categories %}
+                    <option value="{{ code }}" {% if selected_category == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="mark_all_read">
+                <button type="submit" class="btn btn-outline-glow btn-sm">Mark All Read</button>
+            </form>
+            {% if user.is_trainer or user.is_administrator %}
+            <a href="{% url 'core:manage_notifications' %}" class="btn btn-primary-glow btn-sm">+ Send Announcement</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="glass-card p-4">
+        <div class="d-flex flex-column gap-3">
+            {% for n in notifications %}
+            <div class="p-3 rounded-3 bg-dark {% if not n.is_read %}border border-info border-opacity-50{% else %}border border-secondary border-opacity-25 opacity-75{% endif %}">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                    <div>
+                        <span class="badge bg-primary bg-opacity-25 text-primary me-1">{{ n.get_category_display }}</span>
+                        {% if not n.is_read %}<span class="badge bg-warning text-dark">Unread</span>{% endif %}
+                        {% if n.email_sent %}<span class="badge bg-success bg-opacity-25 text-success">Emailed</span>{% endif %}
+                        <h6 class="text-white fw-bold mt-2 mb-1">{{ n.title }}</h6>
+                        <p class="text-secondary small mb-1">{{ n.message }}</p>
+                        <div class="text-muted" style="font-size: 0.75rem;">{{ n.created_at|date:"M d, Y h:i A" }}</div>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        {% if n.action_url %}
+                        <form method="post" action="{% url 'core:mark_notification_read' notif_id=n.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ n.action_url }}">
+                            <button type="submit" class="btn btn-sm btn-outline-glow">Open &rarr;</button>
+                        </form>
+                        {% elif not n.is_read %}
+                        <form method="post" action="{% url 'core:mark_notification_read' notif_id=n.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-dark border-secondary text-white">Mark Read</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-bell-slash fs-1 d-block mb-2"></i>
+                No notifications yet.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

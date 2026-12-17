@@ -1,0 +1,66 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.SkillCraftAI.appname">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:label="SkillCraft-AI"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="true"
+        android:supportsRtl="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+
+            <!-- Default App Launcher -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Android App Links: Firebase Authentication Email Verification -->
+            <!-- Direct match for email verification redirect URL: https://skillcraft-ai-61060.web.app/finish-signup -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <!-- Authorized Domain 1: skillcraft-ai-61060.firebaseapp.com -->
+                <data
+                    android:scheme="https"
+                    android:host="skillcraft-ai-61060.firebaseapp.com"
+                    android:pathPrefix="/finish-signup" />
+
+                <!-- Authorized Domain 1 (Dynamic Link Action): skillcraft-ai-61060.firebaseapp.com -->
+                <data
+                    android:scheme="https"
+                    android:host="skillcraft-ai-61060.firebaseapp.com"
+                    android:pathPrefix="/__/auth/links" />
+
+                <!-- Authorized Domain 2: skillcraft-ai-61060.web.app -->
+                <data
+                    android:scheme="https"
+                    android:host="skillcraft-ai-61060.web.app"
+                    android:pathPrefix="/finish-signup" />
+            </intent-filter>
+
+            <!-- Custom URL Scheme Fallback (skillcraftai://finish-signup) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="skillcraftai"
+                    android:host="finish-signup" />
+            </intent-filter>
+
+        </activity>
+    </application>
+</manifest>

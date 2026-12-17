@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}Manage Free Demo Sessions &amp; Bookings | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary mb-1">TRAINER &amp; ADMIN DEMO PORTAL</span>
+            <h2 class="text-white fw-bold mb-0">Demo Slots &amp; Visitor Booking Approvals</h2>
+        </div>
+        <a href="{% url 'live_classes:book_demo' %}" class="btn btn-outline-glow btn-sm">Public Booking Page</a>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Create Open Demo Session Slot</h5>
+                <form method="post" class="row g-2 small">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_slot">
+                    <div class="col-12">
+                        <label class="form-label text-white-50">Course *</label>
+                        <select name="course_id" class="form-select bg-dark text-white border-secondary" required>
+                            {% for c in courses %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-white-50">Session Title *</label>
+                        <input type="text" name="title" class="form-control bg-dark text-white border-secondary" required placeholder="e.g. Live GenAI & RAG Career Orientation">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50">Date *</label>
+                        <input type="date" name="session_date" class="form-control bg-dark text-white border-secondary" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50">Start Time *</label>
+                        <input type="time" name="start_time" class="form-control bg-dark text-white border-secondary" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50">Duration (mins)</label>
+                        <input type="number" name="duration_minutes" value="45" class="form-control bg-dark text-white border-secondary">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50">Max Seats</label>
+                        <input type="number" name="max_seats" value="30" class="form-control bg-dark text-white border-secondary">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-white-50">Meeting Link</label>
+                        <input type="url" name="meeting_link" class="form-control bg-dark text-white border-secondary" placeholder="https://meet.google.com/...">
+                    </div>
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-primary-glow btn-sm px-4">Create Demo Slot</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Open Demo Sessions</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle small mb-0">
+                        <thead>
+                            <tr class="text-muted">
+                                <th>TITLE</th>
+                                <th>COURSE</th>
+                                <th>DATE / TIME</th>
+                                <th>SEATS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ds in demo_sessions %}
+                            <tr>
+                                <td class="text-white fw-semibold">{{ ds.title }}</td>
+                                <td>{{ ds.course.title }}</td>
+                                <td>{{ ds.session_date }} {{ ds.start_time }}</td>
+                                <td class="text-info">{{ ds.booked_seats }} / {{ ds.max_seats }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">No demo sessions created yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card p-4">
+        <h5 class="text-white fw-bold mb-3">Demo Booking Requests</h5>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle small mb-0">
+                <thead>
+                    <tr class="text-muted">
+                        <th>CODE</th>
+                        <th>VISITOR</th>
+                        <th>COURSE &amp; DATE</th>
+                        <th>STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings %}
+                    <tr>
+                        <td class="text-info font-monospace">{{ b.booking_code }}</td>
+                        <td><strong class="text-white">{{ b.visitor_name }}</strong><div class="text-muted">{{ b.visitor_email }} • {{ b.visitor_phone }}</div></td>
+                        <td>{{ b.course.title }}<div class="text-muted">{{ b.preferred_date }} {{ b.preferred_time }}</div></td>
+                        <td><span class="badge {% if b.status == 'APPROVED' %}bg-success{% elif b.status == 'REJECTED' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ b.get_status_display }}</span></td>
+                        <td>
+                            <form method="post" class="d-flex flex-wrap gap-1 align-items-center">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="update_booking">
+                                <input type="hidden" name="booking_id" value="{{ b.id }}">
+                                <select name="status" class="form-select form-select-sm bg-dark text-white border-secondary" style="max-width: 150px;">
+                                    {% for code, label in booking_statuses %}
+                                    <option value="{{ code }}" {% if b.status == code %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <input type="text" name="trainer_notes" value="{{ b.trainer_notes }}" placeholder="Notes" class="form-control form-control-sm bg-dark text-white border-secondary" style="max-width: 140px;">
+                                <button type="submit" class="btn btn-sm btn-outline-glow py-0 px-2">Update</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-3">No demo booking requests yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

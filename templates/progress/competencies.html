@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}Learning Outcomes &amp; Competencies | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary mb-1">SKILL TRACKING</span>
+            <h2 class="text-white fw-bold mb-0">{% if is_staff %}Student Skills &amp; Outcomes{% else %}My Course Skills{% endif %}</h2>
+            <p class="text-muted small mb-0">Progress is measured through graded assignments, quizzes, projects, and trainer feedback.</p>
+        </div>
+        <a href="{% url 'core:dashboard_router' %}" class="btn btn-outline-glow btn-sm">Dashboard</a>
+    </div>
+
+    {% if not is_staff %}
+        {% for cr in course_reports %}
+        <div class="glass-card p-4 mb-4">
+            <h5 class="text-white fw-bold mb-3">{{ cr.course.title }}</h5>
+            <div class="row g-3">
+                {% for rec in cr.records %}
+                <div class="col-md-6">
+                    <div class="p-3 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong class="text-white">{{ rec.competency.title }}</strong>
+                            <span class="badge {% if rec.proficiency_status == 'DEMONSTRATED' %}bg-success{% elif rec.proficiency_status == 'DEVELOPING' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                {{ rec.get_proficiency_status_display }}
+                            </span>
+                        </div>
+                        <p class="text-secondary small mb-2">{{ rec.competency.outcome_statement }}</p>
+                        <div class="small text-info mb-1">Evidence Score: {{ rec.evidence_score }}% (Min {{ rec.competency.minimum_pass_score }}%)</div>
+                        {% if rec.trainer_verified %}<div class="badge bg-info text-dark">Trainer Verified</div>{% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="glass-card p-4 text-center text-muted">No structured competencies configured yet for your enrolled courses.</div>
+        {% endfor %}
+    {% else %}
+        <form method="get" class="mb-4 d-flex gap-2 align-items-center" style="max-width: 420px;">
+            <select name="course" class="form-select bg-dark text-white border-secondary" onchange="this.form.submit()">
+                {% for c in courses %}<option value="{{ c.id }}" {% if selected_course.id == c.id %}selected{% endif %}>{{ c.title }}</option>{% endfor %}
+            </select>
+        </form>
+
+        {% if selected_course %}
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="glass-card p-4">
+                    <h5 class="text-white fw-bold mb-3">+ Define Competency / Outcome</h5>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="create_competency">
+                        <input type="hidden" name="course_id" value="{{ selected_course.id }}">
+                        <div class="mb-2">
+                            <label class="form-label text-white-50 small">Competency Title</label>
+                            <input type="text" name="title" class="form-control bg-dark text-white border-secondary" placeholder="e.g. Object-Oriented Programming" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label text-white-50 small">Module (Optional)</label>
+                            <select name="module_id" class="form-select bg-dark text-white border-secondary">
+                                <option value="">Course-Wide Outcome</option>
+                                {% for m in modules %}<option value="{{ m.id }}">Module {{ m.order }}: {{ m.title }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label text-white-50 small">Outcome Statement</label>
+                            <textarea name="outcome_statement" rows="2" class="form-control bg-dark text-white border-secondary"></textarea>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label text-white-50 small">Minimum Evidence Score (%)</label>
+                            <input type="number" name="minimum_pass_score" value="60" min="0" max="100" class="form-control bg-dark text-white border-secondary">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label text-white-50 small">Map Assignments / Quizzes / Projects</label>
+                            <select name="assignments" multiple class="form-select form-select-sm bg-dark text-white border-secondary mb-1" size="2">
+                                {% for a in assignments %}<option value="{{ a.id }}">Assignment: {{ a.title }}</option>{% endfor %}
+                            </select>
+                            <select name="quizzes" multiple class="form-select form-select-sm bg-dark text-white border-secondary mb-1" size="2">
+                                {% for q in quizzes %}<option value="{{ q.id }}">Quiz: {{ q.title }}</option>{% endfor %}
+                            </select>
+                            <select name="projects" multiple class="form-select form-select-sm bg-dark text-white border-secondary" size="2">
+                                {% for p in projects %}<option value="{{ p.id }}">Project: {{ p.title }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary-glow btn-sm w-100 mt-2">Add Competency</button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="glass-card p-4">
+                    <h5 class="text-white fw-bold mb-3">Competency Report: {{ selected_course.title }}</h5>
+                    {% for row in report.competency_rows %}
+                    <div class="p-3 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
+                            <strong class="text-white">{{ row.competency.title }}</strong>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-info text-dark">{{ row.demonstrated_count }}/{{ row.total_tracked }} Demonstrated • Avg {{ row.avg_score }}%</span>
+                                <form method="post" class="d-inline" onsubmit="return confirm('Delete this competency?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete_competency">
+                                    <input type="hidden" name="course_id" value="{{ selected_course.id }}">
+                                    <input type="hidden" name="competency_id" value="{{ row.competency.id }}">
+                                    <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2" title="Delete competency"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="small text-muted mb-2">{{ row.competency.outcome_statement }}</div>
+                        {% for rec in row.records %}
+                        <div class="d-flex justify-content-between align-items-center border-top border-secondary border-opacity-25 pt-1 mt-1 small">
+                            <span class="text-white">{{ rec.student.email }} — {{ rec.evidence_score }}% ({{ rec.get_proficiency_status_display }})</span>
+                            {% if not rec.trainer_verified %}
+                            <form method="post" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="verify_record">
+                                <input type="hidden" name="course_id" value="{{ selected_course.id }}">
+                                <input type="hidden" name="record_id" value="{{ rec.id }}">
+                                <button type="submit" class="btn btn-xs btn-outline-success py-0 px-2">Verify</button>
+                            </form>
+                            {% else %}
+                            <span class="badge bg-success">Verified</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small mb-0">No competencies defined yet for this course.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Compare Courses | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="badge bg-info bg-opacity-25 text-info mb-1">SIDE-BY-SIDE COMPARISON</span>
+            <h2 class="text-white fw-bold mb-0">Course Comparison Matrix</h2>
+            <p class="text-secondary small mb-0">Compare verified curriculum scope, prerequisites, practical projects, seat capacity, and pricing across up to 4 courses.</p>
+        </div>
+        <a href="{% url 'courses:list' %}" class="btn btn-outline-glow btn-sm">Back to Catalog</a>
+    </div>
+
+    <form method="get" class="glass-card p-3 mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-9">
+                <label class="form-label text-white-50 small mb-1">Select Courses to Compare (hold Ctrl/Cmd for multiple, max 4)</label>
+                <select name="courses" multiple class="form-select bg-dark text-white border-secondary" size="4">
+                    {% for c in all_courses %}
+                    <option value="{{ c.id }}" {% if c.id in selected_ids %}selected{% endif %}>{{ c.title }} (₹{{ c.price|floatformat:0|intcomma }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary-glow w-100">Update Comparison</button>
+            </div>
+        </div>
+    </form>
+
+    {% if comparison_items %}
+    <div class="glass-card p-4">
+        <div class="table-responsive">
+            <table class="table table-dark table-bordered border-secondary border-opacity-25 align-top mb-0 small">
+                <thead>
+                    <tr>
+                        <th style="min-width: 180px;" class="text-muted">ATTRIBUTE</th>
+                        {% for item in comparison_items %}
+                        <th style="min-width: 220px;">
+                            <a href="{% url 'courses:detail' slug=item.course.slug %}" class="text-white text-decoration-none fw-bold fs-6">{{ item.course.title }}</a>
+                            <div class="text-primary small">{{ item.course.category.name }}</div>
+                        </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-muted fw-semibold">Fee &amp; Pricing</td>
+                        {% for item in comparison_items %}<td class="text-warning fw-bold fs-6">₹{{ item.course.price|floatformat:0|intcomma }}</td>{% endfor %}
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">Level &amp; Format</td>
+                        {% for item in comparison_items %}<td>{{ item.course.get_difficulty_display }} • {{ item.course.get_learning_format_display }}</td>{% endfor %}
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">Duration &amp; Access</td>
+                        {% for item in comparison_items %}<td>{{ item.course.duration_hours }} hrs • {% if item.course.access_duration_days %}{{ item.course.access_duration_days }} Days{% else %}Lifetime Access{% endif %}</td>{% endfor %}
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">Trainer &amp; CEO</td>
+                        {% for item in comparison_items %}<td>{{ item.course.trainer.get_full_name|default:"Chilukur Vishnu Nandan" }}</td>{% endfor %}
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">Seat Availability</td>
+                        {% for item in comparison_items %}
+                        <td>
+                            {% if item.seat_status.max_capacity %}
+                                {% if item.seat_status.is_full %}<span class="badge bg-danger">Full (Waitlist: {{ item.seat_status.waiting_count }})</span>{% else %}<span class="text-info">{{ item.seat_status.seats_remaining }} / {{ item.seat_status.max_capacity }} left</span>{% endif %}
+                            {% else %}Open Enrollment{% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">Syllabus Structure</td>
+                        {% for item in comparison_items %}<td>{{ item.modules_count }} Modules • {{ item.lessons_count }} Published Lessons</td>{% endfor %}
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">Projects &amp; Assessments</td>
+                        {% for item in comparison_items %}<td>{{ item.projects_count }} Practical Projects • {{ item.assignments_count }} Assignments • {{ item.quizzes_count }} Quizzes</td>{% endfor %}
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">Prerequisites</td>
+                        {% for item in comparison_items %}
+                        <td>
+                            {% if item.prereq_courses %}
+                                {% for p in item.prereq_courses %}<span class="badge bg-secondary me-1">{{ p.title }}</span>{% endfor %}
+                            {% elif item.course.prerequisites %}
+                                {{ item.course.prerequisites|truncatewords:16 }}
+                            {% else %}No mandatory prerequisites{% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">Learning Outcomes</td>
+                        {% for item in comparison_items %}
+                        <td>
+                            {% if item.course.learning_objectives %}
+                            <ul class="ps-3 mb-0">{% for o in item.course.learning_objectives|slice:":4" %}<li>{{ o }}</li>{% endfor %}</ul>
+                            {% else %}<span class="text-muted">—</span>{% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">Certificate Eligibility</td>
+                        {% for item in comparison_items %}<td>Issued upon completing course lessons &amp; required assessments (verified QR/ID)</td>{% endfor %}
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-semibold">Verified Rating</td>
+                        {% for item in comparison_items %}<td>{% if item.course.average_rating %}{{ item.course.average_rating }} / 5.0{% else %}No ratings yet{% endif %}</td>{% endfor %}
+                    </tr>
+                    <tr>
+                        <td></td>
+                        {% for item in comparison_items %}
+                        <td><a href="{% url 'courses:detail' slug=item.course.slug %}" class="btn btn-primary-glow btn-sm w-100">View Full Course</a></td>
+                        {% endfor %}
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

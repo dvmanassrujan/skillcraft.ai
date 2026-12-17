@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Certificate Management | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="badge bg-danger bg-opacity-25 text-danger mb-1">ADMIN CERTIFICATE CONTROL</span>
+            <h2 class="text-white fw-bold mb-0">Certificate Management</h2>
+        </div>
+        <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-glow btn-sm">Admin Dashboard</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="glass-card p-3"><span class="text-muted small">TOTAL</span><div class="text-white fs-3 fw-bold">{{ total_certificates }}</div></div></div>
+        <div class="col-md-4"><div class="glass-card p-3"><span class="text-muted small">ACTIVE</span><div class="text-success fs-3 fw-bold">{{ active_certificates }}</div></div></div>
+        <div class="col-md-4"><div class="glass-card p-3"><span class="text-muted small">REVOKED</span><div class="text-danger fs-3 fw-bold">{{ revoked_certificates }}</div></div></div>
+    </div>
+
+    <div class="glass-card p-4 mb-4">
+        <h5 class="text-white fw-bold mb-3">Eligibility Configuration</h5>
+        <form method="get" class="mb-3">
+            <label class="form-label text-secondary small">Select course</label>
+            <select name="course" class="form-select bg-dark text-white border-secondary" onchange="this.form.submit()">
+                <option value="">Choose a course</option>
+                {% for course in courses %}
+                <option value="{{ course.id }}" {% if selected_course.id == course.id %}selected{% endif %}>{{ course.title }}</option>
+                {% endfor %}
+            </select>
+        </form>
+        {% if selected_course and requirement_form %}
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="save_requirement">
+            <input type="hidden" name="course_id" value="{{ selected_course.id }}">
+            <div class="text-white fw-semibold mb-3">{{ selected_course.title }}</div>
+            {{ requirement_form.as_p }}
+            <button type="submit" class="btn btn-primary-glow btn-sm">Save Requirements</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="glass-card p-4">
+        <form method="get" class="d-flex flex-wrap gap-2 mb-3">
+            <input type="search" name="q" value="{{ search }}" class="form-control bg-dark text-white border-secondary" placeholder="Search student, course, or certificate ID">
+            <select name="status" class="form-select bg-dark text-white border-secondary" style="max-width: 180px;">
+                <option value="">All statuses</option>
+                <option value="ACTIVE" {% if status_filter == 'ACTIVE' %}selected{% endif %}>Active</option>
+                <option value="REVOKED" {% if status_filter == 'REVOKED' %}selected{% endif %}>Revoked</option>
+            </select>
+            <button type="submit" class="btn btn-outline-glow btn-sm">Search</button>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0">
+                <thead><tr class="text-muted small"><th>CERTIFICATE</th><th>STUDENT</th><th>COURSE</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+                <tbody>
+                    {% for certificate in certificates %}
+                    <tr>
+                        <td>
+                            <div class="font-monospace text-warning small">{{ certificate.certificate_code }}</div>
+                            <div class="text-muted small">{{ certificate.issue_date|date:"M d, Y" }}</div>
+                        </td>
+                        <td class="text-white small">{{ certificate.user.get_full_name|default:certificate.user.email }}</td>
+                        <td class="text-secondary small">{{ certificate.course.title }}</td>
+                        <td>
+                            {% if certificate.is_active %}
+                            <span class="badge bg-success bg-opacity-25 text-success">ACTIVE</span>
+                            {% else %}
+                            <span class="badge bg-danger bg-opacity-25 text-danger">REVOKED</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column gap-2">
+                                {% if certificate.is_active %}
+                                <form method="post" class="d-flex gap-1">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="revoke">
+                                    <input type="hidden" name="certificate_id" value="{{ certificate.id }}">
+                                    <input type="text" name="reason" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Revocation reason" required>
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Revoke</button>
+                                </form>
+                                {% endif %}
+                                <form method="post" class="d-flex gap-1">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="reissue">
+                                    <input type="hidden" name="certificate_id" value="{{ certificate.id }}">
+                                    <input type="text" name="reason" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Reissue reason" required>
+                                    <button type="submit" class="btn btn-outline-warning btn-sm">Reissue</button>
+                                </form>
+                                {% for log in certificate.audit_logs.all|slice:":3" %}
+                                <div class="text-muted" style="font-size:0.68rem;">{{ log.get_action_display }} • {{ log.created_at|date:"M d, Y H:i" }}</div>
+                                {% endfor %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No certificates found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

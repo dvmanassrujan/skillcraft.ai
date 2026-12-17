@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Trainer Profile | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="glass-card p-4 p-lg-5">
+                <div class="d-flex align-items-center gap-3 mb-4 border-bottom border-secondary border-opacity-25 pb-3">
+                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fs-3 fw-bold" style="width: 64px; height: 64px;">
+                        {{ user.first_name|default:user.username|make_list|first|upper }}
+                    </div>
+                    <div>
+                        <h3 class="text-white fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h3>
+                        <div class="text-info small">{{ profile.title }} • Faculty Instructor</div>
+                    </div>
+                </div>
+
+                <div class="row g-3 text-secondary">
+                    <div class="col-md-6">
+                        <label class="text-white-50 small">Expertise Domains</label>
+                        <div class="text-white fw-semibold">{{ profile.expertise|default:"Python, AI/ML, Agentic AI Systems" }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-white-50 small">Years of Industry Experience</label>
+                        <div class="text-white fw-semibold">{{ profile.years_of_experience }} Years</div>
+                    </div>
+                    <div class="col-12 mt-3">
+                        <label class="text-white-50 small">Instructor Biography</label>
+                        <div class="text-white small p-3 rounded bg-dark border border-secondary border-opacity-25">{{ profile.bio|default:"Senior Technical Instructor and Curriculum Architect." }}</div>
+                    </div>
+                    <div class="col-12 mt-4">
+                        <a href="{% url 'accounts:trainer_dashboard' %}" class="btn btn-primary-glow">
+                            <i class="bi bi-speedometer2 me-2"></i> Return to Trainer Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

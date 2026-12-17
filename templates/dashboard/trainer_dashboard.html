@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Trainer Dashboard | {{ PLATFORM_NAME }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="glass-card p-4 mb-4 border border-primary border-opacity-40 position-relative overflow-hidden"
+         style="background: linear-gradient(135deg, rgba(14, 22, 38, 0.95) 0%, rgba(15, 23, 42, 0.9) 100%);">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-40 mb-2">FACULTY INSTRUCTOR PORTAL</span>
+                <h2 class="text-white fw-extrabold mb-1">Faculty & Course Management</h2>
+                <p class="text-secondary small mb-0">Manage curricula, upload & embed YouTube video masterclasses, schedule live sessions, and grade student submissions.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                {% if user.is_administrator %}
+                <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-shield-check me-1"></i> Admin Control Center
+                </a>
+                <a href="/admin/" class="btn btn-dark border-secondary btn-sm">
+                    <i class="bi bi-shield-lock me-1"></i> Django Admin
+                </a>
+                {% endif %}
+                <a href="{% url 'videos:upload' %}" class="btn btn-primary-glow btn-sm">
+                    <i class="bi bi-youtube me-1"></i> Upload YouTube Lesson
+                </a>
+                <a href="{% url 'live_classes:schedule' %}" class="btn btn-outline-glow btn-sm">
+                    <i class="bi bi-calendar-plus me-1"></i> Schedule Live Class
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8 Trainer Metrics Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-3 col-sm-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">ASSIGNED COURSES</div>
+                <div class="text-white fs-3 fw-bold">{{ total_courses }}</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-sm-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">TOTAL ENROLLED STUDENTS</div>
+                <div class="text-white fs-3 fw-bold">{{ enrolled_students_count }}</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-sm-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">RECORDED VIDEOS</div>
+                <div class="text-info fs-3 fw-bold">{{ ready_videos }} <span class="text-muted fs-6">/ {{ total_videos }}</span></div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-sm-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">CURRICULUM LESSONS</div>
+                <div class="text-success fs-3 fw-bold">{{ published_lessons_count }} <span class="text-muted fs-6">({{ draft_lessons_count }} drafts)</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dedicated Sections Tabs / Actions -->
+    <div class="row g-4">
+        <!-- Assigned Courses Table -->
+        <div class="col-lg-8">
+            <div class="glass-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="text-white fw-bold mb-0">
+                        <i class="bi bi-collection-play text-primary me-2"></i> Course Catalog & Modules
+                    </h5>
+                    {% if user.is_administrator %}
+                    <a href="{% url 'courses:create_course' %}" class="btn btn-sm btn-outline-glow">+ New Course</a>
+                    {% endif %}
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle mb-0">
+                        <thead>
+                            <tr class="text-muted small">
+                                <th>COURSE TITLE</th>
+                                <th>CATEGORY</th>
+                                <th>PRICE</th>
+                                <th>MODULES</th>
+                                <th>STATUS</th>
+                                <th class="text-end">ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in courses %}
+                            <tr>
+                                <td class="fw-semibold text-white">{{ c.title }}</td>
+                                <td class="small text-secondary">{{ c.category.name|truncatechars:22 }}</td>
+                                <td class="small text-white">₹{{ c.price|intcomma }}</td>
+                                <td class="small text-info">{{ c.modules.count }}</td>
+                                <td>
+                                    {% if c.is_published %}
+                                    <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-30">Published</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Draft</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'courses:manage_modules' course_id=c.id %}" class="btn btn-sm btn-outline-glow py-1 px-2" title="Manage Modules">
+                                        Modules
+                                    </a>
+                                    <a href="{% url 'courses:edit_course' course_id=c.id %}" class="btn btn-sm btn-dark border-secondary py-1 px-2" title="Edit Course Details">
+                                        Edit
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">No courses assigned yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Submissions to Grade -->
+        <div class="col-lg-4">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">
+                    <i class="bi bi-pen text-warning me-2"></i> Submissions to Grade
+                </h5>
+                {% if pending_submissions %}
+                <div class="d-flex flex-column gap-2">
+                    {% for sub in pending_submissions %}
+                    <div class="p-2 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25 small">
+                        <div class="text-white fw-semibold">{{ sub.student.email }}</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">{{ sub.assignment.title }}</div>
+                        <div class="mt-2 text-end">
+                            <a href="{% url 'assessments:grade_submission' submission_id=sub.id %}" class="btn btn-sm btn-outline-glow py-0 px-2">Grade</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted small mb-0">All student assignments are currently graded and up to date.</p>
+                {% endif %}
+
+                <!-- Dedicated Navigation Links -->
+                <div class="border-top border-secondary border-opacity-25 mt-4 pt-3 d-flex flex-column gap-2">
+                    <span class="text-muted small fw-bold">FACULTY QUICK TOOLS</span>
+                    <a href="{% url 'videos:library' %}" class="dashboard-nav-link">
+                        <i class="bi bi-camera-video text-info"></i> Video Assets Library
+                    </a>
+                    <a href="{% url 'analytics:trainer_analytics' %}" class="dashboard-nav-link">
+                        <i class="bi bi-graph-up text-success"></i> Student Engagement Analytics
+                    </a>
+                    <a href="{% url 'interviews:jobs' %}" class="dashboard-nav-link">
+                        <i class="bi bi-briefcase text-warning"></i> Manage Job Openings
+                    </a>
+                    <a href="{% url 'interviews:manage_readiness' %}" class="dashboard-nav-link">
+                        <i class="bi bi-sliders text-primary"></i> Job Readiness &amp; Student Review
+                    </a>
+                    <a href="{% url 'live_classes:attendance_report' %}" class="dashboard-nav-link">
+                        <i class="bi bi-clipboard2-check text-info"></i> Live Class Attendance
+                    </a>
+                    <a href="{% url 'assessments:create_assignment' %}" class="dashboard-nav-link">
+                        <i class="bi bi-journal-plus text-success"></i> Create Assignment
+                    </a>
+                    <a href="{% url 'assessments:project_list' %}" class="dashboard-nav-link">
+                        <i class="bi bi-kanban text-warning"></i> Practical Capstone Projects
+                    </a>
+                    <a href="{% url 'live_classes:manage_demos' %}" class="dashboard-nav-link">
+                        <i class="bi bi-calendar-check text-info"></i> Free Demo Bookings
+                    </a>
+                    <a href="{% url 'core:support_list' %}" class="dashboard-nav-link">
+                        <i class="bi bi-life-preserver text-danger"></i> Support Tickets
+                    </a>
+                    <a href="{% url 'interviews:resume_reviews' %}" class="dashboard-nav-link">
+                        <i class="bi bi-file-earmark-check text-info"></i> Review Student Resumes
+                    </a>
+                    <a href="{% url 'assessments:coding_list' %}" class="dashboard-nav-link">
+                        <i class="bi bi-code-square text-primary"></i> Timed Coding Assessments
+                    </a>
+                    <a href="{% url 'interviews:manage_mentorship' %}" class="dashboard-nav-link">
+                        <i class="bi bi-person-video3 text-success"></i> 1-on-1 Mentorship Slots
+                    </a>
+                    <a href="{% url 'courses:moderate_forum' %}" class="dashboard-nav-link">
+                        <i class="bi bi-shield-exclamation text-warning"></i> Forum Moderation Queue
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

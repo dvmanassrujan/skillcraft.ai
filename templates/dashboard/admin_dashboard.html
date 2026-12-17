@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Administrator Dashboard | {{ PLATFORM_NAME }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="glass-card p-4 mb-4 border border-danger border-opacity-40"
+         style="background: linear-gradient(135deg, rgba(30, 15, 25, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-40 mb-2">MASTER PLATFORM CONTROL</span>
+                <h2 class="text-white fw-extrabold mb-1">Administrator Control Center</h2>
+                <p class="text-secondary small mb-0">Platform overview, transaction monitoring, user roles, combo packaging, and cloud configurations.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'accounts:trainer_dashboard' %}" class="btn btn-primary-glow btn-sm">
+                    <i class="bi bi-easel2 me-1"></i> Trainer Workspace
+                </a>
+                <a href="{% url 'core:manage_site_config' %}" class="btn btn-outline-warning btn-sm">
+                    <i class="bi bi-sliders me-1"></i> Institute &amp; Trainer Settings
+                </a>
+                <a href="{% url 'interviews:create_job' %}" class="btn btn-outline-success btn-sm">
+                    <i class="bi bi-briefcase me-1"></i> Publish Job
+                </a>
+                <a href="{% url 'interviews:manage_readiness' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-check2-circle me-1"></i> Readiness Criteria
+                </a>
+                <a href="{% url 'core:manage_notifications' %}" class="btn btn-outline-info btn-sm">
+                    <i class="bi bi-megaphone me-1"></i> Broadcast Alerts
+                </a>
+                <a href="{% url 'payments:manage_coupons' %}" class="btn btn-outline-warning btn-sm">
+                    <i class="bi bi-ticket-perforated me-1"></i> Coupons
+                </a>
+                <a href="{% url 'progress:manage_gamification' %}" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-trophy me-1"></i> Gamification
+                </a>
+                <a href="{% url 'certificates:manage' %}" class="btn btn-outline-warning btn-sm">
+                    <i class="bi bi-award me-1"></i> Certificates
+                </a>
+                <a href="{% url 'enrollments:complimentary_enrollment' %}" class="btn btn-outline-glow btn-sm">
+                    <i class="bi bi-gift me-1"></i> Grant Free Enrollment
+                </a>
+                <a href="{% url 'courses:manage_combo' %}" class="btn btn-combo-glow btn-sm">
+                    <i class="bi bi-gear-fill me-1"></i> Configure Combo Package
+                </a>
+                <a href="{% url 'analytics:admin_analytics' %}" class="btn btn-outline-info btn-sm">
+                    <i class="bi bi-graph-up-arrow me-1"></i> Analytics
+                </a>
+                <a href="/admin/" class="btn btn-dark border-secondary btn-sm" target="_blank">
+                    <i class="bi bi-shield-lock me-1"></i> Full Django Admin
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metrics Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-3 col-sm-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">TOTAL REVENUE (VERIFIED)</div>
+                <div class="text-white fs-3 fw-bold">₹{{ total_revenue|intcomma }}</div>
+                <div class="text-secondary small">{{ individual_purchases_count }} Course • {{ combo_purchases_count }} Combo</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-sm-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">TOTAL ENROLLMENTS</div>
+                <div class="text-primary fs-3 fw-bold">{{ total_enrollments }}</div>
+                <div class="text-secondary small">Avg Completion: {{ avg_completion }}%</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-sm-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">REGISTERED STUDENTS</div>
+                <div class="text-info fs-3 fw-bold">{{ total_students }}</div>
+                <div class="text-secondary small">{{ total_trainers }} Trainer(s)</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-sm-6">
+            <div class="glass-card p-3">
+                <div class="text-muted small">COURSES / PENDING ORDERS</div>
+                <div class="text-warning fs-3 fw-bold">{{ total_courses }} / {{ pending_payments_count }}</div>
+                <div class="text-secondary small">Active Catalog / Unpaid</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders & Enrollments -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">
+                    <i class="bi bi-cash-stack text-success me-2"></i> Recent Orders & Razorpay Transactions
+                </h5>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle mb-0">
+                        <thead>
+                            <tr class="text-muted small">
+                                <th>ORDER #</th>
+                                <th>STUDENT</th>
+                                <th>ITEM</th>
+                                <th>AMOUNT</th>
+                                <th>STATUS</th>
+                                <th>DATE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td class="fw-semibold text-white small">{{ order.order_number }}</td>
+                                <td class="small text-secondary">{{ order.user.email }}</td>
+                                <td class="small text-white">
+                                    {% if order.item_type == 'COURSE' %}
+                                        {{ order.course.title|truncatechars:20 }}
+                                    {% else %}
+                                        <span class="text-warning">Combo Package</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-white fw-bold">₹{{ order.total_amount|intcomma }}</td>
+                                <td>
+                                    {% if order.status == 'COMPLETED' %}
+                                    <span class="badge bg-success bg-opacity-25 text-success">Completed</span>
+                                    {% elif order.status == 'PENDING' %}
+                                    <span class="badge bg-warning bg-opacity-25 text-warning">Pending</span>
+                                    {% else %}
+                                    <span class="badge bg-danger bg-opacity-25 text-danger">{{ order.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-muted">{{ order.created_at|date:"M d, H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">No transactions recorded yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">
+                    <i class="bi bi-people text-info me-2"></i> Recent Student Enrollments
+                </h5>
+                <div class="d-flex flex-column gap-2">
+                    {% for enroll in recent_enrollments %}
+                    <div class="p-2 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25 small">
+                        <div class="text-white fw-semibold">{{ enroll.user.email }}</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">{{ enroll.course.title }}</div>
+                        <div class="d-flex justify-content-between align-items-center mt-1">
+                            <span class="badge bg-primary bg-opacity-25 text-primary" style="font-size: 0.65rem;">{{ enroll.get_enrollment_type_display }}</span>
+                            <span class="text-muted" style="font-size: 0.7rem;">{{ enroll.enrolled_at|date:"M d" }}</span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small">No student enrollments yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

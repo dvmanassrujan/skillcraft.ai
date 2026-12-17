@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}{% if editing %}Edit{% else %}Create{% endif %} Assignment | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 780px;">
+    <div class="glass-card p-4 p-lg-5">
+        <h3 class="text-white fw-bold mb-3">{% if editing %}Edit Assignment{% else %}Create New Course Assignment{% endif %}</h3>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-3 small">
+                <div class="col-md-6">
+                    <label class="form-label text-white-50">Course *</label>
+                    {{ form.course }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-white-50">Module (Optional)</label>
+                    {{ form.module }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50">Assignment Title *</label>
+                    {{ form.title }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50">Instructions *</label>
+                    {{ form.instructions }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50">Evaluation Rubric Criteria</label>
+                    {{ form.evaluation_criteria }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-white-50">Due Date</label>
+                    {{ form.due_date }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-white-50">Max Marks</label>
+                    {{ form.max_marks }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-white-50">Reference File</label>
+                    {{ form.reference_file }}
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        {{ form.allow_resubmission }}
+                        <label class="form-check-label text-white-50" for="{{ form.allow_resubmission.id_for_label }}">Allow student resubmissions</label>
+                    </div>
+                </div>
+                <div class="col-12 mt-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary-glow px-4">{% if editing %}Update Assignment{% else %}Publish Assignment{% endif %}</button>
+                    <a href="{% url 'assessments:assignment_list' %}" class="btn btn-outline-glow">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

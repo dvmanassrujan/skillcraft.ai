@@ -1,0 +1,103 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: SkillCraftAIHub 1.0\n"
+"Report-Msgid-Bugs-To: SkillCraftAIHub@gmail.com\n"
+"POT-Creation-Date: 2026-12-07 19:30+0530\n"
+"PO-Revision-Date: 2026-12-07 19:30+0530\n"
+"Language: te\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Home"
+msgstr "హోమ్"
+
+msgid "About Trainer"
+msgstr "శిక్షకుడి గురించి"
+
+msgid "Courses"
+msgstr "కోర్సులు"
+
+msgid "Compare"
+msgstr "పోల్చండి"
+
+msgid "Course Curriculum"
+msgstr "కోర్సు పాఠ్యప్రణాళిక"
+
+msgid "Combo Package"
+msgstr "కాంబో ప్యాకేజీ"
+
+msgid "Live Classes"
+msgstr "లైవ్ తరగతులు"
+
+msgid "AI Mentor"
+msgstr "AI మెంటర్"
+
+msgid "Careers"
+msgstr "కెరీర్స్"
+
+msgid "Enquiry"
+msgstr "విచారణ"
+
+msgid "Contact Us"
+msgstr "మమ్మల్ని సంప్రదించండి"
+
+msgid "FAQ"
+msgstr "తరచుగా అడిగే ప్రశ్నలు"
+
+msgid "Dashboard"
+msgstr "డ్యాష్‌బోర్డ్"
+
+msgid "Trainer Portal"
+msgstr "ట్రైనర్ పోర్టల్"
+
+msgid "Student Register"
+msgstr "విద్యార్థి నమోదు"
+
+msgid "Student Login"
+msgstr "విద్యార్థి లాగిన్"
+
+msgid "Notes & Library"
+msgstr "నోట్స్ & లైబ్రరీ"
+
+msgid "Interview Preparation"
+msgstr "ఇంటర్వ్యూ తయారీ"
+
+msgid "Job Opportunities"
+msgstr "ఉద్యోగ అవకాశాలు"
+
+msgid "1-on-1 Mentorship"
+msgstr "1-ఆన్-1 మెంటర్‌షిప్"
+
+msgid "My Enrolled Courses"
+msgstr "నా నమోదైన కోర్సులు"
+
+msgid "Sign Out"
+msgstr "లాగ్ అవుట్"
+
+msgid "Language"
+msgstr "భాష"
+
+msgid "Explore Courses (₹5,000)"
+msgstr "కోర్సులను చూడండి (₹5,000)"
+
+msgid "Book Free Demo"
+msgstr "ఉచిత డెమో బుక్ చేయండి"
+
+msgid "Student Registration"
+msgstr "విద్యార్థి నమోదు"
+
+msgid "Digital Notes & Resource Library"
+msgstr "డిజిಟల్ నోట్స్ & రిసోర్స్ లైబ్రరీ"
+
+msgid "Install App"
+msgstr "యాప్ ఇన్‌స్టాల్ చేయండి"
+
+msgid "Curriculum"
+msgstr "పాఠ్యప్రణాళిక"
+
+msgid "AI Platform"
+msgstr "AI ప్లాట్‌ఫారమ్"
+
+msgid "Explore & Compare Courses"
+msgstr "కోర్సులను చూడండి & పోల్చండి"

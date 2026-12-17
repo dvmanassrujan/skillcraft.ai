@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Practical Capstone Projects | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="badge bg-info bg-opacity-25 text-info mb-1">REAL-WORLD CAPSTONE PROJECTS</span>
+            <h2 class="text-white fw-bold mb-0">Practical Projects &amp; Milestone Tracker</h2>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <form method="get">
+                <select name="domain" class="form-select form-select-sm bg-dark text-white border-secondary" onchange="this.form.submit()">
+                    <option value="">All Domains</option>
+                    {% for code, label in domains %}
+                    <option value="{{ code }}" {% if selected_domain == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+            <a href="{% url 'assessments:assignment_list' %}" class="btn btn-outline-glow btn-sm">Assignments</a>
+            {% if is_trainer %}
+            <a href="{% url 'assessments:create_project' %}" class="btn btn-primary-glow btn-sm">+ Create Project</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for row in project_rows %}
+        {% with p=row.project sub=row.submission %}
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-primary bg-opacity-25 text-primary">{{ p.get_domain_display }}</span>
+                    <span class="badge bg-secondary">{{ p.milestones.count }} Milestone(s) • {{ p.max_marks }} Marks</span>
+                </div>
+                <h5 class="text-white fw-bold mb-1">{{ p.title }}</h5>
+                <div class="text-muted small mb-2">{{ p.course.title }}</div>
+                <p class="text-secondary small flex-grow-1 mb-3">{{ p.description|truncatewords:25 }}</p>
+
+                {% if sub %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small text-white-50 mb-1">
+                        <span>Milestone Progress</span>
+                        <span class="text-info fw-bold">{{ sub.completion_pct }}%</span>
+                    </div>
+                    <div class="progress progress-dark">
+                        <div class="progress-bar progress-bar-glow" style="width: {{ sub.completion_pct }}%;"></div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-between align-items-center border-top border-secondary border-opacity-25 pt-2">
+                    <span class="text-muted small">{% if sub %}Status: {{ sub.get_status_display }}{% else %}Due: {{ p.due_date|default:"Self-Paced" }}{% endif %}</span>
+                    <a href="{% url 'assessments:project_detail' project_id=p.id %}" class="btn btn-primary-glow btn-sm">Open Workspace</a>
+                </div>
+            </div>
+        </div>
+        {% endwith %}
+        {% empty %}
+        <div class="col-12">
+            <div class="glass-card p-5 text-center text-muted">
+                No practical projects configured yet for your enrolled courses.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

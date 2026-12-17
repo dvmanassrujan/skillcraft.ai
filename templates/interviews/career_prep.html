@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+{% block title %}AI Career Prep, Resume &amp; JD Analyzer | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="glass-card p-4 p-lg-5 mb-4 border border-info border-opacity-30">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge bg-info bg-opacity-25 text-info mb-2">CAREER PREPARATION ASSISTANT</span>
+                <h2 class="text-white fw-extrabold mb-1">Resume Analysis, JD Skill Gap &amp; Interview Readiness</h2>
+                <p class="text-secondary small mb-0">
+                    Job Readiness Status:
+                    <span class="badge {% if readiness.status == 'ELIGIBLE' %}bg-success{% elif readiness.status == 'PENDING_REVIEW' %}bg-info{% elif readiness.status == 'NOT_ELIGIBLE' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                        {{ readiness.get_status_display }}
+                    </span>
+                    • Soft Skills: {% if readiness.soft_skills_completed %}<strong class="text-success">{{ readiness.soft_skills_score }}/100</strong>{% else %}<span class="text-muted">Not submitted</span>{% endif %}
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'interviews:download_resume_pdf' %}" class="btn btn-success btn-sm">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> Download ATS PDF Resume
+                </a>
+                <a href="{% url 'interviews:mentorship_hub' %}" class="btn btn-outline-glow btn-sm">1-on-1 Mentorship</a>
+                <a href="{% url 'interviews:hub' %}" class="btn btn-outline-glow btn-sm">Mock Interview Hub</a>
+                <a href="{% url 'interviews:jobs' %}" class="btn btn-primary-glow btn-sm">Job Dashboard</a>
+                {% if user.is_trainer or user.is_administrator %}
+                <a href="{% url 'interviews:resume_reviews' %}" class="btn btn-dark border-info text-info btn-sm">Review Student Resumes</a>
+                {% endif %}
+            </div>
+        </div>
+        {% if profile.review_status != 'DRAFT' or profile.trainer_feedback %}
+        <div class="mt-3 p-3 rounded bg-dark border border-secondary border-opacity-50 small">
+            <strong class="text-white">Trainer Resume Review:</strong>
+            <span class="badge {% if profile.review_status == 'APPROVED' %}bg-success{% elif profile.review_status == 'CHANGES_REQUESTED' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %} ms-1">
+                {{ profile.get_review_status_display }}
+            </span>
+            {% if profile.trainer_feedback %}
+            <div class="text-info mt-1">{{ profile.trainer_feedback }}</div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        <!-- Structured Resume Builder + Quick Analyzer -->
+        <div class="col-lg-7">
+            <div class="glass-card p-4 mb-4">
+                <h5 class="text-white fw-bold mb-3"><i class="bi bi-person-vcard text-primary me-2"></i>Structured AI Resume Builder</h5>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_builder">
+                    <div class="row g-2 small">
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50">Full Name</label>
+                            <input type="text" name="full_name" value="{{ profile.full_name|default:user.get_full_name }}" class="form-control bg-dark text-white border-secondary" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50">Target Job Role</label>
+                            <input type="text" name="target_role" value="{{ profile.target_role }}" class="form-control bg-dark text-white border-secondary" placeholder="e.g. Junior AI / Python Engineer">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50">Phone</label>
+                            <input type="text" name="phone" value="{{ profile.phone }}" class="form-control bg-dark text-white border-secondary">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50">Location</label>
+                            <input type="text" name="location" value="{{ profile.location }}" class="form-control bg-dark text-white border-secondary">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50">Experience (Years)</label>
+                            <input type="number" step="0.5" name="experience_years" value="{{ profile.experience_years }}" class="form-control bg-dark text-white border-secondary">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50">LinkedIn URL</label>
+                            <input type="url" name="linkedin_url" value="{{ profile.linkedin_url }}" class="form-control bg-dark text-white border-secondary">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50">GitHub URL</label>
+                            <input type="url" name="github_url" value="{{ profile.github_url }}" class="form-control bg-dark text-white border-secondary">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50">Portfolio URL</label>
+                            <input type="url" name="portfolio_url" value="{{ profile.portfolio_url }}" class="form-control bg-dark text-white border-secondary">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-white-50">Professional Summary</label>
+                            <textarea name="summary" rows="2" class="form-control bg-dark text-white border-secondary" placeholder="Python & AI Developer skilled in Django, MySQL, RAG, and Agentic AI...">{{ profile.summary }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-white-50">Technical Skills (Comma-separated)</label>
+                            <input type="text" name="skills" value="{{ profile.skills }}" class="form-control bg-dark text-white border-secondary" placeholder="Python, Django, MySQL, Machine Learning, Generative AI, Agentic AI">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-white-50">Education (One per line: Degree | Institution | Period | Score)</label>
+                            <textarea name="education_entries_text" rows="2" class="form-control bg-dark text-white border-secondary" placeholder="B.Tech CSE | MS Ramaiah University | 2018-2022 | 8.2 CGPA">{{ education_entries_text }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-white-50">Technical Projects (One per line: Title | Tech Stack | Impact Summary | Link)</label>
+                            <textarea name="projects_text" rows="3" class="form-control bg-dark text-white border-secondary" placeholder="Autonomous Research Agent | Python, LangGraph, RAG | Automated PDF synthesis reducing latency by 40% | https://github.com/...">{{ projects_text }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-white-50">Experience Entries (One per line: Role | Company | Period | Highlights)</label>
+                            <textarea name="experience_entries_text" rows="2" class="form-control bg-dark text-white border-secondary" placeholder="Backend Intern | TechLabs | Jan-Jun 2025 | Built Django REST endpoints and unit tests">{{ experience_entries_text }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-white-50">Certifications (One per line: Title | Issuer | Year)</label>
+                            <textarea name="certifications_text" rows="2" class="form-control bg-dark text-white border-secondary" placeholder="Agentic AI Engineering | SkillCraft.AI | 2026">{{ certifications_text }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50">Upload Existing PDF/DOCX Resume (Optional)</label>
+                            <input type="file" name="uploaded_resume_file" class="form-control bg-dark text-white border-secondary">
+                            {% if profile.uploaded_resume_file %}
+                            <a href="{{ profile.uploaded_resume_file.url }}" class="small text-info" target="_blank">Current uploaded file</a>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50">Target Job Description (Optional ATS Comparison)</label>
+                            <input type="text" name="jd_text" class="form-control bg-dark text-white border-secondary" placeholder="Paste target role/skills to compare">
+                        </div>
+                        <div class="col-12 mt-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <label class="text-white-50">
+                                <input type="checkbox" name="submit_for_review" value="1"> Submit structured resume to Trainer for feedback &amp; review
+                            </label>
+                            <button type="submit" class="btn btn-primary-glow btn-sm px-4">Save Structured Resume &amp; Run ATS Check</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="glass-card p-4 mb-4">
+                <h5 class="text-white fw-bold mb-3"><i class="bi bi-file-earmark-text text-info me-2"></i>Quick Text Resume &amp; JD Keyword Analyzer</h5>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="analyze">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">Target Job Role</label>
+                            <input type="text" name="target_role" value="{{ profile.target_role }}" class="form-control bg-dark text-white border-secondary" placeholder="e.g. Junior AI / Python Engineer">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">Experience (Years)</label>
+                            <input type="number" step="0.5" name="experience_years" value="{{ profile.experience_years }}" class="form-control bg-dark text-white border-secondary">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">Educational Qualifications</label>
+                            <input type="text" name="education" value="{{ profile.education }}" class="form-control bg-dark text-white border-secondary" placeholder="e.g. B.Tech CSE / MCA">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">Technical Skills (Comma-separated)</label>
+                            <input type="text" name="skills" value="{{ profile.skills }}" class="form-control bg-dark text-white border-secondary" placeholder="Python, MySQL, Django, GenAI, Agentic AI">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-white-50 small">Experience / Key Projects Summary</label>
+                            <textarea name="experience_summary" rows="2" class="form-control bg-dark text-white border-secondary">{{ profile.experience_summary }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-white-50 small">Paste Full Resume Text for AI Evaluation</label>
+                            <textarea name="resume_text" rows="5" class="form-control bg-dark text-white border-secondary" placeholder="Paste summary, technical skills, projects with metrics, and education...">{{ profile.resume_text }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-white-50 small">Optional: Target Job Description (JD) for Skill-Gap Check</label>
+                            <textarea name="jd_text" rows="4" class="form-control bg-dark text-white border-secondary" placeholder="Paste job description text to check keyword alignment and missing skills..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary-glow px-4">Analyze Resume &amp; Compare JD</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Soft Skills & Communication Assessment -->
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3"><i class="bi bi-chat-square-quote text-success me-2"></i>Soft-Skills &amp; Communication Readiness Check</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="soft_skills">
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">Self-Confidence &amp; Clarity Rating (1-5)</label>
+                        <select name="confidence_rating" class="form-select bg-dark text-white border-secondary">
+                            <option value="5">5 - Confident and structured communicator</option>
+                            <option value="4" selected>4 - Clear with minor pauses</option>
+                            <option value="3">3 - Developing structured responses</option>
+                            <option value="2">2 - Needs STAR practice</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">STAR Method Sample: Describe a complex technical bug or deadline you solved</label>
+                        <textarea name="communication_sample" rows="3" class="form-control bg-dark text-white border-secondary" placeholder="Situation, Task, Action, and measurable Result...">{{ profile.soft_skills_notes }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-outline-glow btn-sm">Submit Soft-Skills Check</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Analysis Report Output -->
+        <div class="col-lg-5">
+            <div class="glass-card p-4 mb-4">
+                <h5 class="text-white fw-bold mb-3">AI Resume &amp; Gap Report</h5>
+                {% if report %}
+                <div class="d-flex gap-3 mb-3">
+                    <div class="p-3 rounded bg-dark border border-secondary border-opacity-25 flex-fill text-center">
+                        <div class="text-muted small">RESUME SCORE</div>
+                        <div class="fs-2 fw-extrabold text-info">{{ report.resume_score|default:0 }}%</div>
+                    </div>
+                    {% if report.jd_alignment_pct != None %}
+                    <div class="p-3 rounded bg-dark border border-secondary border-opacity-25 flex-fill text-center">
+                        <div class="text-muted small">JD MATCH</div>
+                        <div class="fs-2 fw-extrabold text-success">{{ report.jd_alignment_pct }}%</div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if report.ai_coach_note %}
+                <div class="p-3 rounded bg-dark border border-info border-opacity-25 small text-secondary mb-3">
+                    <strong class="text-info d-block mb-1">AI Coach Note:</strong>{{ report.ai_coach_note }}
+                </div>
+                {% endif %}
+
+                {% if report.detected_skills %}
+                <div class="mb-3 small">
+                    <div class="text-white-50 fw-bold mb-1">Detected Skills:</div>
+                    {% for sk in report.detected_skills %}<span class="badge bg-primary bg-opacity-25 text-primary me-1 mb-1">{{ sk }}</span>{% endfor %}
+                </div>
+                {% endif %}
+
+                {% if report.jd_missing_skills %}
+                <div class="mb-3 small">
+                    <div class="text-warning fw-bold mb-1">Missing JD Skills:</div>
+                    {% for sk in report.jd_missing_skills %}<span class="badge bg-warning bg-opacity-25 text-warning me-1 mb-1">{{ sk }}</span>{% endfor %}
+                </div>
+                {% endif %}
+
+                {% if report.strengths %}
+                <div class="mb-3 small">
+                    <div class="text-success fw-bold mb-1">Strengths:</div>
+                    <ul class="text-secondary ps-3 mb-0">
+                        {% for st in report.strengths %}<li>{{ st }}</li>{% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                {% if report.improvements %}
+                <div class="mb-3 small">
+                    <div class="text-warning fw-bold mb-1">Actionable Resume Improvements:</div>
+                    <ul class="text-secondary ps-3 mb-0">
+                        {% for imp in report.improvements %}<li>{{ imp }}</li>{% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                {% if report.recommended_courses %}
+                <div class="mb-3 small">
+                    <div class="text-info fw-bold mb-1">Personalized Learning Recommendations:</div>
+                    {% for c in report.recommended_courses %}
+                    <div class="mb-1">
+                        <a href="{% url 'courses:detail' slug=c.slug %}" class="text-info text-decoration-underline">{{ c.title }}</a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if report.soft_skill_tips %}
+                <div class="small">
+                    <div class="text-white-50 fw-bold mb-1">Communication &amp; Prep Suggestions:</div>
+                    <ul class="text-secondary ps-3 mb-0">
+                        {% for tip in report.soft_skill_tips %}<li>{{ tip }}</li>{% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                {% else %}
+                <p class="text-muted small mb-0">Fill in your skills and resume text on the left and click <strong>Analyze Resume &amp; Compare JD</strong> to view structured recommendations.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

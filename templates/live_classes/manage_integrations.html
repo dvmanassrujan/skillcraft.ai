@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Live Class Meeting Integrations | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-info bg-opacity-25 text-info mb-1">EXTERNAL PROVIDERS</span>
+            <h2 class="text-white fw-bold mb-0">Zoom, Google Meet &amp; Microsoft Teams Integrations</h2>
+            <p class="text-muted small mb-0">Store OAuth client IDs and webhook secret env-var references securely (secrets remain strictly in environment variables).</p>
+        </div>
+        <a href="{% url 'live_classes:list' %}" class="btn btn-outline-glow btn-sm">Back to Live Classes</a>
+    </div>
+
+    <div class="row g-4">
+        {% for cfg in providers %}
+        <div class="col-lg-4">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="text-white fw-bold mb-0">{{ cfg.get_provider_display }}</h5>
+                    <span class="badge {% if cfg.is_enabled %}bg-success{% else %}bg-secondary{% endif %}">{% if cfg.is_enabled %}Enabled{% else %}Disabled{% endif %}</span>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="provider" value="{{ cfg.provider }}">
+                    <div class="form-check form-switch mb-2">
+                        <input type="checkbox" name="is_enabled" value="1" class="form-check-input" {% if cfg.is_enabled %}checked{% endif %}>
+                        <label class="form-check-label text-white small">Enable Integration</label>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">OAuth Client ID</label>
+                        <input type="text" name="client_id" value="{{ cfg.client_id }}" class="form-control form-control-sm bg-dark text-white border-secondary">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">Account / Tenant ID</label>
+                        <input type="text" name="account_id" value="{{ cfg.account_id }}" class="form-control form-control-sm bg-dark text-white border-secondary">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">Webhook Secret Env Key</label>
+                        <input type="text" name="webhook_secret_env_key" value="{{ cfg.webhook_secret_env_key }}" placeholder="e.g. ZOOM_WEBHOOK_SECRET" class="form-control form-control-sm bg-dark text-white border-secondary">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">Webhook Endpoint Path</label>
+                        <code class="d-block p-2 rounded bg-black text-info small">/live-classes/api/webhook/{{ cfg.provider|lower }}/</code>
+                    </div>
+                    {% if user.is_administrator %}
+                    <button type="submit" class="btn btn-primary-glow btn-sm w-100 mt-2">Save Configuration</button>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Verify Certificate | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 720px;">
+    <div class="glass-card p-4 p-lg-5 text-center border {% if certificate.is_active %}border-success border-opacity-40{% else %}border-danger border-opacity-40{% endif %}">
+        <div class="p-3 rounded-circle {% if certificate.is_active %}bg-success bg-opacity-25 text-success{% else %}bg-danger bg-opacity-25 text-danger{% endif %} d-inline-block mb-3">
+            <i class="bi {% if certificate.is_active %}bi-shield-check{% else %}bi-x-circle{% endif %} display-4"></i>
+        </div>
+        <h2 class="text-white fw-bold mb-2">SkillCraftAIHub Certificate Verification</h2>
+        {% if certificate.is_active %}
+        <div class="text-success small fw-semibold mb-4"><i class="bi bi-patch-check-fill me-1"></i> ACTIVE CERTIFICATE</div>
+        {% else %}
+        <div class="text-danger small fw-semibold mb-4"><i class="bi bi-x-circle-fill me-1"></i> REVOKED CERTIFICATE</div>
+        {% endif %}
+
+        <div class="p-4 rounded-3 bg-dark border border-secondary border-opacity-25 text-start mb-4">
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <span class="text-muted small d-block">RECIPIENT</span>
+                    <span class="text-white fw-bold">{{ certificate.user.get_full_name|default:certificate.user.username }}</span>
+                </div>
+                <div class="col-sm-6">
+                    <span class="text-muted small d-block">ISSUE DATE</span>
+                    <span class="text-white fw-semibold">{{ certificate.issue_date|date:"F d, Y" }}</span>
+                </div>
+                <div class="col-12">
+                    <span class="text-muted small d-block">COURSE</span>
+                    <span class="text-primary fw-bold fs-5">{{ certificate.course.title }}</span>
+                </div>
+                <div class="col-12">
+                    <span class="text-muted small d-block">CERTIFICATE ID</span>
+                    <span class="text-warning font-monospace small">{{ certificate.certificate_code }}</span>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-secondary small mb-0">
+            Private institute-issued course completion certificate; not a government-accredited qualification unless separately authorized.
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Manage Modules | {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary mb-1">CURRICULUM ARCHITECTURE</span>
+            <h2 class="text-white fw-bold mb-0">Modules: {{ course.title }}</h2>
+        </div>
+        <a href="{% url 'courses:trainer_courses' %}" class="btn btn-outline-glow btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Back to Courses
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Add New Module Form -->
+        <div class="col-lg-4">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">+ Add New Module</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">Module Title</label>
+                        {{ form.title }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">Module Description</label>
+                        {{ form.description }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">Order Index</label>
+                        {{ form.order }}
+                    </div>
+                    <button type="submit" class="btn btn-primary-glow w-100">Add Module</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modules List -->
+        <div class="col-lg-8">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Existing Modules & Lessons</h5>
+                {% for mod in modules %}
+                <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="text-white fw-bold mb-0">Module {{ mod.order }}: {{ mod.title }}</h6>
+                        <span class="badge bg-secondary">{{ mod.lessons.count }} lessons</span>
+                    </div>
+                    <p class="text-muted small mb-2">{{ mod.description }}</p>
+                    <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+                        {% for les in mod.lessons.all %}
+                        <li class="p-2 rounded bg-black bg-opacity-40 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                            <span class="text-white">{{ les.order }}. {{ les.title }}</span>
+                            <div class="d-flex align-items-center gap-2">
+                                {% if les.is_published %}
+                                <span class="badge bg-success bg-opacity-25 text-success">Published</span>
+                                {% else %}
+                                <span class="badge bg-warning bg-opacity-25 text-warning">Draft</span>
+                                {% endif %}
+                                <span class="text-muted">{{ les.formatted_duration }}</span>
+                                <form method="post" action="{% url 'courses:toggle_lesson_publish' les.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-xs btn-outline-info py-0 px-2" style="font-size: 0.72rem;">
+                                        {% if les.is_published %}Unpublish{% else %}Publish{% endif %}
+                                    </button>
+                                </form>
+                                <form method="post" action="{% url 'courses:delete_lesson' les.id %}" class="d-inline" onsubmit="return confirm('Delete this lesson?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2" style="font-size: 0.72rem;">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% empty %}
+                <p class="text-muted small">No modules created yet. Add one using the form on the left.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

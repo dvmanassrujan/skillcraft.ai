@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 720px;">
+    <div class="glass-card p-4 p-lg-5 border border-primary border-opacity-25">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <span class="badge bg-primary bg-opacity-25 text-primary mb-1">COURSE CONTENT BUILDER</span>
+                <h2 class="text-white fw-bold mb-0">{{ title }}</h2>
+                <div class="text-secondary small">{{ course.title }}</div>
+            </div>
+            <a href="{% url 'courses:manage_modules' course_id=course.id %}" class="btn btn-outline-glow btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Back to Modules
+            </a>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-9">
+                    <label class="form-label text-white-50 small">Module Title</label>
+                    {{ form.title }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-white-50 small">Order</label>
+                    {{ form.order }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label text-white-50 small">Module Description</label>
+                    {{ form.description }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-white-50 small">Drip Release Mode</label>
+                    {{ form.release_mode }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-white-50 small">Fixed Release Date</label>
+                    {{ form.release_at }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-white-50 small">Days After Enrollment</label>
+                    {{ form.release_days_after_enrollment }}
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary-glow px-4">Save Module</button>
+                <a href="{% url 'courses:manage_modules' course_id=course.id %}" class="btn btn-dark border-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

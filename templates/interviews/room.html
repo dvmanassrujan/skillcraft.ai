@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% block title %}Interview in Progress | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 850px;">
+    <!-- Session Status Bar -->
+    <div class="glass-card p-3 mb-4 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary bg-opacity-25 text-primary">{{ session.get_subject_display }}</span>
+            <span class="badge bg-dark border border-secondary">{{ session.get_difficulty_display }}</span>
+            <span class="badge bg-dark border border-secondary">{{ session.get_mode_display }}</span>
+        </div>
+        <div class="text-white fw-bold small">
+            Question {{ current_number }} of {{ total_questions }}
+        </div>
+    </div>
+
+    <!-- Active Question Card -->
+    <div class="glass-card p-4 p-lg-5 mb-4">
+        <div class="text-primary small fw-bold mb-2 text-uppercase">TECHNICAL PROMPT</div>
+        <h4 class="text-white fw-bold mb-3 leading-snug">{{ question.question_text }}</h4>
+
+        {% if question.code_snippet %}
+        <div class="mb-4">
+            <pre class="p-3 rounded-3 bg-dark bg-opacity-75 border border-secondary border-opacity-50 text-info small mb-0"><code>{{ question.code_snippet }}</code></pre>
+        </div>
+        {% endif %}
+
+        <!-- Candidate Answer & Coding Box -->
+        <form id="answerForm">
+            {% csrf_token %}
+            {% if question.is_coding %}
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label text-info small mb-0 fw-semibold">
+                        <i class="bi bi-code-slash me-1"></i> Code / SQL Solution ({{ question.coding_language|upper }})
+                    </label>
+                    <button type="button" id="runTestsBtn" class="btn btn-sm btn-outline-glow">
+                        <i class="bi bi-play-fill me-1"></i> Run Automated Tests
+                    </button>
+                </div>
+                <textarea id="candidateCode" class="form-control bg-dark text-success border-secondary font-monospace" rows="8" placeholder="Write your executable Python function or SQL SELECT query here...">{{ question.starter_code|default:question.code_snippet }}</textarea>
+                <pre id="codeTestOutput" class="d-none mt-2 p-3 rounded bg-dark border border-info border-opacity-50 text-info small mb-0"></pre>
+            </div>
+            {% endif %}
+
+            <div class="mb-3">
+                <label class="form-label text-white-50 small">Your Technical Explanation / Walkthrough:</label>
+                <textarea id="candidateAnswer" class="form-control bg-dark text-white border-secondary font-monospace" rows="6" placeholder="Explain your approach, core mechanisms, time/space tradeoffs, and edge cases..." {% if not question.is_coding %}required{% endif %}></textarea>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <button type="submit" id="submitAnswerBtn" class="btn btn-primary-glow px-4 py-2">
+                    <i class="bi bi-send-check-fill me-2"></i> Submit Answer for AI Evaluation
+                </button>
+                <span id="evaluatingSpinner" class="d-none text-info small">
+                    <span class="spinner-border spinner-border-sm me-2"></span> Evaluating technical accuracy &amp; tests...
+                </span>
+            </div>
+        </form>
+    </div>
+
+    <!-- Real-time Evaluation Result Box (Appears after submission) -->
+    <div id="evaluationFeedbackCard" class="glass-card p-4 mb-4 d-none border-primary border-opacity-50">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="text-white fw-bold mb-0"><i class="bi bi-cpu text-info me-2"></i> AI Interviewer Evaluation</h5>
+            <div class="fs-4 fw-extrabold" id="evalScore">0 / 100</div>
+        </div>
+
+        <div id="evalRubricRow" class="row g-2 mb-3 text-center small"></div>
+
+        <div class="p-3 rounded-3 bg-dark border border-secondary border-opacity-25 mb-3">
+            <h6 class="text-white fw-semibold small mb-1">Assessment Analysis:</h6>
+            <p id="evalExplanation" class="text-secondary small mb-2"></p>
+            <h6 class="text-warning fw-semibold small mb-1">Conceptual Gaps / Errors Identified:</h6>
+            <p id="evalErrors" class="text-secondary small mb-0"></p>
+        </div>
+
+        <div class="p-3 rounded-3 bg-dark border border-success border-opacity-25 mb-3">
+            <h6 class="text-success fw-semibold small mb-1">Model Ideal Answer:</h6>
+            <p id="evalIdeal" class="text-secondary small mb-0"></p>
+        </div>
+
+        <div class="text-end">
+            <a id="nextQuestionBtn" href="#" class="btn btn-primary-glow">
+                Proceed to Next Challenge <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('answerForm');
+    const answerInput = document.getElementById('candidateAnswer');
+    const codeInput = document.getElementById('candidateCode');
+    const runTestsBtn = document.getElementById('runTestsBtn');
+    const codeOutput = document.getElementById('codeTestOutput');
+    const submitBtn = document.getElementById('submitAnswerBtn');
+    const spinner = document.getElementById('evaluatingSpinner');
+    const feedbackCard = document.getElementById('evaluationFeedbackCard');
+
+    if (runTestsBtn && codeInput) {
+        runTestsBtn.addEventListener('click', async () => {
+            runTestsBtn.disabled = true;
+            codeOutput.classList.remove('d-none');
+            codeOutput.textContent = 'Running sandboxed test suite...';
+            try {
+                const resp = await fetch("/interviews/api/run-code/{{ question.id }}/", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify({ code: codeInput.value })
+                });
+                const data = await resp.json();
+                if (data.status === 'success') {
+                    const ex = data.execution;
+                    codeOutput.textContent = `Tests Passed: ${ex.passed}/${ex.total}\n${ex.output || ''}`;
+                } else {
+                    codeOutput.textContent = data.message || 'Execution failed.';
+                }
+            } catch (e) {
+                codeOutput.textContent = 'Network error running test suite.';
+            } finally {
+                runTestsBtn.disabled = false;
+            }
+        });
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = answerInput.value.trim();
+        const code = codeInput ? codeInput.value.trim() : '';
+        if (!text && !code) return;
+
+        submitBtn.disabled = true;
+        spinner.classList.remove('d-none');
+
+        try {
+            const resp = await fetch("/interviews/api/submit/{{ question.id }}/", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ answer: text, code: code })
+            });
+
+            const data = await resp.json();
+            spinner.classList.add('d-none');
+
+            if (data.status === 'success') {
+                const ev = data.evaluation;
+                document.getElementById('evalScore').textContent = `${ev.score} / 100`;
+                document.getElementById('evalScore').className = ev.score >= 75 ? 'fs-4 fw-extrabold text-success' : (ev.score >= 50 ? 'fs-4 fw-extrabold text-warning' : 'fs-4 fw-extrabold text-danger');
+                document.getElementById('evalRubricRow').innerHTML = `
+                    <div class="col"><div class="p-2 rounded bg-dark border border-secondary border-opacity-25"><div class="text-muted">Technical</div><div class="text-white fw-bold">${ev.technical_score || 0}%</div></div></div>
+                    <div class="col"><div class="p-2 rounded bg-dark border border-secondary border-opacity-25"><div class="text-muted">Problem Solving</div><div class="text-white fw-bold">${ev.problem_solving_score || 0}%</div></div></div>
+                    <div class="col"><div class="p-2 rounded bg-dark border border-secondary border-opacity-25"><div class="text-muted">Coding</div><div class="text-white fw-bold">${ev.coding_score || 0}%</div></div></div>
+                    <div class="col"><div class="p-2 rounded bg-dark border border-secondary border-opacity-25"><div class="text-muted">Communication</div><div class="text-white fw-bold">${ev.communication_score || 0}%</div></div></div>
+                    <div class="col"><div class="p-2 rounded bg-dark border border-secondary border-opacity-25"><div class="text-muted">Explanation</div><div class="text-white fw-bold">${ev.explanation_score || 0}%</div></div></div>
+                `;
+                document.getElementById('evalExplanation').textContent = ev.explanation || 'Satisfactory answer.';
+                document.getElementById('evalErrors').textContent = ev.conceptual_errors || 'None identified.';
+                document.getElementById('evalIdeal').textContent = ev.ideal_answer || '';
+                document.getElementById('nextQuestionBtn').href = data.next_url;
+
+                feedbackCard.classList.remove('d-none');
+                feedbackCard.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                alert(data.message || 'Error evaluating answer');
+                submitBtn.disabled = false;
+            }
+        } catch (err) {
+            alert('Evaluation request failed');
+            submitBtn.disabled = false;
+            spinner.classList.add('d-none');
+        }
+    });
+});
+</script>
+{% endblock %}

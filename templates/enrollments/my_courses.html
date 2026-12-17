@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}My Enrolled Courses | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary mb-1">LEARNING PORTFOLIO</span>
+            <h2 class="text-white fw-bold mb-0">My Enrolled Courses</h2>
+        </div>
+        <a href="{% url 'courses:list' %}" class="btn btn-outline-glow btn-sm">Browse Catalog</a>
+    </div>
+
+    <div class="row g-4">
+        {% for enroll in enrollments %}
+        <div class="col-lg-4 col-md-6">
+            <div class="glass-card h-100 d-flex flex-column p-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge-category">{{ enroll.course.category.name|truncatechars:24 }}</span>
+                    <span class="badge bg-success bg-opacity-25 text-success">Active</span>
+                </div>
+                <h5 class="text-white fw-bold mb-2">
+                    <a href="{% url 'courses:detail' slug=enroll.course.slug %}" class="text-white text-decoration-none hover-primary">
+                        {{ enroll.course.title }}
+                    </a>
+                </h5>
+                <p class="text-secondary small mb-3 flex-grow-1">
+                    {{ enroll.course.tagline|default:enroll.course.description|truncatewords:18 }}
+                </p>
+                <div class="d-flex justify-content-between align-items-center text-muted small mb-3 border-top border-secondary border-opacity-25 pt-2">
+                    <span>Enrolled: {{ enroll.enrolled_at|date:"M d, Y" }}</span>
+                    <span>{{ enroll.course.modules.count }} modules</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'progress:course_progress' slug=enroll.course.slug %}" class="btn btn-outline-glow btn-sm flex-grow-1">
+                        Track Progress
+                    </a>
+                    <a href="{% url 'courses:detail' slug=enroll.course.slug %}" class="btn btn-primary-glow btn-sm">
+                        Curriculum
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <p class="text-muted">You are not enrolled in any courses yet.</p>
+            <a href="{% url 'courses:list' %}" class="btn btn-primary-glow">Explore Course Catalog</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

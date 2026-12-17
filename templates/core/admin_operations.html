@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+{% block title %}Operations, Backups, n8n & Audit Logs | {{ PLATFORM_NAME }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="badge bg-warning bg-opacity-15 text-warning border border-warning border-opacity-30 px-3 py-2 mb-2">
+                <i class="bi bi-shield-lock me-1"></i> ADMIN OPERATIONS HUB
+            </span>
+            <h1 class="h2 fw-extrabold text-white mb-1">Backups, n8n Automation &amp; Security Audit Logs</h1>
+            <p class="text-secondary mb-0">Verify database backups, manage WhatsApp-ready n8n webhooks, and audit platform security actions.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'analytics:admin_analytics' %}" class="btn btn-outline-info btn-sm">
+                <i class="bi bi-graph-up-arrow me-1"></i> Analytics
+            </a>
+            <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Admin Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Strip -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="glass-card p-3 border border-success border-opacity-25 h-100">
+                <div class="text-secondary small">ACTIVE DATABASE ENGINE</div>
+                <div class="h4 text-white fw-bold mt-1 mb-1 text-uppercase">{{ db_engine }}</div>
+                <div class="small text-success">{{ backups|length }} recorded backup(s)</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card p-3 border border-info border-opacity-25 h-100">
+                <div class="text-secondary small">WHATSAPP &amp; N8N AUTOMATION STATUS</div>
+                <div class="h5 fw-bold mt-1 mb-1 {% if whatsapp_status.enabled and whatsapp_status.configured %}text-success{% else %}text-warning{% endif %}">
+                    {% if whatsapp_status.enabled and whatsapp_status.configured %}CLICK-TO-CHAT ACTIVE{% elif whatsapp_status.enabled %}MISSING WHATSAPP NUMBER{% else %}WHATSAPP DISABLED{% endif %}
+                </div>
+                <div class="small text-secondary">
+                    Type: <code>{{ whatsapp_status.integration_type|default:"click_to_chat" }}</code> &bull;
+                    Base: <code>{{ whatsapp_status.base_url|default:"https://wa.me" }}</code> &bull;
+                    Number: {{ whatsapp_status.masked_number|default:"Not set" }}
+                </div>
+                <div class="small text-secondary mt-1">
+                    n8n: {% if n8n_config.enabled %}Enabled{% elif n8n_config.configured %}Paused{% else %}Standby{% endif %} &bull;
+                    HMAC Secret: {% if n8n_config.has_secret %}Configured{% else %}Not set{% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card p-3 border border-primary border-opacity-25 h-100">
+                <div class="text-secondary small">SECURITY AUDIT TRAIL</div>
+                <div class="h4 text-white fw-bold mt-1 mb-1">{{ audit_logs|length }} shown</div>
+                <div class="small text-secondary">Filterable across auth &amp; operations</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. Database Backup & Recovery -->
+    <div class="glass-card p-4 mb-4 border border-secondary border-opacity-25">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+                <h2 class="h5 fw-bold text-white mb-1"><i class="bi bi-hdd-stack me-2 text-success"></i>Automated Database Backups &amp; Recovery</h2>
+                <p class="small text-secondary mb-0">Creates SHA-256 verified backups via <code>python manage.py backup_database</code> or the button below.</p>
+            </div>
+            <form method="post" class="d-flex gap-2 align-items-center">
+                {% csrf_token %}
+                <input type="hidden" name="operation" value="create_backup">
+                <input type="text" name="notes" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Optional backup note..." style="max-width: 220px;">
+                <button type="submit" class="btn btn-success btn-sm fw-bold">
+                    <i class="bi bi-cloud-arrow-down me-1"></i> Run Verified Backup Now
+                </button>
+            </form>
+        </div>
+
+        <div class="table-responsive mb-3">
+            <table class="table table-dark table-hover align-middle small mb-0">
+                <thead>
+                    <tr class="text-secondary">
+                        <th>Created (IST)</th>
+                        <th>Engine</th>
+                        <th>File Path</th>
+                        <th>Size</th>
+                        <th>Checksum (SHA-256)</th>
+                        <th>Verified</th>
+                        <th>Triggered By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in backups %}
+                    <tr>
+                        <td>{{ b.created_at|date:"d M Y, h:i A" }}</td>
+                        <td><span class="badge bg-secondary text-uppercase">{{ b.engine }}</span></td>
+                        <td><code>{{ b.file_path }}</code></td>
+                        <td>{{ b.file_size_bytes|filesizeformat }}</td>
+                        <td><code class="text-info">{{ b.sha256_checksum|slice:":14" }}...</code></td>
+                        <td>
+                            {% if b.verified %}
+                            <span class="badge bg-success">Verified</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark">Unverified</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ b.triggered_by.email|default:"CLI / Schedule" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-secondary py-3">No backups recorded yet. Click "Run Verified Backup Now" to create your first snapshot.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="p-3 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25 small text-secondary">
+            <strong class="text-white d-block mb-1">Recovery Runbook (Supabase PostgreSQL / Local SQLite):</strong>
+            <div>1. CLI cron backup: <code>./venv/bin/python manage.py backup_database --notes "Daily scheduled backup"</code></div>
+            <div>2. Restore PostgreSQL dump: <code>pg_restore --clean --no-owner -d "$DATABASE_URL" backups/&lt;filename&gt;.dump</code></div>
+            <div>3. Restore SQLite backup: copy verified <code>.sqlite3</code> backup over <code>db.sqlite3</code> after stopping the server.</div>
+        </div>
+    </div>
+
+    <!-- 2. n8n Automation & WhatsApp-Ready Webhooks -->
+    <div class="glass-card p-4 mb-4 border border-secondary border-opacity-25">
+        <div class="mb-3">
+            <h2 class="h5 fw-bold text-white mb-1"><i class="bi bi-diagram-3 me-2 text-info"></i>n8n Automation &amp; WhatsApp Webhook Dispatch</h2>
+            <p class="small text-secondary mb-0">
+                Inbound callback endpoint: <code>/api/automation/n8n-webhook/</code> (verified via <code>X-SkillCraft-Signature</code> or <code>X-N8N-Webhook-Secret</code>).
+                Outbound events: <code>student.registered</code>, <code>enquiry.created</code>, <code>payment.confirmed</code>, <code>live_class.reminder</code>, <code>certificate.issued</code>.
+            </p>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle small mb-0">
+                <thead>
+                    <tr class="text-secondary">
+                        <th>Time (IST)</th>
+                        <th>Event Type</th>
+                        <th>Idempotency Key</th>
+                        <th>Status</th>
+                        <th>Attempts / Code</th>
+                        <th>Error / Note</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ev in automation_events %}
+                    <tr>
+                        <td>{{ ev.created_at|date:"d M, h:i A" }}</td>
+                        <td><code>{{ ev.event_type }}</code></td>
+                        <td class="text-secondary">{{ ev.idempotency_key }}</td>
+                        <td>
+                            {% if ev.status == 'SENT' %}
+                            <span class="badge bg-success">SENT</span>
+                            {% elif ev.status == 'FAILED' %}
+                            <span class="badge bg-danger">FAILED</span>
+                            {% else %}
+                            <span class="badge bg-secondary">SKIPPED</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ ev.attempts }} / {{ ev.response_code|default:"-" }}</td>
+                        <td class="text-warning">{{ ev.last_error|default:"-"|truncatechars:60 }}</td>
+                        <td>
+                            {% if ev.status != 'SENT' %}
+                            <form method="post" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="operation" value="retry_automation">
+                                <input type="hidden" name="event_id" value="{{ ev.id }}">
+                                <button type="submit" class="btn btn-outline-info btn-sm py-0 px-2">Retry</button>
+                            </form>
+                            {% else %}
+                            <span class="text-success small">Done</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-secondary py-3">No automation events logged yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 3. Security Audit Trail -->
+    <div class="glass-card p-4 border border-secondary border-opacity-25">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <h2 class="h5 fw-bold text-white mb-0"><i class="bi bi-journal-check me-2 text-warning"></i>Unified Security Audit Logs</h2>
+            <form method="get" class="d-flex flex-wrap gap-2">
+                <select name="action" class="form-select form-select-sm bg-dark text-white border-secondary" style="width: auto;">
+                    <option value="">All Actions</option>
+                    {% for act in distinct_actions %}
+                    <option value="{{ act }}" {% if selected_action == act %}selected{% endif %}>{{ act }}</option>
+                    {% endfor %}
+                </select>
+                <select name="status" class="form-select form-select-sm bg-dark text-white border-secondary" style="width: auto;">
+                    <option value="">All Statuses</option>
+                    {% for val, label in audit_statuses %}
+                    <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline-light btn-sm">Filter</button>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle small mb-0">
+                <thead>
+                    <tr class="text-secondary">
+                        <th>Timestamp (IST)</th>
+                        <th>Action</th>
+                        <th>Status</th>
+                        <th>Actor</th>
+                        <th>Target</th>
+                        <th>IP Address</th>
+                        <th>Metadata</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in audit_logs %}
+                    <tr>
+                        <td>{{ log.created_at|date:"d M Y, h:i A" }}</td>
+                        <td><code>{{ log.action }}</code></td>
+                        <td>
+                            {% if log.status == 'SUCCESS' %}
+                            <span class="badge bg-success">SUCCESS</span>
+                            {% elif log.status == 'DENIED' %}
+                            <span class="badge bg-warning text-dark">DENIED</span>
+                            {% else %}
+                            <span class="badge bg-danger">FAILED</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ log.actor_email|default:"anonymous" }}</td>
+                        <td>{{ log.target_type }}{% if log.target_id %}:{{ log.target_id }}{% endif %}</td>
+                        <td><code>{{ log.ip_address|default:"-" }}</code></td>
+                        <td class="text-secondary">{{ log.metadata|truncatechars:80 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-secondary py-3">No security audit logs match the selected filters.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 4. Role & Access Governance (#21) -->
+    <div class="glass-card p-4 mt-4 border border-secondary border-opacity-25">
+        <div class="mb-3">
+            <h2 class="h5 fw-bold text-white mb-1"><i class="bi bi-person-gear me-2 text-info"></i>Role-Based Permission Governance</h2>
+            <p class="small text-secondary mb-0">
+                Inspect and update user portal roles (`STUDENT`, `TRAINER`, `ADMIN`). Per-course collaborator permissions are scoped under Course Instructors; every role change and access denial is logged above.
+            </p>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle small mb-0">
+                <thead>
+                    <tr class="text-secondary">
+                        <th>User Email</th>
+                        <th>Full Name</th>
+                        <th>Current Role</th>
+                        <th>Update Role</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in managed_users %}
+                    <tr>
+                        <td>{{ u.email }}</td>
+                        <td>{{ u.get_full_name|default:u.username }}</td>
+                        <td><span class="badge bg-primary bg-opacity-25 text-info">{{ u.get_role_display }}</span>{% if u.is_superuser %} <span class="badge bg-danger">Superuser</span>{% endif %}</td>
+                        <td>
+                            {% if u != request.user and not u.is_superuser %}
+                            <form method="post" class="d-flex gap-2 align-items-center">
+                                {% csrf_token %}
+                                <input type="hidden" name="operation" value="update_user_role">
+                                <input type="hidden" name="user_id" value="{{ u.id }}">
+                                <select name="role" class="form-select form-select-sm bg-dark text-white border-secondary" style="width: auto;">
+                                    {% for val, label in role_choices %}
+                                    <option value="{{ val }}" {% if u.role == val %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-outline-info btn-sm py-0 px-2">Update</button>
+                            </form>
+                            {% else %}
+                            <span class="text-muted">Protected</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

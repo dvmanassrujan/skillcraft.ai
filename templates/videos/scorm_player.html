@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}{{ package.title }} | Interactive Activity{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+            <span class="badge bg-info bg-opacity-25 text-info mb-1">{{ package.get_content_type_display }}</span>
+            <h3 class="text-white fw-bold mb-0">{{ package.title }}</h3>
+            <div class="text-muted small">Attempt #{{ attempt.attempt_number }} • Status: <strong id="scormStatusBadge" class="text-info">{{ attempt.cmi_status }}</strong> • Time Tracked: <span id="scormTimeLabel">{{ attempt.total_time_seconds }}s</span></div>
+        </div>
+        <div class="d-flex gap-2">
+            {% if package.max_attempts == 0 or attempt.attempt_number < package.max_attempts %}
+            <a href="?new_attempt=1" class="btn btn-outline-info btn-sm">Start New Attempt</a>
+            {% endif %}
+            <button type="button" id="markActivityCompleteBtn" class="btn btn-success btn-sm">Mark Completed</button>
+            <a href="{% url 'courses:detail' slug=package.course.slug %}" class="btn btn-outline-glow btn-sm">Back to Course</a>
+        </div>
+    </div>
+
+    <div class="glass-card p-2">
+        <iframe id="scormFrame"
+                src="{{ launch_url }}"
+                sandbox="allow-scripts allow-forms allow-same-origin"
+                style="width: 100%; min-height: 620px; border: 0; border-radius: 0.5rem; background: #ffffff;"
+                title="{{ package.title }}">
+        </iframe>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const trackUrl = "{% url 'videos:scorm_track' package_id=package.id %}";
+    const attemptNum = {{ attempt.attempt_number }};
+    let state = {
+        cmi_status: "{{ attempt.cmi_status|escapejs }}",
+        suspend_data: "{{ attempt.suspend_data|escapejs }}",
+        score_raw: {% if attempt.score_raw != None %}{{ attempt.score_raw }}{% else %}null{% endif %},
+        cmi_data: {}
+    };
+    let lastPing = Date.now();
+
+    function getCookie(name) {
+        const m = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+        return m ? m.pop() : '';
+    }
+
+    function syncProgress(extraPayload) {
+        const now = Date.now();
+        const delta = Math.max(0, Math.round((now - lastPing) / 1000));
+        lastPing = now;
+        const body = Object.assign({
+            attempt_number: attemptNum,
+            cmi_status: state.cmi_status,
+            score_raw: state.score_raw,
+            suspend_data: state.suspend_data,
+            add_seconds: delta,
+            cmi_data: state.cmi_data
+        }, extraPayload || {});
+
+        return fetch(trackUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}' || getCookie('csrftoken')
+            },
+            body: JSON.stringify(body)
+        }).then(r => r.json()).then(res => {
+            if (res.status === 'success') {
+                document.getElementById('scormStatusBadge').textContent = res.cmi_status;
+                document.getElementById('scormTimeLabel').textContent = res.total_time_seconds + 's';
+            }
+            return res;
+        }).catch(() => {});
+    }
+
+    // SCORM 1.2 API Bridge
+    window.API = {
+        LMSInitialize: () => 'true',
+        LMSFinish: () => { syncProgress({}); return 'true'; },
+        LMSCommit: () => { syncProgress({}); return 'true'; },
+        LMSGetLastError: () => '0',
+        LMSGetErrorString: () => 'No error',
+        LMSGetDiagnostic: () => '',
+        LMSGetValue: (key) => {
+            if (key === 'cmi.core.lesson_status') return state.cmi_status;
+            if (key === 'cmi.suspend_data') return state.suspend_data;
+            if (key === 'cmi.core.score.raw' && state.score_raw !== null) return String(state.score_raw);
+            return state.cmi_data[key] || '';
+        },
+        LMSSetValue: (key, val) => {
+            state.cmi_data[key] = val;
+            if (key === 'cmi.core.lesson_status') state.cmi_status = String(val);
+            if (key === 'cmi.suspend_data') state.suspend_data = String(val);
+            if (key === 'cmi.core.score.raw') state.score_raw = val;
+            return 'true';
+        }
+    };
+
+    // SCORM 2004 API Bridge
+    window.API_1484_11 = {
+        Initialize: () => 'true',
+        Terminate: () => { syncProgress({}); return 'true'; },
+        Commit: () => { syncProgress({}); return 'true'; },
+        GetLastError: () => '0',
+        GetErrorString: () => 'No error',
+        GetDiagnostic: () => '',
+        GetValue: (key) => {
+            if (key === 'cmi.completion_status' || key === 'cmi.success_status') return state.cmi_status;
+            if (key === 'cmi.suspend_data') return state.suspend_data;
+            if (key === 'cmi.score.raw' && state.score_raw !== null) return String(state.score_raw);
+            return state.cmi_data[key] || '';
+        },
+        SetValue: (key, val) => {
+            state.cmi_data[key] = val;
+            if (key === 'cmi.completion_status' || key === 'cmi.success_status') state.cmi_status = String(val);
+            if (key === 'cmi.suspend_data') state.suspend_data = String(val);
+            if (key === 'cmi.score.raw') state.score_raw = val;
+            return 'true';
+        }
+    };
+
+    document.getElementById('markActivityCompleteBtn').addEventListener('click', () => {
+        state.cmi_status = 'completed';
+        syncProgress({ cmi_status: 'completed' });
+    });
+
+    setInterval(() => syncProgress({}), 30000);
+})();
+</script>
+{% endblock %}

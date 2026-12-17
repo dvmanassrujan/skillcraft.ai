@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% block title %}AI Academic Mentor & Student Chatbot | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 900px;">
+    <!-- Chat Header -->
+    <div class="glass-card p-3 p-lg-4 mb-3 border-primary border-opacity-30 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+            <div class="p-2 rounded-3 bg-primary bg-opacity-25 border border-primary border-opacity-50 text-primary">
+                <i class="bi bi-robot fs-3"></i>
+            </div>
+            <div>
+                <h4 class="text-white fw-bold mb-0">SkillCraft AI Personal Learning Assistant</h4>
+                <div class="text-secondary small">
+                    <span class="badge rounded-circle bg-success p-1 d-inline-block me-1"></span>
+                    Grounded on official curricula, schedules, quizzes, assignments &amp; your personal progress
+                </div>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            {% if user.is_authenticated %}
+            <a href="{% url 'progress:planner' %}" class="btn btn-dark border-info text-info btn-sm">Learning Planner</a>
+            {% endif %}
+            <a href="{% url 'accounts:student_dashboard' %}" class="btn btn-outline-glow btn-sm">Dashboard</a>
+        </div>
+    </div>
+
+    {% if learning_profile %}
+    <div class="glass-card p-3 mb-3 border border-info border-opacity-25 small">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <strong class="text-info"><i class="bi bi-stars me-1"></i>Personal Learning Pulse:</strong>
+                <span class="text-white-50">{{ learning_profile.courses|length }} Enrolled Course(s) • {{ learning_profile.completed_lessons_count }} Lessons Completed</span>
+                {% if learning_profile.weak_topics %}
+                <div class="text-warning mt-1">Focus Areas Detected: {{ learning_profile.weak_topics|join:", " }}</div>
+                {% endif %}
+            </div>
+            <div class="d-flex flex-wrap gap-1">
+                <button class="btn btn-sm btn-outline-glow py-0 px-2 quick-prompt">Analyze my weak topics and suggest practice questions</button>
+                <button class="btn btn-sm btn-dark border-secondary text-white py-0 px-2 quick-prompt">What should I study next?</button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Chat Messages Window -->
+    <div class="glass-card p-4 mb-3 d-flex flex-column gap-3" id="chatMessagesWindow" style="height: 520px; overflow-y: auto;">
+        <!-- Welcome Bot Message -->
+        <div class="d-flex align-items-start gap-2">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center p-2" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                AI
+            </div>
+            <div class="chat-bubble-assistant">
+                <div>Hello! I am your official SkillCraft AI Academic Mentor. How can I assist you today?</div>
+                <div class="text-muted small mt-2" style="font-size: 0.7rem;">
+                    Suggested questions:
+                    <div class="d-flex flex-wrap gap-1 mt-1">
+                        <button class="btn btn-sm btn-dark py-0 px-2 quick-prompt" style="font-size: 0.72rem;">What courses are available?</button>
+                        <button class="btn btn-sm btn-dark py-0 px-2 quick-prompt" style="font-size: 0.72rem;">What is in the ₹20,000 combo?</button>
+                        <button class="btn btn-sm btn-dark py-0 px-2 quick-prompt" style="font-size: 0.72rem;">Tell me about Agentic AI</button>
+                        {% if user.is_authenticated %}
+                        <button class="btn btn-sm btn-dark py-0 px-2 quick-prompt" style="font-size: 0.72rem;">How much of my courses have I completed?</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% for msg in messages %}
+        <div class="d-flex align-items-start gap-2 {% if msg.sender == 'USER' %}justify-content-end{% endif %}">
+            {% if msg.sender != 'USER' %}
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center p-2" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                AI
+            </div>
+            {% endif %}
+            <div class="{% if msg.sender == 'USER' %}chat-bubble-user{% else %}chat-bubble-assistant{% endif %}">
+                <div>{{ msg.content|linebreaksbr }}</div>
+                {% if msg.sources_used %}
+                <div class="mt-2 pt-1 border-top border-secondary border-opacity-25" style="font-size: 0.7rem;">
+                    <span class="text-muted">Sources: </span>
+                    {% for src in msg.sources_used %}
+                    <span class="badge bg-dark text-info border border-secondary border-opacity-25">{{ src }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="text-muted text-end mt-1" style="font-size: 0.65rem;">{{ msg.timestamp|date:"h:i A" }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Chat Input Form -->
+    <div class="glass-card p-2 p-md-3">
+        <form id="chatForm" class="d-flex gap-2">
+            {% csrf_token %}
+            <input type="text" id="chatInput" class="form-control bg-dark text-white border-secondary" placeholder="Ask about courses, prices, syllabus topics, or your personal progress..." autocomplete="off" required>
+            <button type="submit" id="sendBtn" class="btn btn-primary-glow px-4">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const chatWindow = document.getElementById('chatMessagesWindow');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function scrollToBottom() {
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+    scrollToBottom();
+
+    // Quick prompt buttons
+    document.querySelectorAll('.quick-prompt').forEach(btn => {
+        btn.addEventListener('click', () => {
+            chatInput.value = btn.textContent;
+            chatForm.dispatchEvent(new Event('submit'));
+        });
+    });
+
+    chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+
+        // Append User Message
+        const userDiv = document.createElement('div');
+        userDiv.className = 'd-flex align-items-start gap-2 justify-content-end';
+        userDiv.innerHTML = `
+            <div class="chat-bubble-user">
+                <div>${text}</div>
+            </div>
+        `;
+        chatWindow.appendChild(userDiv);
+        chatInput.value = '';
+        scrollToBottom();
+
+        // Typing Indicator
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'd-flex align-items-start gap-2';
+        typingDiv.id = 'typingIndicator';
+        typingDiv.innerHTML = `
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center p-2" style="width: 32px; height: 32px; font-size: 0.8rem;">AI</div>
+            <div class="chat-bubble-assistant text-muted small">
+                <span class="spinner-grow spinner-grow-sm text-primary me-1"></span> Consulting curriculum knowledge base...
+            </div>
+        `;
+        chatWindow.appendChild(typingDiv);
+        scrollToBottom();
+
+        try {
+            const resp = await fetch("{% url 'chatbot:api_message' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ message: text })
+            });
+
+            const data = await resp.json();
+            const ind = document.getElementById('typingIndicator');
+            if (ind) ind.remove();
+
+            if (data.status === 'success') {
+                const botDiv = document.createElement('div');
+                botDiv.className = 'd-flex align-items-start gap-2';
+                
+                let sourcesHtml = '';
+                if (data.sources && data.sources.length > 0) {
+                    sourcesHtml = `
+                        <div class="mt-2 pt-1 border-top border-secondary border-opacity-25" style="font-size: 0.7rem;">
+                            <span class="text-muted">Sources: </span>
+                            ${data.sources.map(s => `<span class="badge bg-dark text-info border border-secondary border-opacity-25">${s}</span>`).join(' ')}
+                        </div>
+                    `;
+                }
+
+                botDiv.innerHTML = `
+                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center p-2" style="width: 32px; height: 32px; font-size: 0.8rem;">AI</div>
+                    <div class="chat-bubble-assistant">
+                        <div>${data.response.replace(/\n/g, '<br>')}</div>
+                        ${sourcesHtml}
+                        <div class="text-muted text-end mt-1" style="font-size: 0.65rem;">${data.timestamp}</div>
+                    </div>
+                `;
+                chatWindow.appendChild(botDiv);
+            } else {
+                throw new Error(data.message || 'Error communicating with AI Mentor');
+            }
+        } catch (err) {
+            const ind = document.getElementById('typingIndicator');
+            if (ind) ind.remove();
+
+            const errDiv = document.createElement('div');
+            errDiv.className = 'd-flex align-items-start gap-2';
+            errDiv.innerHTML = `
+                <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center p-2" style="width: 32px; height: 32px;">!</div>
+                <div class="chat-bubble-assistant text-danger small">
+                    Error connecting to AI service. Please try again in a few moments.
+                </div>
+            `;
+            chatWindow.appendChild(errDiv);
+        }
+
+        scrollToBottom();
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Courses at SkillCraftAIHub | Python, AI, GenAI &amp; Career Training{% endblock %}
+{% block og_title %}Courses at SkillCraftAIHub | Python, AI, GenAI &amp; Career Training{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-info text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item active text-secondary" aria-current="page">Courses</li>
+        </ol>
+    </nav>
+    <!-- Header & Search Filter -->
+    <div class="text-center mb-5" style="max-width: 750px; margin: 0 auto;">
+        <span class="text-primary small fw-bold text-uppercase">PROFESSIONAL CURRICULA</span>
+        <h1 class="display-5 fw-extrabold text-white mb-2">Explore Training Programs</h1>
+        <p class="text-secondary">Master technical engineering, database architectures, machine learning, and autonomous agent systems.</p>
+
+        <!-- Search Form -->
+        <form method="get" class="d-flex gap-2 mt-4">
+            <div class="input-group">
+                <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" value="{{ search_query }}" class="form-control bg-dark text-white border-secondary" placeholder="Search Python, Agentic AI, MySQL, GenAI...">
+            </div>
+            <button type="submit" class="btn btn-primary-glow px-4">Search</button>
+            {% if search_query or selected_category %}
+            <a href="{% url 'courses:list' %}" class="btn btn-dark border-secondary">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Category Pills -->
+    <div class="d-flex flex-wrap gap-2 justify-content-center mb-5">
+        <a href="{% url 'courses:list' %}" class="btn btn-sm {% if not selected_category %}btn-primary{% else %}btn-dark border-secondary text-secondary{% endif %} rounded-pill px-3">
+            All Programs
+        </a>
+        {% for cat in categories %}
+        <a href="{% url 'courses:list' %}?category={{ cat.slug }}" class="btn btn-sm {% if selected_category == cat.slug %}btn-primary{% else %}btn-dark border-secondary text-secondary{% endif %} rounded-pill px-3">
+            <i class="bi {{ cat.icon_name }} me-1"></i> {{ cat.name }}
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- Course Cards Grid -->
+    <div class="row g-4">
+        {% for course in courses %}
+        <div class="col-lg-4 col-md-6">
+            <div class="glass-card h-100 d-flex flex-column p-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge-category">{{ course.category.name|truncatechars:26 }}</span>
+                    <span class="badge-difficulty">{{ course.get_difficulty_display }}</span>
+                </div>
+                <h5 class="text-white fw-bold mb-2">
+                    <a href="{% url 'courses:detail' slug=course.slug %}" class="text-white text-decoration-none hover-primary">
+                        {{ course.title }}
+                    </a>
+                </h5>
+                <p class="text-secondary small mb-3 flex-grow-1">
+                    {{ course.tagline|default:course.description|truncatewords:20 }}
+                </p>
+                <div class="d-flex justify-content-between align-items-center text-muted small mb-3 border-top border-secondary border-opacity-25 pt-2">
+                    <span><i class="bi bi-clock me-1 text-primary"></i> {{ course.duration_hours }} hrs</span>
+                    <span>{% if course.average_rating %}<i class="bi bi-star-fill text-warning me-1"></i> {{ course.average_rating }}{% else %}<i class="bi bi-stars text-warning me-1"></i> New{% endif %}</span>
+                    <span><i class="bi bi-journal-check me-1 text-info"></i> {{ course.total_lessons }} lessons</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center pt-2">
+                    <div class="text-white fw-bold fs-5">₹{{ course.price|intcomma }}</div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'courses:detail' slug=course.slug %}" class="btn btn-outline-glow btn-sm">
+                            Syllabus
+                        </a>
+                        <a href="{% url 'payments:checkout_course' slug=course.slug %}" class="btn btn-primary-glow btn-sm">
+                            Enroll
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <p class="text-muted">No courses found matching your criteria.</p>
+            <a href="{% url 'courses:list' %}" class="btn btn-outline-glow">View All Courses</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

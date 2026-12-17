@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Create Coding Assessment | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 720px;">
+    <div class="glass-card p-4 p-lg-5">
+        <h3 class="text-white fw-bold mb-3">Create Timed Coding Assessment</h3>
+        <form method="post" class="row g-3 small">
+            {% csrf_token %}
+            <div class="col-12">
+                <label class="form-label text-white-50">Course *</label>
+                <select name="course_id" class="form-select bg-dark text-white border-secondary" required>
+                    {% for c in courses %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label text-white-50">Assessment Title *</label>
+                <input type="text" name="title" class="form-control bg-dark text-white border-secondary" required placeholder="e.g. Python & MySQL Practical Challenge #1">
+            </div>
+            <div class="col-12">
+                <label class="form-label text-white-50">Description</label>
+                <textarea name="description" rows="3" class="form-control bg-dark text-white border-secondary"></textarea>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-white-50">Time Limit (Minutes)</label>
+                <input type="number" name="time_limit_minutes" value="30" min="1" class="form-control bg-dark text-white border-secondary">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-white-50">Questions to Serve</label>
+                <input type="number" name="questions_to_serve" value="5" min="1" class="form-control bg-dark text-white border-secondary">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-white-50">Pass Percentage (%)</label>
+                <input type="number" name="pass_percentage" value="60" min="1" max="100" class="form-control bg-dark text-white border-secondary">
+            </div>
+            <div class="col-12">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="randomize_questions" id="randQ" checked>
+                    <label class="form-check-label text-white-50" for="randQ">Randomize problem order per student attempt</label>
+                </div>
+            </div>
+            <div class="col-12 d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-primary-glow px-4">Create &amp; Add Problems</button>
+                <a href="{% url 'assessments:coding_list' %}" class="btn btn-outline-glow">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Interview Report | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 850px;">
+    <!-- Scorecard Summary Card -->
+    <div class="glass-card p-4 p-lg-5 text-center mb-5 border-primary border-opacity-40">
+        <div class="p-3 rounded-circle bg-primary bg-opacity-25 text-primary d-inline-block mb-3">
+            <i class="bi bi-award-fill display-4"></i>
+        </div>
+        <h2 class="text-white fw-bold mb-1">Interview Performance Scorecard</h2>
+        <p class="text-secondary small mb-4">
+            {{ session.get_subject_display }} • {{ session.get_difficulty_display }} • {{ session.get_mode_display }}
+        </p>
+
+        <div class="d-flex justify-content-center flex-wrap gap-3 my-4">
+            <div class="p-3 rounded-3 bg-dark border border-secondary border-opacity-25" style="min-width: 140px;">
+                <div class="text-muted small">MASTERY SCORE</div>
+                <div class="{% if session.overall_score >= 75 %}text-success{% elif session.overall_score >= 50 %}text-warning{% else %}text-danger{% endif %} fs-2 fw-extrabold">
+                    {{ session.overall_score }}%
+                </div>
+            </div>
+            <div class="p-3 rounded-3 bg-dark border border-secondary border-opacity-25" style="min-width: 120px;">
+                <div class="text-muted small">TECHNICAL</div>
+                <div class="text-white fs-4 fw-bold">{{ session.technical_score }}%</div>
+            </div>
+            <div class="p-3 rounded-3 bg-dark border border-secondary border-opacity-25" style="min-width: 120px;">
+                <div class="text-muted small">PROBLEM SOLVING</div>
+                <div class="text-white fs-4 fw-bold">{{ session.problem_solving_score }}%</div>
+            </div>
+            <div class="p-3 rounded-3 bg-dark border border-secondary border-opacity-25" style="min-width: 120px;">
+                <div class="text-muted small">CODING</div>
+                <div class="text-info fs-4 fw-bold">{{ session.coding_score }}%</div>
+            </div>
+            <div class="p-3 rounded-3 bg-dark border border-secondary border-opacity-25" style="min-width: 120px;">
+                <div class="text-muted small">COMMUNICATION</div>
+                <div class="text-white fs-4 fw-bold">{{ session.communication_score }}%</div>
+            </div>
+            <div class="p-3 rounded-3 bg-dark border border-secondary border-opacity-25" style="min-width: 120px;">
+                <div class="text-muted small">EXPLANATION</div>
+                <div class="text-white fs-4 fw-bold">{{ session.explanation_score }}%</div>
+            </div>
+        </div>
+
+        {% if session.strengths or session.weaknesses or session.improvement_plan %}
+        <div class="row g-3 text-start mb-4">
+            <div class="col-md-4">
+                <div class="p-3 rounded bg-dark border border-success border-opacity-25 h-100 small">
+                    <div class="text-success fw-bold mb-1">Strengths</div>
+                    <div class="text-secondary">{{ session.strengths|default:"-" }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 rounded bg-dark border border-warning border-opacity-25 h-100 small">
+                    <div class="text-warning fw-bold mb-1">Weaknesses / Gaps</div>
+                    <div class="text-secondary">{{ session.weaknesses|default:"-" }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 rounded bg-dark border border-info border-opacity-25 h-100 small">
+                    <div class="text-info fw-bold mb-1">Improvement Plan</div>
+                    <div class="text-secondary">{{ session.improvement_plan|default:"-" }}</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="d-flex justify-content-center flex-wrap gap-3">
+            <a href="{% url 'interviews:hub' %}" class="btn btn-primary-glow btn-sm">Start Another Mock Round</a>
+            <a href="{% url 'interviews:jobs' %}" class="btn btn-outline-glow btn-sm">Job Dashboard ({{ readiness.get_status_display }})</a>
+            <a href="{% url 'interviews:career_prep' %}" class="btn btn-outline-glow btn-sm">Career Prep &amp; Resume</a>
+            <a href="{% url 'accounts:student_dashboard' %}" class="btn btn-dark border-secondary text-white btn-sm">Return to Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Question by Question Breakdown -->
+    <h4 class="text-white fw-bold mb-3">Challenge Breakdown & Model Feedback</h4>
+    <div class="d-flex flex-column gap-4">
+        {% for q in questions %}
+        <div class="glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-primary small fw-bold">CHALLENGE {{ q.order }}</span>
+                {% if q.answer %}
+                <span class="badge {% if q.answer.score >= 75 %}bg-success{% elif q.answer.score >= 50 %}bg-warning{% else %}bg-danger{% endif %}">
+                    Score: {{ q.answer.score }} / 100
+                </span>
+                {% endif %}
+            </div>
+            <h5 class="text-white fw-bold mb-3">{{ q.question_text }}</h5>
+
+            {% if q.answer %}
+            <div class="p-3 rounded-3 bg-dark bg-opacity-60 border border-secondary border-opacity-25 mb-3">
+                <div class="text-white-50 small fw-bold mb-1">Your Submitted Response:</div>
+                <p class="text-secondary small font-monospace mb-0">{{ q.answer.user_answer }}</p>
+            </div>
+
+            <div class="p-3 rounded-3 bg-dark border border-info border-opacity-25 mb-3">
+                <div class="text-info small fw-bold mb-1">AI Evaluator Critique & Gaps:</div>
+                <p class="text-secondary small mb-1">{{ q.answer.explanation }}</p>
+                {% if q.answer.conceptual_errors %}
+                <div class="text-warning small"><strong>Errors / Missing Pieces:</strong> {{ q.answer.conceptual_errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="p-3 rounded-3 bg-dark border border-success border-opacity-25">
+                <div class="text-success small fw-bold mb-1">Ideal Senior Engineer Formulation:</div>
+                <p class="text-secondary small mb-0">{{ q.answer.ideal_answer|default:q.ideal_concept }}</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

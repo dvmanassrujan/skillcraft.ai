@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Automated Course Quality Audit | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="badge bg-warning bg-opacity-25 text-warning mb-1">CONTENT GOVERNANCE</span>
+            <h2 class="text-white fw-bold mb-0">Automated Course Quality Audit</h2>
+            <p class="text-muted small mb-0">Advisory content scanner identifying missing videos, descriptions, assessments, materials, and ordering gaps. No course data is ever auto-deleted.</p>
+        </div>
+        <a href="{% url 'courses:trainer_courses' %}" class="btn btn-outline-glow btn-sm">Back to Courses</a>
+    </div>
+
+    {% for rep in audit_reports %}
+    <div class="glass-card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+                <h5 class="text-white fw-bold mb-0">{{ rep.course.title }}</h5>
+                <span class="text-muted small">{{ rep.issues_count }} finding(s) detected</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge {% if rep.quality_score >= 80 %}bg-success{% elif rep.quality_score >= 50 %}bg-warning text-dark{% else %}bg-danger{% endif %} fs-6">
+                    Quality Score: {{ rep.quality_score }}%
+                </span>
+                {% if rep.has_order_issue %}
+                <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="normalize_order">
+                    <input type="hidden" name="course_id" value="{{ rep.course.id }}">
+                    <button type="submit" class="btn btn-sm btn-outline-warning">Approve &amp; Fix Lesson Ordering</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if rep.findings %}
+        <div class="d-flex flex-column gap-2">
+            {% for f in rep.findings %}
+            <div class="p-2 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                <div>
+                    <span class="badge {% if f.severity == 'HIGH' %}bg-danger{% elif f.severity == 'WARNING' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %} me-2">{{ f.severity }}</span>
+                    <span class="text-white">{{ f.message }}</span>
+                </div>
+                {% if f.action_url %}
+                <a href="{{ f.action_url }}" class="btn btn-xs btn-outline-glow py-0 px-2">{{ f.action_label }}</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-success small mb-0"><i class="bi bi-check-circle-fill me-1"></i> All quality checks passed for this course!</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

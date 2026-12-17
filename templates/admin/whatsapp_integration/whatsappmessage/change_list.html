@@ -1,0 +1,11 @@
+{% extends "admin/change_list.html" %}
+{% load i18n %}
+
+{% block object-tools-items %}
+  <li>
+    <a href="{% url 'admin:whatsapp_integration_test_connection' %}">
+      {% translate "WhatsApp status & connection test" %}
+    </a>
+  </li>
+  {{ block.super }}
+{% endblock %}

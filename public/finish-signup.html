@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Your Email | SkillCraft-AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 10%, #152445 0%, #070B14 70%);
+      color: #F8FAFC;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .brand-header {
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .brand-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #FFFFFF;
+    }
+    .brand-accent {
+      color: #3B82F6;
+    }
+    .verify-card {
+      background: rgba(14, 22, 38, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 40px rgba(59, 130, 246, 0.15);
+      padding: 40px 32px;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+    }
+    .badge-pill {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 50px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(59, 130, 246, 0.15);
+      color: #93C5FD;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      margin-bottom: 24px;
+    }
+    .status-icon {
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      transition: all 0.3s ease;
+    }
+    .status-icon.loading {
+      background: rgba(59, 130, 246, 0.15);
+      border: 2px dashed rgba(59, 130, 246, 0.6);
+      color: #60A5FA;
+      animation: spin-slow 4s linear infinite;
+    }
+    .status-icon.success {
+      background: rgba(16, 185, 129, 0.15);
+      border: 2px solid rgba(16, 185, 129, 0.6);
+      color: #34D399;
+      box-shadow: 0 0 30px rgba(16, 185, 129, 0.35);
+    }
+    .status-icon.error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 2px solid rgba(239, 68, 68, 0.6);
+      color: #F87171;
+      box-shadow: 0 0 30px rgba(239, 68, 68, 0.35);
+    }
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #FFFFFF;
+    }
+    p {
+      color: #94A3B8;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+    .btn-action {
+      display: inline-block;
+      width: 100%;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary-glow {
+      background: linear-gradient(135deg, #2563EB 0%, #6366F1 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+    }
+    .btn-primary-glow:hover {
+      box-shadow: 0 6px 25px rgba(59, 130, 246, 0.6);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: #94A3B8;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-top: 10px;
+    }
+    .btn-secondary:hover {
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    .d-none {
+      display: none !important;
+    }
+    .footer-text {
+      margin-top: 24px;
+      font-size: 12px;
+      color: #64748B;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="brand-header">
+    <div class="brand-title">SkillCraft<span class="brand-accent">.AI</span></div>
+  </div>
+
+  <div class="verify-card">
+    <div class="badge-pill">
+      <i class="bi bi-shield-check"></i> Firebase Email Verification
+    </div>
+
+    <!-- 1. LOADING STATE -->
+    <div id="stateLoading">
+      <div class="status-icon loading">
+        <i class="bi bi-arrow-repeat"></i>
+      </div>
+      <h2>Verifying Your Email</h2>
+      <p>Please wait while we securely confirm your verification code with Firebase Auth...</p>
+    </div>
+
+    <!-- 2. SUCCESS STATE -->
+    <div id="stateSuccess" class="d-none">
+      <div class="status-icon success">
+        <i class="bi bi-patch-check-fill"></i>
+      </div>
+      <h2>Account Verified Successfully! 🚀</h2>
+      <p>
+        Your email address has been verified. Welcome to SkillCraft-AI! You can now sign in to your dashboard and begin your AI, Backend, and Full-Stack learning journey.
+      </p>
+      <a id="btnSignIn" href="/accounts/login/" class="btn-action btn-primary-glow">
+        <i class="bi bi-box-arrow-in-right"></i> Continue to Sign In
+      </a>
+    </div>
+
+    <!-- 3. ERROR STATE -->
+    <div id="stateError" class="d-none">
+      <div class="status-icon error">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+      </div>
+      <h2>Verification Failed</h2>
+      <p id="errorMessage">
+        This email verification link is invalid, has expired, or has already been used.
+      </p>
+      <a href="/accounts/register/" class="btn-action btn-primary-glow">
+        <i class="bi bi-person-plus"></i> Register a New Account
+      </a>
+      <a href="/accounts/login/" class="btn-action btn-secondary">
+        Try Signing In
+      </a>
+    </div>
+  </div>
+
+  <div class="footer-text">
+    &copy; SkillCraft-AI LMS &bull; Enterprise Learning Platform
+  </div>
+
+  <!-- Firebase Modular SDK v10 (Latest 10.14.1) -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import { getAuth, applyActionCode } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const oobCode = urlParams.get('oobCode');
+    const apiKey = urlParams.get('apiKey') || 'AIzaSyCnE6gW1AKtn7cRY6jOKZJTY9CmsWXR2r4';
+
+    const stateLoading = document.getElementById('stateLoading');
+    const stateSuccess = document.getElementById('stateSuccess');
+    const stateError = document.getElementById('stateError');
+    const errorMessage = document.getElementById('errorMessage');
+    const btnSignIn = document.getElementById('btnSignIn');
+
+    // Dynamically point sign-in button to correct backend origin if hosted on separate domain
+    const backendUrl = localStorage.getItem('SKILLCRAFT_BACKEND_URL') || '';
+    if (backendUrl) {
+      btnSignIn.href = `${backendUrl}/accounts/login/`;
+    }
+
+    function showSuccess() {
+      stateLoading.classList.add('d-none');
+      stateError.classList.add('d-none');
+      stateSuccess.classList.remove('d-none');
+    }
+
+    function showError(msg) {
+      stateLoading.classList.add('d-none');
+      stateSuccess.classList.add('d-none');
+      stateError.classList.remove('d-none');
+      if (msg) errorMessage.textContent = msg;
+    }
+
+    async function verifyEmail() {
+      if (!oobCode) {
+        showError('No verification code found in this URL. Please verify you clicked the full link sent to your email.');
+        return;
+      }
+
+      try {
+        const firebaseConfig = {
+          apiKey: apiKey,
+          authDomain: 'skillcraft-ai-61060.firebaseapp.com',
+          projectId: 'skillcraft-ai-61060',
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        // Apply action code to complete verification
+        await applyActionCode(auth, oobCode);
+        showSuccess();
+      } catch (err) {
+        console.error('Firebase verification error:', err);
+        let msg = 'The verification link is invalid, expired, or has already been used.';
+        if (err.code === 'auth/invalid-action-code') {
+          msg = 'This verification link has already been used or is malformed.';
+        } else if (err.code === 'auth/expired-action-code') {
+          msg = 'This verification link has expired. Please sign up or request a new link.';
+        } else if (err.message) {
+          msg = err.message;
+        }
+        showError(msg);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', verifyEmail);
+  </script>
+</body>
+</html>

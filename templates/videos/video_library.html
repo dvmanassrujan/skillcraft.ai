@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Video Asset Library | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-primary bg-opacity-25 text-primary mb-1">CLOUD VAULT</span>
+            <h2 class="text-white fw-bold mb-0">Video Assets Library</h2>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'videos:upload' %}" class="btn btn-primary-glow btn-sm">
+                <i class="bi bi-youtube me-1"></i> Upload YouTube Video
+            </a>
+            <a href="{% url 'accounts:trainer_dashboard' %}" class="btn btn-outline-glow btn-sm">Dashboard</a>
+        </div>
+    </div>
+
+    <div class="glass-card p-4">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover border-secondary border-opacity-25 align-middle mb-0">
+                <thead>
+                    <tr class="text-muted small">
+                        <th>LESSON TITLE</th>
+                        <th>COURSE & MODULE</th>
+                        <th>SOURCE & ID</th>
+                        <th>STATUS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in videos %}
+                    <tr>
+                        <td class="text-white fw-semibold small">{{ v.title }}</td>
+                        <td class="small text-secondary">{{ v.lesson.module.course.title }} (Mod {{ v.lesson.module.order }})</td>
+                        <td class="small">
+                            {% if v.is_youtube %}
+                            <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50">
+                                <i class="bi bi-youtube me-1"></i> {{ v.youtube_video_id|default:"YouTube" }}
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary bg-opacity-25 text-secondary">
+                                <i class="bi bi-cloud me-1"></i> {{ v.storage_object_key|truncatechars:25 }}
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if v.upload_status == 'READY' %}
+                            <span class="badge bg-success bg-opacity-25 text-success">Ready</span>
+                            {% else %}
+                            <span class="badge bg-warning bg-opacity-25 text-warning">{{ v.upload_status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'videos:player' course_slug=v.lesson.module.course.slug lesson_slug=v.lesson.slug %}" class="btn btn-sm btn-outline-glow py-0 px-2" target="_blank">
+                                <i class="bi bi-play-circle me-1"></i> Watch
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">No video assets uploaded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Attempt: {{ quiz.title }} | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 800px;">
+    <div class="glass-card p-4 p-lg-5 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge bg-primary bg-opacity-20 text-primary">{{ quiz.course.title }}</span>
+            <span class="badge bg-warning bg-opacity-20 text-warning">Pass: {{ quiz.pass_percentage }}%</span>
+        </div>
+        <h2 class="text-white fw-bold mb-4">{{ quiz.title }}</h2>
+
+        <form method="post">
+            {% csrf_token %}
+            {% for q in questions %}
+            <div class="p-4 rounded-3 bg-dark bg-opacity-60 border border-secondary border-opacity-25 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-primary small fw-bold">QUESTION {{ forloop.counter }} OF {{ questions.count }}</span>
+                    <span class="badge bg-secondary">{{ q.marks }} mark</span>
+                </div>
+                <h5 class="text-white fw-semibold mb-3">{{ q.question_text }}</h5>
+
+                <div class="d-flex flex-column gap-2">
+                    <label class="p-3 rounded bg-dark border border-secondary border-opacity-25 d-flex align-items-center gap-2 cursor-pointer hover-border-primary">
+                        <input type="radio" name="question_{{ q.id }}" value="A" required class="form-check-input">
+                        <span class="text-secondary small">{{ q.option_a }}</span>
+                    </label>
+                    <label class="p-3 rounded bg-dark border border-secondary border-opacity-25 d-flex align-items-center gap-2 cursor-pointer hover-border-primary">
+                        <input type="radio" name="question_{{ q.id }}" value="B" required class="form-check-input">
+                        <span class="text-secondary small">{{ q.option_b }}</span>
+                    </label>
+                    <label class="p-3 rounded bg-dark border border-secondary border-opacity-25 d-flex align-items-center gap-2 cursor-pointer hover-border-primary">
+                        <input type="radio" name="question_{{ q.id }}" value="C" required class="form-check-input">
+                        <span class="text-secondary small">{{ q.option_c }}</span>
+                    </label>
+                    <label class="p-3 rounded bg-dark border border-secondary border-opacity-25 d-flex align-items-center gap-2 cursor-pointer hover-border-primary">
+                        <input type="radio" name="question_{{ q.id }}" value="D" required class="form-check-input">
+                        <span class="text-secondary small">{{ q.option_d }}</span>
+                    </label>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="d-flex justify-content-between align-items-center">
+                <button type="submit" class="btn btn-primary-glow btn-lg px-5">Submit Quiz Answers</button>
+                <a href="{% url 'assessments:quiz_list' %}" class="btn btn-dark border-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}SCORM &amp; H5P Interactive Content | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="badge bg-info bg-opacity-25 text-info mb-1">INTERACTIVE LESSONS</span>
+            <h2 class="text-white fw-bold mb-0">SCORM &amp; H5P Interactive Content</h2>
+            <p class="text-muted small mb-0">Uploaded packages are checked for safety and opened inside a protected frame for enrolled students.</p>
+        </div>
+        <a href="{% url 'accounts:trainer_dashboard' %}" class="btn btn-outline-glow btn-sm">Trainer Dashboard</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Upload SCORM Package or Link H5P</h5>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">Course</label>
+                        <select name="course_id" class="form-select bg-dark text-white border-secondary" required>
+                            {% for c in courses %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">Activity Title</label>
+                        <input type="text" name="title" class="form-control bg-dark text-white border-secondary" placeholder="e.g. Interactive Python Memory Lab" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">Standard / Type</label>
+                        <select name="content_type" class="form-select bg-dark text-white border-secondary">
+                            {% for val, label in content_types %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">SCORM ZIP Package (.zip)</label>
+                        <input type="file" name="package_zip" accept=".zip" class="form-control bg-dark text-white border-secondary">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-white-50 small">H5P Embed URL (if H5P type)</label>
+                        <input type="url" name="h5p_embed_url" placeholder="https://h5p.org/h5p/embed/..." class="form-control bg-dark text-white border-secondary">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">Max Learner Attempts (0 = Unlimited)</label>
+                        <input type="number" name="max_attempts" value="0" min="0" class="form-control bg-dark text-white border-secondary">
+                    </div>
+                    <button type="submit" class="btn btn-primary-glow w-100">Upload &amp; Validate Content</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="glass-card p-4">
+                <h5 class="text-white fw-bold mb-3">Interactive Content Analytics</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover border-secondary border-opacity-25 small mb-0">
+                        <thead><tr class="text-muted"><th>PACKAGE</th><th>COURSE</th><th>ATTEMPTS</th><th>COMPLETED</th><th>AVG SCORE</th><th>TIME</th><th></th></tr></thead>
+                        <tbody>
+                            {% for row in package_rows %}
+                            <tr>
+                                <td class="text-white fw-semibold">
+                                    {{ row.package.title }}
+                                    <div class="text-muted" style="font-size: 0.72rem;">{{ row.package.get_content_type_display }}</div>
+                                </td>
+                                <td>{{ row.package.course.title|truncatechars:20 }}</td>
+                                <td>{{ row.attempts_count }}</td>
+                                <td class="text-success">{{ row.completed_count }}</td>
+                                <td class="text-info">{% if row.avg_score != None %}{{ row.avg_score }}%{% else %}—{% endif %}</td>
+                                <td>{{ row.total_minutes }}m</td>
+                                <td class="text-end d-flex gap-1 justify-content-end">
+                                    <a href="{% url 'videos:scorm_player' package_id=row.package.id %}" class="btn btn-xs btn-outline-info py-0 px-2">Launch</a>
+                                    <form method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="toggle_publish">
+                                        <input type="hidden" name="package_id" value="{{ row.package.id }}">
+                                        <button type="submit" class="btn btn-xs btn-outline-secondary py-0 px-2">{% if row.package.is_published %}Hide{% else %}Publish{% endif %}</button>
+                                    </form>
+                                    <form method="post" class="d-inline" onsubmit="return confirm('Delete this interactive SCORM/H5P package and its extracted files?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete_package">
+                                        <input type="hidden" name="package_id" value="{{ row.package.id }}">
+                                        <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2" title="Delete package"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="7" class="text-center text-muted py-3">No SCORM or H5P interactive packages uploaded yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

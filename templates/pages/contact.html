@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}Contact SkillCraftAIHub | Ballari, Karnataka &amp; Online Admissions{% endblock %}
+{% block og_title %}Contact SkillCraftAIHub | Ballari, Karnataka &amp; Online Admissions{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-info text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item active text-secondary" aria-current="page">Contact SkillCraftAIHub</li>
+        </ol>
+    </nav>
+    <div class="text-center mb-5" style="max-width: 720px; margin: 0 auto;">
+        <span class="text-primary small fw-bold text-uppercase">INSTITUTE &amp; ADMISSIONS SUPPORT</span>
+        <h1 class="display-5 fw-extrabold text-white mb-2">Contact SkillCraftAIHub</h1>
+        <p class="text-secondary">Connect online for course admissions across India, reach Trainer &amp; CEO C. Vishnu Nandan directly, or enquire about our upcoming classroom centre in Ballari, Karnataka.</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left: Institute Details & Map -->
+        <div class="col-lg-5">
+            <div class="glass-card p-4 mb-4">
+                <h4 class="text-white fw-bold mb-3">
+                    <i class="bi bi-building text-primary me-2"></i> {{ site_config.institute_name }}
+                </h4>
+                <div class="mb-3">
+                    <div class="text-muted small fw-bold text-uppercase mb-1">Training Location &amp; Classroom Status</div>
+                    <p class="text-white small mb-1"><strong>Online Learning Platform:</strong> Live &amp; Recorded Classes Active</p>
+                    <p class="text-warning small mb-2"><strong>Physical Classroom Centre:</strong> Upcoming in Ballari, Karnataka, India</p>
+                    <p class="text-secondary small mb-2">{{ site_config.institute_address|linebreaksbr }}</p>
+                </div>
+
+                <div class="mb-3 border-top border-secondary border-opacity-25 pt-3">
+                    <div class="text-muted small fw-bold text-uppercase mb-2">Trainer &amp; Official Contact</div>
+                    <div class="d-flex flex-column gap-2 small">
+                        <div class="text-white">
+                            <i class="bi bi-person-circle text-info me-2"></i>
+                            <strong>{{ site_config.trainer_name }}</strong> ({{ site_config.trainer_title }})
+                        </div>
+                        <a href="tel:{{ site_config.phone_number }}" class="text-white text-decoration-none">
+                            <i class="bi bi-telephone-fill text-primary me-2"></i> {{ site_config.phone_number }}
+                        </a>
+                        <a href="mailto:{{ site_config.official_email }}" class="text-white text-decoration-none">
+                            <i class="bi bi-envelope-fill text-info me-2"></i> {{ site_config.official_email }}
+                        </a>
+                        <a href="mailto:{{ site_config.support_email }}" class="text-secondary text-decoration-none">
+                            <i class="bi bi-headset text-secondary me-2"></i> Support: {{ site_config.support_email }}
+                        </a>
+                    </div>
+                </div>
+
+                {% if WHATSAPP_CLICK_TO_CHAT_ENABLED and WHATSAPP_GENERAL_LINK %}
+                <div class="mt-3 p-3 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-25">
+                    <div class="small text-success fw-bold mb-1">
+                        <i class="bi bi-whatsapp me-1"></i> WhatsApp Business Contact
+                    </div>
+                    {% if WHATSAPP_STATUS.number %}
+                    <div class="text-white small fw-semibold mb-1">
+                        Business Number: +{{ WHATSAPP_STATUS.number }}
+                    </div>
+                    {% endif %}
+                    <div class="text-secondary small">
+                        <strong class="text-light">General Enquiry Message:</strong> &ldquo;{{ WHATSAPP_GENERAL_MESSAGE }}&rdquo;
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    {% if WHATSAPP_CLICK_TO_CHAT_ENABLED and WHATSAPP_GENERAL_LINK %}
+                    <a href="{{ WHATSAPP_GENERAL_LINK }}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-semibold">
+                        <i class="bi bi-whatsapp me-1"></i> Contact on WhatsApp
+                    </a>
+                    {% endif %}
+                    <a href="{{ site_config.google_maps_url }}" target="_blank" rel="noopener" class="btn btn-outline-glow btn-sm">
+                        <i class="bi bi-geo-alt-fill me-1"></i> View on Google Maps
+                    </a>
+                    <a href="https://www.google.com/maps/dir/?api=1&destination=Chilukur+Cellulars+Kalamma+Street+Ballari+583101+Karnataka+India" target="_blank" rel="noopener" class="btn btn-dark border-secondary btn-sm">
+                        <i class="bi bi-sign-turn-right-fill me-1"></i> Get Directions
+                    </a>
+                </div>
+            </div>
+
+            <!-- Verified Location Map -->
+            <div class="glass-card p-3">
+                <div class="ratio ratio-16x9 rounded-3 overflow-hidden border border-secondary border-opacity-25">
+                    <iframe
+                        src="{{ site_config.google_maps_embed_url }}"
+                        title="{{ site_config.institute_name }} Location Map"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        style="border:0;">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Student Enquiry Form -->
+        <div class="col-lg-7">
+            <div class="glass-card p-4 p-lg-5 h-100">
+                <div class="mb-4">
+                    <span class="text-primary small fw-bold text-uppercase">STUDENT ENQUIRY FORM</span>
+                    <h3 class="text-white fw-extrabold mb-1">Academic &amp; Admissions Counseling</h3>
+                    <p class="text-secondary small">Ask about batch schedules, individual courses (₹5,000), or the 5-month Combo Package (₹20,000).</p>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">Full Name</label>
+                            {{ form.name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">Email Address</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">Phone Number</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 small">Subject</label>
+                            {{ form.subject }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-white-50 small">Your Message</label>
+                            {{ form.message }}
+                        </div>
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-primary-glow w-100 py-3">
+                                <i class="bi bi-send-fill me-2"></i> Submit Enquiry
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

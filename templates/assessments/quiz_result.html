@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Quiz Results | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 800px;">
+    <div class="glass-card p-4 p-lg-5 text-center mb-4">
+        {% if attempt.passed %}
+        <div class="p-3 rounded-circle bg-success bg-opacity-25 text-success d-inline-block mb-3">
+            <i class="bi bi-trophy-fill display-4"></i>
+        </div>
+        <h2 class="text-white fw-bold mb-1">Congratulations! You Passed!</h2>
+        <p class="text-secondary small">Great job demonstrating mastery of this curriculum module.</p>
+        {% else %}
+        <div class="p-3 rounded-circle bg-danger bg-opacity-25 text-danger d-inline-block mb-3">
+            <i class="bi bi-x-circle-fill display-4"></i>
+        </div>
+        <h2 class="text-white fw-bold mb-1">Keep Practicing</h2>
+        <p class="text-secondary small">You scored below the passing threshold ({{ attempt.quiz.pass_percentage }}%). Review the explanations below and re-attempt.</p>
+        {% endif %}
+
+        <div class="d-flex justify-content-center gap-4 my-4">
+            <div class="p-3 rounded-3 bg-dark border border-secondary border-opacity-25" style="min-width: 140px;">
+                <div class="text-muted small">SCORE</div>
+                <div class="text-white fs-3 fw-bold">{{ attempt.score }} / {{ attempt.total_marks }}</div>
+            </div>
+            <div class="p-3 rounded-3 bg-dark border border-secondary border-opacity-25" style="min-width: 140px;">
+                <div class="text-muted small">PERCENTAGE</div>
+                <div class="{% if attempt.passed %}text-success{% else %}text-danger{% endif %} fs-3 fw-bold">{{ attempt.percentage }}%</div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'assessments:quiz_attempt' quiz_id=attempt.quiz.id %}" class="btn btn-outline-glow btn-sm">Retake Quiz</a>
+            <a href="{% url 'accounts:student_dashboard' %}" class="btn btn-primary-glow btn-sm">Return to Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Review Section with Explanations -->
+    {% if review_data %}
+    <div class="glass-card p-4">
+        <h4 class="text-white fw-bold mb-3"><i class="bi bi-card-checklist text-primary me-2"></i> Question Explanations & Review</h4>
+        <div class="d-flex flex-column gap-3">
+            {% for item in review_data %}
+            <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-primary small fw-bold">QUESTION {{ item.question.order }}</span>
+                    {% if item.is_correct %}
+                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> Correct (+{{ item.question.marks }})</span>
+                    {% else %}
+                    <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i> Incorrect (0/{{ item.question.marks }})</span>
+                    {% endif %}
+                </div>
+                <h6 class="text-white fw-semibold mb-2">{{ item.question.question_text }}</h6>
+                <div class="d-flex gap-3 small mb-2">
+                    <span class="text-muted">Your choice: <strong class="{% if item.is_correct %}text-success{% else %}text-danger{% endif %}">Option {{ item.selected }}</strong></span>
+                    <span class="text-muted">Correct answer: <strong class="text-success">Option {{ item.correct }}</strong></span>
+                </div>
+                {% if item.explanation %}
+                <div class="p-2 rounded bg-black bg-opacity-40 text-secondary small border-start border-3 border-info">
+                    <strong class="text-info">Concept Explanation:</strong> {{ item.explanation }}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
